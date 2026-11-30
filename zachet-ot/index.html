@@ -1798,11 +1798,15 @@ QB.zot = [
         });
       }
     } else if (q.t === 'x') {
-      // порядок букв фиксированный — так совпадают подсказки вида «А3 Б4…»
+      // буквы по порядку, а цифры перемешиваются при каждом показе — чтобы ответ не был всегда «А1 Б2 В3…»
       var order = q.i.map(function (_, k) { return k; });
+      var nums = q.o.map(function (_, k) { return k; });
+      var plain = function () { return order.every(function (itemIdx, pos) { return nums[pos] === q.a[itemIdx]; }); };
+      for (var tries = 0; tries < 20; tries++) { shuffle(nums); if (!plain()) break; }
+      var numOf = function (oIdx) { return nums.indexOf(oIdx) + 1; };
       var wrap = el('div', 'match'); body.appendChild(wrap);
       var frame = el('div', 'match-box');
-      q.o.forEach(function (t, k) { var p = el('div'); var bb = el('b', null, (k + 1) + ' — '); p.appendChild(bb); p.appendChild(document.createTextNode(t)); frame.appendChild(p); });
+      nums.forEach(function (oIdx, k) { var p = el('div'); var bb = el('b', null, (k + 1) + ' — '); p.appendChild(bb); p.appendChild(document.createTextNode(q.o[oIdx])); frame.appendChild(p); });
       wrap.appendChild(frame);
       var rows = order.map(function (itemIdx, pos) {
         var row = el('div', 'mrow');
@@ -1811,7 +1815,7 @@ QB.zot = [
         var sel = el('select'); sel.id = q.id + '-s' + pos;
         sel.setAttribute('aria-label', 'Цифра для ' + LETTERS[pos]);
         var ph = el('option', null, '—'); ph.value = ''; sel.appendChild(ph);
-        q.o.forEach(function (_, k) { var op = el('option', null, String(k + 1)); op.value = String(k); sel.appendChild(op); });
+        nums.forEach(function (oIdx, k) { var op = el('option', null, String(k + 1)); op.value = String(oIdx); sel.appendChild(op); });
         row.appendChild(sel);
         wrap.appendChild(row);
         sel.addEventListener('change', function () { act.disabled = rows.some(function (x) { return x.sel.value === ''; }); });
@@ -1826,8 +1830,8 @@ QB.zot = [
           var ok = Number(x.sel.value) === correct;
           x.sel.disabled = true;
           x.row.classList.add(ok ? 'right' : 'wrong');
-          if (!ok) { allOk = false; x.row.appendChild(el('span', 'fix', '→ ' + (correct + 1))); }
-          keyParts.push(LETTERS[x.pos] + (correct + 1));
+          if (!ok) { allOk = false; x.row.appendChild(el('span', 'fix', '→ ' + numOf(correct))); }
+          keyParts.push(LETTERS[x.pos] + numOf(correct));
         });
         done(allOk, keyParts.join(' '));
         if (allOk) verdict.firstChild.textContent = 'Верно: ' + keyParts.join(' ');

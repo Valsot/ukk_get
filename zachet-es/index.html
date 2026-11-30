@@ -1021,8 +1021,8 @@ QB.es = [
   {t:'o', q:'Трамвайный путь нагружают и трамвайные вагоны, и безрельсовый транспорт — на совмещённом полотне по путям ездят машины. Какой предельный уклон для одиночного вагона?', o:['90 ‰','60 ‰','120 ‰','30 ‰'], w:'Два вагона — 80 ‰, три — 60 ‰.', s:'Урок 6'},
   {t:'o', q:'Наибольший зазор в рельсовом стыке', o:['20 мм','5 мм','50 мм','100 мм'], w:'20 мм; 100 мм — ход температурного компенсатора.', s:'Урок 6'},
   {t:'o', q:'План пути — изображение путей в горизонтальной плоскости, а профиль показывает, как чередуются подъёмы, спуски и горизонтальные участки. Что такое продольный профиль пути?', o:['Вертикальный разрез поверхности земли по оси пути','Изображение пути в горизонтальной плоскости','График скоростей','Сечение рельса'], w:'На нём видны подъёмы, спуски и площадки.', s:'Урок 6'},
-  {t:'x', q:'Соотнесите радиус кривой и скорость (если нет знаков)', i:['До 50 м','50–75 м','75–100 м','Свыше 100 м'], o:['15 км/ч','20 км/ч','25 км/ч','30 км/ч'], a:[0,1,2,3], w:'А1 Б2 В3 Г4.', s:'Урок 7'},
-  {t:'x', q:'Соотнесите место и наибольшую скорость', i:['Противошёрстная стрелка','Пошёрстная стрелка на ответвление','Пошёрстная стрелка прямо','Железнодорожный переезд'], o:['5 км/ч','10 км/ч','15 км/ч'], a:[0,1,2,1], w:'А1 Б2 В3 Г2.', s:'Урок 7'},
+  {t:'x', q:'Соотнесите радиус кривой и скорость (если нет знаков)', i:['До 50 м','50–75 м','75–100 м','Свыше 100 м'], o:['15 км/ч','20 км/ч','25 км/ч','30 км/ч'], a:[0,1,2,3], s:'Урок 7'},
+  {t:'x', q:'Соотнесите место и наибольшую скорость', i:['Противошёрстная стрелка','Пошёрстная стрелка на ответвление','Пошёрстная стрелка прямо','Железнодорожный переезд'], o:['5 км/ч','10 км/ч','15 км/ч'], a:[0,1,2,1], s:'Урок 7'},
   {t:'o', q:'На кривой со знаком «Негабаритная кривая» преимущество у водителя, который…', o:['Едет по направлению чёрной стрелки на знаке','Едет по направлению белой стрелки на знаке','Первым подъехал к началу кривой','Ведёт более длинный или гружёный поезд'], w:'Преимущество — у того, кто едет по чёрной стрелке.', s:'Урок 7'},
   {t:'o', q:'Как нельзя останавливать вагон в ожидании проезда перекрёстка?', o:['Так, чтобы электрифицированная противошёрстная стрелка была под вагоном','Так, чтобы до стоп-линии перекрёстка оставалось всего 2–3 метра','Так, чтобы светофор перекрёстка был хорошо виден из кабины','Так, чтобы вагон стоял на прямом участке пути прямо перед стрелкой'], w:'Это прямо запрещено.', s:'Урок 7'},
   {t:'o', q:'Дистанция до впереди идущего поезда у стрелки с ЦПУ', o:['Не менее 30 м','Не менее 10 м','Не менее 5 м','Не менее 100 м'], w:'И не въезжать под входные контакты, пока впереди идущий не прошёл выходные.', s:'Урок 7'},
@@ -1310,11 +1310,15 @@ QB.es = [
         });
       }
     } else if (q.t === 'x') {
-      // порядок букв фиксированный — так совпадают подсказки вида «А3 Б4…»
+      // буквы по порядку, а цифры перемешиваются при каждом показе — чтобы ответ не был всегда «А1 Б2 В3…»
       var order = q.i.map(function (_, k) { return k; });
+      var nums = q.o.map(function (_, k) { return k; });
+      var plain = function () { return order.every(function (itemIdx, pos) { return nums[pos] === q.a[itemIdx]; }); };
+      for (var tries = 0; tries < 20; tries++) { shuffle(nums); if (!plain()) break; }
+      var numOf = function (oIdx) { return nums.indexOf(oIdx) + 1; };
       var wrap = el('div', 'match'); body.appendChild(wrap);
       var frame = el('div', 'match-box');
-      q.o.forEach(function (t, k) { var p = el('div'); var bb = el('b', null, (k + 1) + ' — '); p.appendChild(bb); p.appendChild(document.createTextNode(t)); frame.appendChild(p); });
+      nums.forEach(function (oIdx, k) { var p = el('div'); var bb = el('b', null, (k + 1) + ' — '); p.appendChild(bb); p.appendChild(document.createTextNode(q.o[oIdx])); frame.appendChild(p); });
       wrap.appendChild(frame);
       var rows = order.map(function (itemIdx, pos) {
         var row = el('div', 'mrow');
@@ -1323,7 +1327,7 @@ QB.es = [
         var sel = el('select'); sel.id = q.id + '-s' + pos;
         sel.setAttribute('aria-label', 'Цифра для ' + LETTERS[pos]);
         var ph = el('option', null, '—'); ph.value = ''; sel.appendChild(ph);
-        q.o.forEach(function (_, k) { var op = el('option', null, String(k + 1)); op.value = String(k); sel.appendChild(op); });
+        nums.forEach(function (oIdx, k) { var op = el('option', null, String(k + 1)); op.value = String(oIdx); sel.appendChild(op); });
         row.appendChild(sel);
         wrap.appendChild(row);
         sel.addEventListener('change', function () { act.disabled = rows.some(function (x) { return x.sel.value === ''; }); });
@@ -1338,8 +1342,8 @@ QB.es = [
           var ok = Number(x.sel.value) === correct;
           x.sel.disabled = true;
           x.row.classList.add(ok ? 'right' : 'wrong');
-          if (!ok) { allOk = false; x.row.appendChild(el('span', 'fix', '→ ' + (correct + 1))); }
-          keyParts.push(LETTERS[x.pos] + (correct + 1));
+          if (!ok) { allOk = false; x.row.appendChild(el('span', 'fix', '→ ' + numOf(correct))); }
+          keyParts.push(LETTERS[x.pos] + numOf(correct));
         });
         done(allOk, keyParts.join(' '));
         if (allOk) verdict.firstChild.textContent = 'Верно: ' + keyParts.join(' ');
