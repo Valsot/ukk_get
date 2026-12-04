@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Заход трамвая в кривую</title>
-<meta name="description" content="Эмулятор захода трамвая в кривую: ЛМ-68М, КТМ-5, ЛМ-2008, ЛВС-86, ЛВС-97, ЛВС-2005, Богатырь-М, Витязь-М. Расстояния от углов маски и хвоста до рельса, вынос концов и середины кузова, поворотные и неповоротные тележки, габаритная полоса.">
+<title>Заход в кривую: трамвай и троллейбус</title>
+<meta name="description" content="Эмулятор: трамвай заходит в кривую, троллейбус — в поворот. Вынос углов кузова, следы каждой оси, габаритная полоса. Трамваи от ЛМ-68М до Витязя-М, троллейбусы ГЭТ — одиночные и сочленённые.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
-<meta property="og:title" content="Заход трамвая в кривую">
-<meta property="og:description" content="Вынос углов маски и хвоста, середины кузова и габаритная полоса для ЛМ-68М, КТМ-5, ЛМ-2008, ЛВС-86, ЛВС-97, ЛВС-2005, Богатыря-М и Витязя-М на кривых разного радиуса.">
+<meta property="og:title" content="Заход в кривую: трамвай и троллейбус">
+<meta property="og:description" content="Вынос углов кузова и габаритная полоса: трамваи на кривых разного радиуса и троллейбусы ГЭТ в повороте — со следами каждой оси, рулём и контактной сетью.">
 <style>
 html,body{margin:0;padding:0}
 body{background:#f3f1ea;color:#1d2430;font:14px/1.45 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
@@ -119,13 +119,51 @@ input[type=range]::-webkit-slider-thumb{background:#e4e8ee;border-color:#12161d}
 .lnk{color:#7fb2ff}
 .top p.kicker a{color:#7fb2ff}
 }
+.headrow{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
+.headrow h1{margin-right:14px}
+.modes{display:-webkit-box;display:-webkit-flex;display:flex;margin:4px 0}
+.modes button{height:32px;padding:0 15px;border:1px solid #cfc8b6;background:#fff;cursor:pointer;font-size:14px;font-weight:600;border-radius:0}
+.modes button:first-child{border-radius:8px 0 0 8px}
+.modes button:last-child{border-radius:0 8px 8px 0;border-left:0}
+.modes button.on{background:#1d2430;color:#fff;border-color:#1d2430}
+.steer{margin:2px 0 0}
+.steerhead{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:baseline;-webkit-align-items:baseline;align-items:baseline;font-size:13px}
+.steerhead b{margin-right:8px}
+.steerhead span{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0;color:#5b6472;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.steerhead label{white-space:nowrap;cursor:pointer;margin-left:8px}
+.steerhead input{margin:0 5px 0 0;vertical-align:-2px}
+.steer input[type=range]{height:46px}
+.steer input[type=range]::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:#d9d3c3;background:-webkit-linear-gradient(left,#d9d3c3 49.6%,#1d2430 49.6%,#1d2430 50.4%,#d9d3c3 50.4%);background:linear-gradient(90deg,#d9d3c3 49.6%,#1d2430 49.6%,#1d2430 50.4%,#d9d3c3 50.4%)}
+.steer input[type=range]::-webkit-slider-thumb{width:40px;height:40px;margin-top:-13px}
+.steer input[type=range]::-moz-range-track{height:14px;border-radius:7px}
+.steer input[type=range]::-moz-range-thumb{width:32px;height:32px}
+.steerticks{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between;font-size:11px;color:#5b6472;margin-top:-6px}
+.rewind{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;font-size:11px;color:#5b6472;margin-top:2px}
+.rewind span{margin-right:8px;white-space:nowrap}
+.rewind input{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-width:0}
+.lgs{font-size:11.5px;color:#5b6472;margin:8px 0 2px}
+.lgs div{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin:3px 0}
+.lgs b{font-weight:400;width:96px;-webkit-flex:0 0 96px;flex:0 0 96px}
+.lgs i{display:block;-webkit-box-flex:1;-webkit-flex:1;flex:1;height:10px;border-radius:5px}
+.lgs p{margin:2px 0 0 96px;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between}
+.sch{margin-top:8px}
+.sch button{font-size:12px;height:30px}
+body.tb .hidetb{display:none}
+@media (max-width:640px){.top p.sub{display:none}body.tb .stage{height:52vh;min-height:300px}}
+@media (orientation:landscape) and (max-height:540px){.modes{margin:0}.modes button{height:26px;font-size:13px;padding:0 10px}body.tb .stage{height:calc(100vh - 176px);height:calc(100svh - 176px);min-height:150px}.steer input[type=range]{height:38px}.steerticks{display:none}body.tb .zoom button{height:30px;margin-bottom:4px}}
+@media (prefers-color-scheme:dark){
+.modes button{background:#1e242e;border-color:#3a4352;color:#e4e8ee}
+.modes button.on{background:#e4e8ee;color:#12161d;border-color:#e4e8ee}
+.steerhead span,.steerticks,.rewind,.lgs{color:#9aa4b2}
+.steer input[type=range]::-webkit-slider-runnable-track{background:#2f3744;background:-webkit-linear-gradient(left,#2f3744 49.6%,#e4e8ee 49.6%,#e4e8ee 50.4%,#2f3744 50.4%);background:linear-gradient(90deg,#2f3744 49.6%,#e4e8ee 49.6%,#e4e8ee 50.4%,#2f3744 50.4%)}
+}
 </style>
 </head>
 <body>
 <header class="top">
   <p class="kicker"><a href="https://valsot.github.io/ukk_get/">УКК ГЭТ</a> · электроснабжение</p>
-  <h1>Заход трамвая в кривую</h1>
-  <p>Расстояния от углов маски и хвоста до рельса, вынос концов и середины кузова, габаритная полоса — для разных вагонов и радиусов</p>
+  <div class="headrow"><h1 id="ttl">Заход трамвая в кривую</h1><div class="modes"><button id="mTram" class="on">Трамвай</button><button id="mTb">Троллейбус</button></div></div>
+  <p class="sub" id="sub">Расстояния от углов маски и хвоста до рельса, вынос концов и середины кузова, габаритная полоса — для разных вагонов и радиусов</p>
 </header>
 <div class="wrap">
   <div class="col">
@@ -137,9 +175,10 @@ input[type=range]::-webkit-slider-thumb{background:#e4e8ee;border-color:#12161d}
         <button id="zout" title="Отдалить" aria-label="Отдалить">&#8722;</button>
         <button id="zfit" title="Показать весь путь" aria-label="Показать весь путь"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 6V2h4M12 2h4v4M16 12v4h-4M6 16H2v-4"/></svg></button>
         <button id="zfol" title="Следить за вагоном" aria-label="Следить за вагоном"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="9" r="6"/><circle cx="9" cy="9" r="1.8" fill="currentColor"/><path d="M9 0v3M9 15v3M0 9h3M15 9h3"/></svg></button>
+        <button id="zrot" style="display:none" title="Камера поворачивается за троллейбусом: нос всегда вверх" aria-label="Камера поворачивается за троллейбусом"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9 1.5l4.5 12L9 11l-4.5 2.5z"/><path d="M4 16.5h10"/></svg></button>
       </div>
     </div>
-    <div class="runner">
+    <div class="runner" id="runTram">
       <div class="runrow">
         <button id="bm1" title="Назад на 1 м">&#8722;1 м</button>
         <button id="bm01" title="Назад на 0,1 м">&#8722;0,1</button>
@@ -157,8 +196,30 @@ input[type=range]::-webkit-slider-thumb{background:#e4e8ee;border-color:#12161d}
       <input type="range" id="pos" min="0" max="100" step="0.01" value="0" aria-label="Положение вагона на пути">
       <div class="ticks" id="ticks"></div>
     </div>
+    <div class="runner" id="runTb" style="display:none">
+      <div class="runrow">
+        <button id="tbplay" class="play"></button>
+        <button id="tbreset" title="Вернуться в начало и стереть следы">Сначала</button>
+        <select id="tbspd" title="Скорость движения">
+          <option value="0.6944">2,5 км/ч</option>
+          <option value="1.3889">5 км/ч</option>
+          <option value="2.7778" selected>10 км/ч</option>
+          <option value="4.1667">15 км/ч</option>
+          <option value="5.5556">20 км/ч</option>
+        </select>
+        <span class="posv" id="tbposv">0,0 м</span>
+      </div>
+      <div class="steer">
+        <div class="steerhead"><b>Руль</b><span id="tbsteerv">прямо</span><label title="Не возвращать руль в центр, когда отпустишь"><input type="checkbox" id="tbhold">держать</label></div>
+        <input type="range" id="tbsteer" min="-100" max="100" step="1" value="0" aria-label="Руль: влево — вправо">
+        <div class="steerticks"><span>&#8592; влево до упора</span><span>прямо</span><span>вправо до упора &#8594;</span></div>
+      </div>
+      <div class="rewind"><span>Перемотка</span><input type="range" id="tbpos" min="0" max="0" step="0.1" value="0" aria-label="Перемотка: положение на пройденном пути"></div>
+      <div class="note" id="tbhint"></div>
+    </div>
   </div>
   <aside class="side">
+   <div id="uiTram">
     <div class="box">
       <h2>Вагон</h2>
       <div class="cars" id="cars"></div>
@@ -178,8 +239,9 @@ input[type=range]::-webkit-slider-thumb{background:#e4e8ee;border-color:#12161d}
     <div class="box">
       <h2>Вынос, мм</h2>
       <table class="t" id="tab"></table>
-      <div class="legend"><span>ближе к рельсу</span><span class="bar"></span><span>дальше</span></div>
+      <div id="legend"></div>
       <div class="note" id="legnote"></div>
+      <div class="seg sch" data-sch="1"><button data-s="heat">Цвет: по величине</button><button data-s="hue">Цвет: маска и хвост</button></div>
     </div>
     <div class="box">
       <h2>Тележки и сочленения</h2>
@@ -189,20 +251,62 @@ input[type=range]::-webkit-slider-thumb{background:#e4e8ee;border-color:#12161d}
       <h2>Показать</h2>
       <div class="chk" id="layers"></div>
     </div>
+   </div>
+   <div id="uiTb" style="display:none">
     <div class="box">
-      <button class="big" id="png">Сохранить картинку (PNG)</button>
-      <div class="note">Останови вагон бегунком в нужной точке — в картинку попадут схема, линии с расстояниями и подпись с цифрами.</div>
+      <h2>Троллейбус</h2>
+      <div class="cars" id="tbcars"></div>
+      <div id="tbinfo" class="note"></div>
+      <button class="lnk" id="tbdimsbtn">Изменить размеры</button>
+      <div class="dims" id="tbdims"></div>
     </div>
     <div class="box">
-      <details>
+      <h2>Манёвр</h2>
+      <div class="seg" id="tbmans"></div>
+      <div class="row" id="tbradrow"><label for="tbrad">Радиус по следу наружного переднего колеса <b id="tbradv">12 м</b></label><input type="range" id="tbrad" min="9" max="40" step="0.5" value="12"></div>
+      <div class="note" id="tbmaninfo"></div>
+    </div>
+    <div class="box">
+      <h2>Вынос углов кузова, мм</h2>
+      <table class="t" id="tbtab"></table>
+      <div id="tblegend"></div>
+      <div class="note" id="tblegnote"></div>
+      <div class="seg sch" data-sch="1"><button data-s="hue">Цвет: по осям</button><button data-s="heat">Цвет: по величине</button></div>
+    </div>
+    <div class="box">
+      <h2>Колёса, радиусы, штанги</h2>
+      <table class="t" id="tbtab2"></table>
+    </div>
+    <div class="box">
+      <h2>Показать</h2>
+      <div class="chk" id="tblayers"></div>
+    </div>
+   </div>
+    <div class="box">
+      <button class="big" id="png">Сохранить картинку (PNG)</button>
+      <div class="note" id="pngnote">Останови вагон бегунком в нужной точке — в картинку попадут схема, линии с расстояниями и подпись с цифрами.</div>
+    </div>
+    <div class="box">
+      <details id="howTram">
         <summary>Как это считается</summary>
         <p>Вид сверху. Колёсные пары стоят на оси пути, шкворень тележки — посередине между её осями (в кривой он чуть смещён внутрь, на a²/8R). Кузов на двух поворотных тележках проходит через оба шкворня. Неповоротная тележка жёстко держит свою секцию: секция смотрит туда же, куда тележка. Секции соединены шарнирами сочленений. Положение вагона считается точно, без формул-приближений.</p>
         <p><b>Расстояние до рельса</b> — от угла кузова до рабочей грани рельса своей стороны (колея 1524 мм), по перпендикуляру к оси пути. На прямой у всех углов оно одинаковое: (ширина кузова − 1524) / 2. Минус — угол навис над колеёй, внутрь от рельса. У кузова со скосами угла как такового нет: расстояние берётся от той точки скоса, которая дальше всех выступает за рельс (обычно начало скоса на боковине).</p>
         <p><b>Вынос</b> — насколько угол ушёл от рельса по сравнению с прямой. <b>Вп</b> и <b>Вз</b> — вынос маски и хвоста; при заходе и выходе они разные (Вп ≠ Вз): нос уже в кривой, хвост ещё на прямой. <b>Вс</b> — вынос середины кузова внутрь кривой; на схеме он отложен от пунктира, где была бы боковина на прямой.</p>
         <p>Цвет линии: зелёный — как на прямой; через жёлтый к красному — угол дальше от рельса; красный — максимальный вынос на выбранном пути; голубой и синий — угол ближе к рельсу.</p>
+        <p>Кнопка «Цвет: маска и хвост» красит иначе: у маски линии синие, у хвоста оранжевые, у середины зелёные, у сочленения фиолетовые; чем больше вынос, тем ярче цвет, бледный — как на прямой, тёмный — угол ближе к рельсу. Так маску и хвост не спутать на одной кривой.</p>
         <p>Для одиночного вагона на круговой кривой примерно: Вс ≈ b²/8R, вынос концов ≈ (L² − b²)/8R, где L — длина, b — база, R — радиус.</p>
         <p>У сочленённых вагонов показан ещё угол у сочленения — тот из углов секций у гармошки, что дальше всех выступает за рельс. У ЛВС-97 и ЛВС-2005 сочленение навесное: оно висит на передней секции за средней тележкой, поэтому в кривой уходит наружу, а задняя секция тянется за ним.</p>
         <p>Размеры: ЛМ-68М, ЛВС-86К и КТМ-5М3 — по чертежам; ЛВС-97 и ЛВС-2005 — по открытым источникам и видам сбоку. Скосы ЛМ-2008, Довлатова и трёхсекционного вагона сняты с видов сверху, у ЛВС-97 — по фото, у ЛВС-2005 взяты как у ЛМ-2008; задний свес Богатыря-М — оценка. Любой размер можно поменять, а скосы — выключить: тогда кузов станет прямоугольником, как в задании.</p>
+      </details>
+      <details id="howTb" style="display:none">
+        <summary>Как это считается</summary>
+        <p>Вид сверху, дорога без разметки и без краёв. Колёса катятся без бокового скольжения: задняя ось тягача всегда смотрит в центр поворота, передние колёса повёрнуты так, чтобы их оси сошлись в той же точке (внутреннее — круче наружного). Прицеп гармошки тянется за узлом сочленения, и его ось встаёт на свой радиус не сразу.</p>
+        <p><b>Следы колёс</b> — полосы шириной с шину, у каждой оси свой цвет: первая синяя, последняя оранжевая, средняя у гармошки фиолетовая. Задние колёса идут ближе к центру поворота, чем передние: строка «внутрь от следа оси 1» — насколько след заднего колеса сместился от следа переднего той же стороны.</p>
+        <p><b>Вынос</b> — насколько угол кузова ушёл в свою сторону от следа колеса по сравнению с прямой. Нос сравнивается с дугой, по которой при таком положении руля пойдёт переднее колесо своей стороны; корма — с уже оставленным следом заднего колеса; углы у гармошки — со следом второй оси. Плюс — угол выходит наружу, за след; минус — уходит внутрь, над колеёй. Пунктир у угла — где шёл бы борт на прямой.</p>
+        <p><b>Полоса под троллейбусом</b> — разница между габаритным радиусом (по наружному углу носа) и внутренним (по ближнему к центру борту) при таком положении руля. По Правилам ООН № 107 (ГОСТ Р 41.36) автобус и троллейбус должны разворачиваться внутри круга радиусом 12,5 м, занимая полосу не шире 7,2 м, а корму при входе в такой круг не должно выносить больше чем на 0,8 м у одиночного и 1,2 м у сочленённого.</p>
+        <p><b>Контактная сеть</b> — два провода в 520 мм друг от друга над тем путём, которым прошла середина переднего моста; впереди они продолжаются по дуге, по которой троллейбус пойдёт при таком руле, поэтому сеть поворачивает вместе с ним. Провод в кривой идёт ломаной от подвеса к подвесу, растяжки там тянут его наружу. Столбов нет, сеть видна только рядом с кузовом. Головки штанг (в плане 5,7 м) идут по проводам за башмаками.</p>
+        <p>Цвет линий выноса: «по осям» — нос синий, корма оранжевая, углы у гармошки фиолетовые, чем больше вынос, тем ярче; «по величине» — от зелёного (как на прямой) через жёлтый к красному, внутрь — к синему. Ярче всего — вынос на упоре руля.</p>
+        <p>Размеры — с заводских габаритных чертежей; то, чего на чертежах нет (часть свесов, место узла сочленения, наименьший радиус), снято по масштабу или оценено — это написано под каждой моделью. Всё можно поправить в «Изменить размеры».</p>
       </details>
     </div>
   </aside>
@@ -779,12 +883,48 @@ input[type=range]::-webkit-slider-thumb{background:#e4e8ee;border-color:#12161d}
   function hexRGB(h) { var n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
   function hexA(h, a) { return css(hexRGB(h), a); }
   function textCol(c) { return DARK ? css(c) : css([c[0] * 0.78, c[1] * 0.78, c[2] * 0.78]); }
-  var BUCK = [];
-  function makeBuckets() { var i; BUCK = []; for (i = -5; i <= 5; i++) BUCK.push(css(colArr(i < 0 ? NORM.min * (-i) / 5 : NORM.max * i / 5), 0.9)); }
+  /* вторая раскраска: у каждого конца свой цвет (F — перед, R — зад, M — середина, J — сочленение), величина — яркостью */
+  var SCHEME = 'heat', MODE = 'tram';
+  var HUES = { F: [47, 111, 208], R: [224, 122, 31], M: [46, 157, 72], J: [138, 79, 199] };
+  function hueCol(g, dl) {
+    var C = HUES[g] || HUES.F, pale = DARK ? mixc(C, [22, 27, 34], 0.6) : mixc(C, [255, 255, 255], 0.68), t, end;
+    if (dl >= 0) { t = clamp(dl / NORM.max, 0, 1); end = DARK ? mixc(C, [255, 255, 255], 0.2) : mixc(C, [0, 0, 0], 0.1); }
+    else { t = clamp(dl / NORM.min, 0, 1); end = DARK ? mixc(C, [226, 230, 236], 0.78) : mixc(C, [34, 38, 46], 0.74); }
+    return mixc(pale, end, Math.pow(t, 0.8));
+  }
+  function colFor(g, dl) { return SCHEME === 'hue' ? hueCol(g, dl) : colArr(dl); }
+  var BUCK = {};
+  function makeBuckets() {
+    var g, i, a;
+    BUCK = {};
+    for (g in HUES) if (HUES.hasOwnProperty(g)) { a = []; for (i = -5; i <= 5; i++) a.push(css(colFor(g, i < 0 ? NORM.min * (-i) / 5 : NORM.max * i / 5), 0.9)); BUCK[g] = a; }
+  }
+  function grad(g) {
+    var a = css(colFor(g, NORM.min)), b = css(colFor(g, 0)), c = css(colFor(g, NORM.max));
+    return 'background:' + b + ';background:-webkit-linear-gradient(left,' + a + ',' + b + ',' + c + ');background:linear-gradient(90deg,' + a + ',' + b + ',' + c + ')';
+  }
+  function buildLegend() {
+    var tb = MODE === 'tb', el = $(tb ? 'tblegend' : 'legend'), near = tb ? 'ближе к следу' : 'ближе к рельсу', L, i, h;
+    if (!el) return;
+    if (SCHEME !== 'hue') { el.innerHTML = '<div class="legend"><span>' + near + '</span><span class="bar"></span><span>дальше</span></div>'; return; }
+    if (tb) { L = [['F', 'Нос (ось 1)']]; if (tbSp && tbSp.cJ) L.push(['J', 'Гармошка (ось 2)']); L.push(['R', 'Корма (ось ' + (tbSp ? tbSp.nA : 2) + ')']); }
+    else { L = [['F', 'Маска (Вп)'], ['R', 'Хвост (Вз)'], ['M', 'Середина (Вс)']]; if (spec && spec.J.length) L.push(['J', 'Сочленение']); }
+    h = '<div class="lgs">';
+    for (i = 0; i < L.length; i++) h += '<div><b>' + L[i][1] + '</b><i style="' + grad(L[i][0]) + '"></i></div>';
+    el.innerHTML = h + '<p><span>' + near + '</span><span>как на прямой</span><span>дальше</span></p></div>';
+  }
+  function markScheme() {
+    var b = document.querySelectorAll('.sch button'), i;
+    for (i = 0; i < b.length; i++) b[i].className = b[i].getAttribute('data-s') === SCHEME ? 'on' : '';
+  }
+  function setScheme(s) {
+    SCHEME = s === 'hue' ? 'hue' : 'heat'; store.set('scheme.' + MODE, SCHEME);
+    makeBuckets(); buildLegend(); markScheme(); need = true; tabsDirty = true;
+  }
   function bucket(v) { return v >= 0 ? 5 + Math.round(clamp(v / NORM.max, 0, 1) * 5) : 5 - Math.round(clamp(v / NORM.min, 0, 1) * 5); }
 
-  var PAL_L = { bg: '#fbfaf6', grid: 'rgba(29,36,48,0.05)', grid5: 'rgba(29,36,48,0.10)', bed: '#ebe5d6', sleeper: '#d3c7aa', rail: '#565e6b', axis: 'rgba(29,36,48,0.42)', ink: '#1d2430', muted: '#6b7280', env: 'rgba(60,72,96,0.10)', envLine: 'rgba(45,55,75,0.75)', bogie: '#2b313b', wheel: '#14171c', pivot: '#ffffff', rigid: '#a3332c', bellows: 'rgba(40,44,52,0.55)', panel: 'rgba(250,248,242,0.93)', panelLine: '#d6d0c1', mark: '#7a6f58' };
-  var PAL_D = { bg: '#161b22', grid: 'rgba(255,255,255,0.04)', grid5: 'rgba(255,255,255,0.08)', bed: '#1f2630', sleeper: '#303946', rail: '#a7b0bd', axis: 'rgba(228,232,238,0.42)', ink: '#e4e8ee', muted: '#9aa4b2', env: 'rgba(170,190,220,0.10)', envLine: 'rgba(190,205,230,0.7)', bogie: '#c9d1dc', wheel: '#e4e8ee', pivot: '#161b22', rigid: '#ff8a7a', bellows: 'rgba(200,206,214,0.38)', panel: 'rgba(23,28,36,0.93)', panelLine: '#2f3744', mark: '#b5a98d' };
+  var PAL_L = { bg: '#fbfaf6', grid: 'rgba(29,36,48,0.05)', grid5: 'rgba(29,36,48,0.10)', bed: '#ebe5d6', sleeper: '#d3c7aa', rail: '#565e6b', axis: 'rgba(29,36,48,0.42)', ink: '#1d2430', muted: '#6b7280', env: 'rgba(60,72,96,0.10)', envLine: 'rgba(45,55,75,0.75)', bogie: '#2b313b', wheel: '#14171c', pivot: '#ffffff', rigid: '#a3332c', bellows: 'rgba(40,44,52,0.55)', panel: 'rgba(250,248,242,0.93)', panelLine: '#d6d0c1', mark: '#7a6f58', envOp: '#e9e8e4', walk: '#e6dfcd', kerb: '#8f8672', wireC: [44, 52, 66], pole: '#20262f' };
+  var PAL_D = { bg: '#161b22', grid: 'rgba(255,255,255,0.04)', grid5: 'rgba(255,255,255,0.08)', bed: '#1f2630', sleeper: '#303946', rail: '#a7b0bd', axis: 'rgba(228,232,238,0.42)', ink: '#e4e8ee', muted: '#9aa4b2', env: 'rgba(170,190,220,0.10)', envLine: 'rgba(190,205,230,0.7)', bogie: '#c9d1dc', wheel: '#e4e8ee', pivot: '#161b22', rigid: '#ff8a7a', bellows: 'rgba(200,206,214,0.38)', panel: 'rgba(23,28,36,0.93)', panelLine: '#2f3744', mark: '#b5a98d', envOp: '#242a34', walk: '#262d38', kerb: '#8b8371', wireC: [206, 215, 229], pole: '#eef1f5' };
   var DARK = false;
   var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   function readTheme() { DARK = !!(mq && mq.matches); }
@@ -1024,20 +1164,20 @@ input[type=range]::-webkit-slider-thumb{background:#e4e8ee;border-color:#12161d}
     for (i = 0; i < 4; i++) {
       m = cur.c[i];
       txt = LAY.labels ? mm(m.d) + ' мм' + (isMax(i) ? ' · макс' : '') : null;
-      dimLine(c, X, Y, k, m, colArr(m.dl), false, txt);
+      dimLine(c, X, Y, k, m, colFor(i < 2 ? 'F' : 'R', m.dl), false, txt);
     }
     m = cur.m;
     if (LAY.mid && m.ok && m.dl > 0.004) midDim(c, X, Y, k, m, LAY.labels);
     if (LAY.joints) for (i = 0; i < cur.jn.length; i++) {
       m = cur.jn[i];
       txt = LAY.labels ? 'сочл. ' + mm(m.d) + ' мм' + (jIsMax(i) ? ' · макс' : '') : null;
-      dimLine(c, X, Y, k, m, colArr(m.dl), false, txt);
+      dimLine(c, X, Y, k, m, colFor('J', m.dl), false, txt);
     }
   }
   function jIsMax(i) { return run && run.done && cur.jn[i].dl > 0.005 && run.jMax[i] >= 0.5 * run.dmax && cur.jn[i].dl >= run.jMax[i] - 0.0005; }
   var MD = { x: 0, y: 0, fx: 0, fy: 0, side: 1, h: 0 };
   function midDim(c, X, Y, k, m, lab) {
-    var sn = Math.sin(m.h), cs = Math.cos(m.h), w = m.side * spec.W / 2, sx = m.tx - w * sn, sy = m.ty + w * cs, carr = colArr(m.dl);
+    var sn = Math.sin(m.h), cs = Math.cos(m.h), w = m.side * spec.W / 2, sx = m.tx - w * sn, sy = m.ty + w * cs, carr = colFor('M', m.dl);
     c.save(); c.setLineDash([2, 3]); c.strokeStyle = DARK ? 'rgba(228,232,238,0.7)' : 'rgba(29,36,48,0.6)'; c.lineWidth = 1.2;
     c.beginPath(); c.moveTo(X(sx - 1.6 * cs), Y(sy - 1.6 * sn)); c.lineTo(X(sx + 1.6 * cs), Y(sy + 1.6 * sn)); c.stroke(); c.restore();
     MD.x = m.x; MD.y = m.y; MD.fx = sx; MD.fy = sy; MD.side = m.side; MD.h = m.h;
@@ -1051,11 +1191,11 @@ input[type=range]::-webkit-slider-thumb{background:#e4e8ee;border-color:#12161d}
       tx = run.tx[ci]; dl = run.dl[ci]; cb = -1;
       for (j = 0; j <= ic; j++) {
         px = X(tx[2 * j]); py = Y(tx[2 * j + 1]);
-        if (j === 0) { cb = bucket(dl[0]); c.beginPath(); c.strokeStyle = BUCK[cb]; c.moveTo(px, py); lx = px; ly = py; continue; }
+        if (j === 0) { cb = bucket(dl[0]); c.beginPath(); c.strokeStyle = BUCK[ci < 2 ? 'F' : 'R'][cb]; c.moveTo(px, py); lx = px; ly = py; continue; }
         if (j < ic && (px - lx) * (px - lx) + (py - ly) * (py - ly) < 2.25) continue;
         c.lineTo(px, py); lx = px; ly = py;
         b = bucket(dl[j]);
-        if (b !== cb) { c.stroke(); c.beginPath(); c.strokeStyle = BUCK[b]; c.moveTo(px, py); cb = b; }
+        if (b !== cb) { c.stroke(); c.beginPath(); c.strokeStyle = BUCK[ci < 2 ? 'F' : 'R'][b]; c.moveTo(px, py); cb = b; }
       }
       c.stroke();
     }
@@ -1089,8 +1229,8 @@ input[type=range]::-webkit-slider-thumb{background:#e4e8ee;border-color:#12161d}
     c.font = 'bold ' + fs + 'px ' + FONT;
     lines = c.measureText(head + ' · ' + tail).width <= w - 90 ? [[head + ' · ' + tail, 1]] : [[head, 1], [tail, 1]];
     lines.push(['пройдено ' + f1(pos) + ' из ' + f1(run.len) + ' м', 0]);
-    segs = [['Вп ', null], [smm(v.vp), v.vp], ['   Вз ', null], [smm(v.vz), v.vz], ['   Вс ', null], [smm(v.vc), v.vc]];
-    if (v.vj !== null) segs.push(['   сочл. ', null], [smm(v.vj), v.vj]);
+    segs = [['Вп ', null], [smm(v.vp), v.vp, 'F'], ['   Вз ', null], [smm(v.vz), v.vz, 'R'], ['   Вс ', null], [smm(v.vc), v.vc, 'M']];
+    if (v.vj !== null) segs.push(['   сочл. ', null], [smm(v.vj), v.vj, 'J']);
     segs.push([' мм', null]);
     wd = 0;
     for (i = 0; i < lines.length; i++) { c.font = (lines[i][1] ? 'bold ' : '') + fs + 'px ' + FONT; wd = Math.max(wd, c.measureText(lines[i][0]).width); }
@@ -1106,7 +1246,7 @@ input[type=range]::-webkit-slider-thumb{background:#e4e8ee;border-color:#12161d}
     x = 21;
     for (i = 0; i < segs.length; i++) {
       c.font = (segs[i][1] === null ? '' : 'bold ') + fs + 'px ' + FONT;
-      c.fillStyle = segs[i][1] === null ? pal.ink : textCol(colArr(segs[i][1]));
+      c.fillStyle = segs[i][1] === null ? pal.ink : textCol(colFor(segs[i][2], segs[i][1]));
       c.fillText(segs[i][0], x, y); x += c.measureText(segs[i][0]).width;
     }
   }
@@ -1156,6 +1296,12 @@ input[type=range]::-webkit-slider-thumb{background:#e4e8ee;border-color:#12161d}
   }
   function draw() {
     var o;
+    if (MODE === 'tb') {
+      if (follow && tbSp) tbCamera();
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      tbRender(ctx, CW, CH, DARK ? PAL_D : PAL_L);
+      return;
+    }
     if (follow && cur.P && cur.P.ok) { o = vehCentre({}); view.cx = o.x - (LAY.panel && CW > 520 ? 50 : 0) / view.k; view.cy = o.y + (LAY.panel ? 34 : 0) / view.k; }
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     render(ctx, CW, CH, view, DARK ? PAL_D : PAL_L);
@@ -1170,6 +1316,7 @@ input[type=range]::-webkit-slider-thumb{background:#e4e8ee;border-color:#12161d}
   }
   function fit() {
     var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, s, m = 4, T = { x: 0, y: 0, h: 0, k: 0 };
+    if (MODE === 'tb') { tbFit(); setFollow(false); return; }
     for (s = 0; s <= track.len; s += 1) {
       track.at(s, T);
       if (T.x < x0) x0 = T.x;
@@ -1182,18 +1329,23 @@ input[type=range]::-webkit-slider-thumb{background:#e4e8ee;border-color:#12161d}
     setFollow(false);
     need = true;
   }
+  function camRot() { return MODE === 'tb' ? tbRot : 0; }
   function zoomAt(mx, my, f) {
-    var k = view.k, k2 = clamp(k * f, 0.8, 400), wx, wy;
+    var k = view.k, k2 = clamp(k * f, 0.8, 400), r = camRot(), c = Math.cos(r), s = Math.sin(r), u, v, wx, wy;
     if (follow) { mx = CW / 2; my = CH / 2; }
-    wx = view.cx + (mx - CW / 2) / k; wy = view.cy - (my - CH / 2) / k;
-    view.k = k2; view.cx = wx - (mx - CW / 2) / k2; view.cy = wy + (my - CH / 2) / k2;
+    u = (mx - CW / 2) / k; v = -(my - CH / 2) / k; wx = view.cx + u * c + v * s; wy = view.cy - u * s + v * c;
+    view.k = k2; u = (mx - CW / 2) / k2; v = -(my - CH / 2) / k2; view.cx = wx - (u * c + v * s); view.cy = wy - (-u * s + v * c);
     need = true;
   }
-  function panBy(dx, dy) { if (follow) setFollow(false); view.cx -= dx / view.k; view.cy += dy / view.k; need = true; }
+  function panBy(dx, dy) {
+    var r = camRot(), c = Math.cos(r), s = Math.sin(r), u = -dx / view.k, v = dy / view.k;
+    if (follow) setFollow(false);
+    view.cx += u * c + v * s; view.cy += -u * s + v * c; need = true;
+  }
   function followK() { return clamp(Math.min(CW * 0.44 / spec.L, CH / 14), 4, 60); }
   function setFollow(on) {
     follow = on; $('zfol').className = on ? 'on' : '';
-    if (on) view.k = Math.max(view.k, followK());
+    if (on) view.k = Math.max(view.k, MODE === 'tb' ? tbFollowK() : followK());
     need = true;
   }
 
@@ -1278,7 +1430,7 @@ input[type=range]::-webkit-slider-thumb{background:#e4e8ee;border-color:#12161d}
     if (!tabC || !cur.P || !cur.P.ok) return;
     for (i = 0; i < 5 + sp.J.length; i++) {
       m = i < 4 ? cur.c[i] : (i === 4 ? cur.m : cur.jn[i - 5]);
-      $('tsw' + i).style.background = css(colArr(m.dl));
+      $('tsw' + i).style.background = css(colFor(i < 2 ? 'F' : (i < 4 ? 'R' : (i === 4 ? 'M' : 'J')), m.dl));
       $('tcd' + i).innerHTML = mm(m.d);
       $('tcl' + i).innerHTML = smm(i === 4 ? Math.max(0, m.dl) : m.dl);
       $('tcm' + i).innerHTML = d ? smm(i < 4 ? run.cMax[i] : (i === 4 ? run.vMax : run.jMax[i - 5])) + ' →' : '…';
@@ -1294,7 +1446,7 @@ input[type=range]::-webkit-slider-thumb{background:#e4e8ee;border-color:#12161d}
       el = CNs[m] + ', до рельса ' + mm(spec.d0 + run.cMax[m]) + ' мм'; a = run.cMax[m];
       if (run.vMax > a) { a = run.vMax; el = 'середина кузова'; }
       for (i = 0; i < run.jMax.length; i++) if (run.jMax[i] > a) { a = run.jMax[i]; el = 'угол у сочленения' + (run.jMax.length > 1 ? ' ' + (i + 1) : '') + ', до рельса ' + mm(spec.d0 + run.jMax[i]) + ' мм'; }
-      el = 'На прямой от каждого угла до рельса ' + mm(spec.d0) + ' мм. Красный — наибольший вынос на этом пути: ' + smm(run.dmax) + ' мм (' + el + ').';
+      el = 'На прямой от каждого угла до рельса ' + mm(spec.d0) + ' мм. ' + (SCHEME === 'hue' ? 'Самый яркий цвет' : 'Красный') + ' — наибольший вынос на этом пути: ' + smm(run.dmax) + ' мм (' + el + ').';
       m = 0; for (i = 1; i < 4; i++) if (run.cMin[i] < run.cMin[m]) m = i;
       if (spec.d0 + run.cMin[m] < 0) el += ' Внутренний угол уходит за рельс внутрь колеи до ' + mm(-(spec.d0 + run.cMin[m])) + ' мм (' + CNs[m] + ').';
       else if (run.cMin[m] < -0.005) el += ' Ближе всего к рельсу — ' + mm(spec.d0 + run.cMin[m]) + ' мм (' + CNs[m] + ').';
@@ -1335,11 +1487,11 @@ input[type=range]::-webkit-slider-thumb{background:#e4e8ee;border-color:#12161d}
     spec = makeSpec(car.id, params[car.id]);
     track = buildTrack(t.id, RAD, t.ins ? INS : 0, spec.L + 8);
     run = new Run(spec, track);
-    NORM.max = 0.1; NORM.min = -0.1; makeBuckets();
+    if (MODE !== 'tb') { NORM.max = 0.1; NORM.min = -0.1; makeBuckets(); }
     cur.P = newPose(spec);
     cur.jn = []; for (i = 0; i < spec.J.length; i++) cur.jn.push({});
     slider.max = String(Math.floor(run.len * 100) / 100);
-    buildTables(); carInfo(); trackInfo(); markCars(); markTracks();
+    buildTables(); carInfo(); trackInfo(); markCars(); markTracks(); if (MODE !== 'tb') buildLegend();
     $('ticks').innerHTML = '';
     $('calc').style.display = 'block';
     setPos(frac * run.len);
@@ -1349,7 +1501,7 @@ input[type=range]::-webkit-slider-thumb{background:#e4e8ee;border-color:#12161d}
     need = true;
   }
   function runDone() {
-    NORM.max = run.dmax; NORM.min = run.dmin; makeBuckets();
+    NORM.max = run.dmax; NORM.min = run.dmin; makeBuckets(); buildLegend();
     $('calc').style.display = 'none';
     buildTicks(); tabsDirty = true; need = true;
   }
@@ -1360,7 +1512,8 @@ input[type=range]::-webkit-slider-thumb{background:#e4e8ee;border-color:#12161d}
 
   /* ================= картинка ================= */
   function savePNG() {
-    var sc = Math.max(2, DPR), fh = 74, c = document.createElement('canvas'), x, pal = DARK ? PAL_D : PAL_L, car = CARS[carIdx], v = curVals(), cc = cur.c, name, a, isIOS, l1, l2, l3;
+    var sc = Math.max(2, DPR), fh = 74, c = document.createElement('canvas'), x, pal = DARK ? PAL_D : PAL_L, car = CARS[carIdx], v = curVals(), cc = cur.c, a, l1, l2, l3;
+    if (MODE === 'tb') { tbSavePNG(); return; }
     c.width = Math.round(CW * sc); c.height = Math.round((CH + fh) * sc);
     x = c.getContext('2d'); x.setTransform(sc, 0, 0, sc, 0, 0);
     if (follow && cur.P.ok) { a = vehCentre({}); view.cx = a.x; view.cy = a.y; }
@@ -1373,8 +1526,10 @@ input[type=range]::-webkit-slider-thumb{background:#e4e8ee;border-color:#12161d}
     x.textAlign = 'left'; x.textBaseline = 'middle';
     x.font = 'bold 13px ' + FONT; x.fillStyle = pal.ink; x.fillText(l1, 12, CH + 16);
     x.font = '12px ' + FONT; x.fillText(l2, 12, CH + 37); x.fillText(l3, 12, CH + 57);
-    name = 'zahod_' + car.id + '_R' + RAD + '_' + pos.toFixed(1) + 'm.png';
-    a = document.createElement('a');
+    saveCanvas(c, 'zahod_' + car.id + '_R' + RAD + '_' + pos.toFixed(1) + 'm.png');
+  }
+  function saveCanvas(c, name) {
+    var a = document.createElement('a'), isIOS;
     isIOS = /iP(ad|hone|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     if (!isIOS && typeof a.download !== 'undefined') {
       if (c.toBlob && window.URL && window.URL.createObjectURL) {
@@ -1391,6 +1546,1288 @@ input[type=range]::-webkit-slider-thumb{background:#e4e8ee;border-color:#12161d}
     d.innerHTML = '<button type="button">Закрыть</button><p>Нажми на картинку и подержи, чтобы сохранить её.</p><img alt="Снимок схемы" src="' + url + '">';
     d.getElementsByTagName('button')[0].onclick = function () { document.body.removeChild(d); };
     document.body.appendChild(d);
+  }
+
+  /* ==================================================================
+     ТРОЛЛЕЙБУС: езда с рулём, следы каждой оси, вынос углов, контактная сеть
+     ================================================================== */
+  var TDS = 0.1;            // шаг записи пути, м (по центру переднего моста)
+  var TSUB = 0.02;          // шаг интегрирования, м; в одном отсчёте TSN шагов
+  var TSN = 5;
+  var TBEL = 1.6;           // длина гармошки, м: жёсткие кузова кончаются за 0,8 м до узла
+  var TWIRE = 0.52;         // между контактными проводами, м
+  var TPOLE = 5.7;          // штанга в плане, м (штанга 6,2 м, провод на 5,8 м, башмак на 3,4 м)
+  var TPSP = 0.3;           // башмаки штанг — по 0,3 м от оси кузова
+  var TRATE = 40 / DEG;     // как быстро поворачиваются управляемые колёса, рад/с
+  var TKERB = 0.3;          // от борта до бордюра на остановке, м
+  var TMAXN = 16384;        // отсчётов в записи, не больше (1,6 км)
+
+  /* r — одиночный, a — сочленённый. Размеры в мм; pb — от заднего торца до башмаков штанг */
+  var TROL = [
+    { id: 'avangard', type: 'r', name: '«Авангард» (ВМЗ-5298.01)', sub: 'одиночный · 12,3 м · база 5 900', col: '#1f8f9c', pb: 5850,
+      def: { f: 2745, wb: 5900, r: 3640, W: 2530, tf: 2100, tr: 1850, cf: 350, cr: 150, Rg: 11500 },
+      note: 'База и длина — с заводского габаритного чертежа, свесы сняты с него по масштабу. Радиус разворота 11,5 м — данные завода.' },
+    { id: 'admiral', type: 'r', name: '«Адмирал» (ПКТС-6281)', sub: 'одиночный · 12,4 м · база 5 900', col: '#3566b5', pb: 5900,
+      def: { f: 2885, wb: 5900, r: 3590, W: 2550, tf: 2150, tr: 1888, cf: 350, cr: 150, Rg: 12000 },
+      note: 'Свесы, база и колея — с заводского чертежа. Наименьший радиус — оценка.' },
+    { id: 'bkm321', type: 'r', name: 'БКМ-321 / 32100D', sub: 'одиночный · 12,0 м · база 5 900', col: '#2f8a76', pb: 5720,
+      def: { f: 2462, wb: 5900, r: 3555, W: 2550, tf: 2089, tr: 1889, cf: 350, cr: 150, Rg: 12000 },
+      note: 'По чертежу 32100 для Петербурга (2017 г.); у машин до рестайлинга свесы 2 390 и 3 464. Наименьший радиус — оценка.' },
+    { id: 'olgerd', type: 'r', name: 'БКМ-321 «Ольгерд»', sub: 'одиночный · 12,5 м · база 6 315', col: '#5a7fbf', pb: 5800,
+      def: { f: 2720, wb: 6315, r: 3465, W: 2550, tf: 2096, tr: 1889, cf: 400, cr: 150, Rg: 12000 },
+      note: 'По заводскому чертежу 32100D «Ольгерд»: база длиннее, чем у остальных одиночных. Наименьший радиус — оценка.' },
+    { id: 'megapolis', type: 'r', name: '«Мегаполис» (Тролза-5265)', sub: 'одиночный · 11,7 м · база 5 900', col: '#7a6bb8', pb: 5750,
+      def: { f: 2710, wb: 5900, r: 3090, W: 2500, tf: 2101, tr: 1886, cf: 300, cr: 150, Rg: 12000 },
+      note: 'Длина, база и передний свес — с чертежа 5265.00; задний свес — остаток до длины. Наименьший радиус — оценка.' },
+    { id: 'maz303', type: 'r', name: 'МАЗ-303Т', sub: 'одиночный · 12,4 м · база 6 150', col: '#b0572f', pb: 5800,
+      def: { f: 2745, wb: 6150, r: 3530, W: 2550, tf: 2130, tr: 1872, cf: 400, cr: 150, Rg: 12000 },
+      note: 'Размеры кузова МАЗ-303 — с чертежа электробуса 303Е10 (кузов тот же). В ГЭТ с осени 2026 г. Наименьший радиус — оценка.' },
+    { id: 'sinara', type: 'r', name: '«Синара-6254»', sub: 'одиночный · 12,4 м · база — оценка', col: '#b23a6e', pb: 5800,
+      def: { f: 2790, wb: 5950, r: 3660, W: 2550, tf: 2100, tr: 1880, cf: 400, cr: 150, Rg: 12000 },
+      note: '<span class="warn">База и свесы — оценка:</span> завод называет только длину 12 582 (со штангами) и ширину 2 550, про базу известно лишь «без малого 6 м». Знаешь точные — поправь в «Изменить размеры».' },
+    { id: 'premier', type: 'a', name: '«Премьер» (ВМЗ-6215.01)', sub: 'гармошка · 17,9 м · базы 5 190 + 6 707', col: '#c8423b', pb: 5560,
+      def: { f: 2590, wb: 5190, a: 1845, b: 4862, r: 3450, W: 2530, tf: 2100, tr: 1850, cf: 350, cr: 150, Rg: 11500 },
+      note: 'Базы и длина — с заводского чертежа; свесы и место узла сочленения сняты с него по масштабу. Радиус разворота 11,5 м — данные завода.' },
+    { id: 'vitovt', type: 'a', name: '«Витовт Max II» (БКМ-433030)', sub: 'гармошка · 18,75 м · базы 6 780 + 6 870', col: '#d9822b', pb: 6000,
+      def: { f: 1408, wb: 6780, a: 1810, b: 5060, r: 3692, W: 2550, tf: 2096, tr: 1889, cf: 600, cr: 150, Rg: 12000 },
+      note: 'Свесы и базы — с заводского чертежа, место узла сочленения — по масштабу. Передняя ось вынесена к самому носу. Наименьший радиус — оценка.' }
+  ];
+  var TFLD = {
+    r: [['f', 'Передний свес (нос — ось 1)'], ['wb', 'База (ось 1 — ось 2)'], ['r', 'Задний свес (ось 2 — корма)']],
+    a: [['f', 'Передний свес (нос — ось 1)'], ['wb', 'База тягача (ось 1 — ось 2)'], ['a', 'Ось 2 — узел сочленения'], ['b', 'Узел сочленения — ось 3'], ['r', 'Задний свес (ось 3 — корма)']]
+  };
+  var TFLDC = [['W', 'Ширина кузова'], ['tf', 'Колея передних колёс'], ['tr', 'Колея задних колёс'], ['cf', 'Скругление передних углов (радиус)'], ['cr', 'Скругление задних углов (радиус)'], ['Rg', 'Наименьший габаритный радиус поворота']];
+  var TZERO = { cf: 1, cr: 1 };
+  var TMAN = [
+    { id: 'free', name: 'Свободная езда' },
+    { id: 'r90', name: 'Направо 90°' },
+    { id: 'l90', name: 'Налево 90°' },
+    { id: 'u180', name: 'Разворот' },
+    { id: 'ring', name: 'Круг' },
+    { id: 'stop', name: 'От остановки' }
+  ];
+  var TLAYDEF = [['tracks', 'Следы колёс — у каждой оси свой цвет', 1], ['ctr', 'Следы углов кузова', 1], ['dims', 'Линии выноса', 1], ['labels', 'Подписи', 1], ['off', 'Смещение задних колёс внутрь поворота', 1],
+    ['env', 'Габаритная полоса — где прошёл кузов', 1], ['pred', 'Куда пойдут колёса и углы при таком руле', 1], ['centre', 'Центр поворота и оси колёс', 0], ['wire', 'Контактная сеть и штанги', 1], ['glass', 'Прозрачный кузов', 1], ['panel', 'Плашка с цифрами', 1]];
+  var TCN = ['Нос слева', 'Нос справа', 'Корма слева', 'Корма справа'];
+  var TCNs = ['нос слева', 'нос справа', 'корма слева', 'корма справа'];
+
+  var tbIdx = 0, tbPar = {}, tbSp = null, tbManIdx = 0, tbRow = 12, tbLay = {};
+  var tbSpeed = 10 / 3.6, tbPlaying = false, tbLive = true, tbCi = 0, tbSl = 0, tbGrab = false, tbHold = false, tbKey = 0;
+  var tbRotOn = true, tbRot = 0, tbSub = 0, tbCarry = 0, tbFull = false, tbTabsOk = false;
+
+  function tbCheck(v, p) {
+    var k, m = 0.001;
+    for (k in p) if (p.hasOwnProperty(k)) {
+      if (!isFinite(p[k]) || (TZERO[k] ? !(p[k] >= 0) : !(p[k] > 0))) return TZERO[k] ? 'Скругление — ноль или положительное число.' : 'Размеры должны быть положительными числами.';
+      if (p[k] > 40000) return 'Слишком большой размер.';
+    }
+    if (p.W < 1800 || p.W > 3000) return 'Ширина — от 1 800 до 3 000 мм.';
+    if (p.wb < 2500 || p.wb > 9000) return 'База — от 2 500 до 9 000 мм.';
+    if (p.f < 300 || p.r < 300) return 'Свес слишком мал.';
+    if (p.tf < 1200 || p.tr < 1200 || p.tf > p.W || p.tr > p.W) return 'Колея — от 1 200 мм и не шире кузова.';
+    if (p.cf > p.W / 2 - 100 || p.cr > p.W / 2 - 100) return 'Скругление слишком большое.';
+    if (p.cf > p.f || p.cr > p.r) return 'Скругление больше свеса.';
+    if (v.type === 'a') {
+      if (p.a < TBEL * 500 + 300) return 'Узел сочленения слишком близко ко второй оси.';
+      if (p.b < TBEL * 500 + 800) return 'Третья ось слишком близко к узлу сочленения.';
+    }
+    if (p.Rg * m < hyp((p.wb + p.f) * m, p.W * m / 2) + 2.5) return 'Такой маленький радиус поворота не получится: нос длиннее.';
+    if (p.Rg > 30000) return 'Наименьший радиус — не больше 30 м.';
+    return '';
+  }
+  function tbArc(o, cx, cy, r, a0, a1, n) {
+    var i, t;
+    if (!(r > 0.001)) { o.push([cx, cy]); return; }
+    for (i = 0; i <= n; i++) { t = a0 + (a1 - a0) * i / n; o.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]); }
+  }
+  /* контур секции в её осях (x — вперёд, y — влево), против часовой стрелки; x0 — корма, x1 — нос */
+  function tbOutline(x0, x1, hw, rf, rb, n) {
+    var o = [], H = Math.PI / 2;
+    tbArc(o, x1 - rf, hw - rf, rf, 0, H, n);
+    tbArc(o, x0 + rb, hw - rb, rb, H, 2 * H, n);
+    tbArc(o, x0 + rb, -hw + rb, rb, 2 * H, 3 * H, n);
+    tbArc(o, x1 - rf, -hw + rf, rf, 3 * H, 4 * H, n);
+    return o;
+  }
+  function tbOuterR(sp, R) { // радиус по наружному переднему углу, если центр оси 2 идёт по радиусу R (центр поворота слева)
+    var a = sp.cF[1], i, d, mx = 0;
+    for (i = 0; i < a.length; i++) { d = hyp(a[i][0], a[i][1] - R); if (d > mx) mx = d; }
+    return mx;
+  }
+  function tbMakeSpec(v, p) {
+    var m = 0.001, sp = { id: v.id, type: v.type, name: v.name, col: v.col }, H = Math.PI / 2, lo, hi, mid, i, s, last;
+    sp.f = p.f * m; sp.wb = p.wb * m; sp.r = p.r * m; sp.W = p.W * m; sp.hw = sp.W / 2; sp.tf = p.tf * m; sp.tr = p.tr * m;
+    sp.cf = p.cf * m; sp.cr = p.cr * m; sp.Rg = p.Rg * m;
+    sp.a = v.type === 'a' ? p.a * m : 0; sp.b = v.type === 'a' ? p.b * m : 0;
+    sp.L = sp.f + sp.wb + sp.a + sp.b + sp.r;
+    sp.nA = v.type === 'a' ? 3 : 2;
+    sp.secs = [];
+    if (v.type === 'a') {
+      sp.secs.push({ x0: -(sp.a - TBEL / 2), x1: sp.wb + sp.f, rf: sp.cf, rb: 0 });
+      sp.secs.push({ x0: -(sp.b + sp.r), x1: -TBEL / 2, rf: 0, rb: sp.cr });
+    } else sp.secs.push({ x0: -sp.r, x1: sp.wb + sp.f, rf: sp.cf, rb: sp.cr });
+    for (i = 0; i < sp.secs.length; i++) {
+      s = sp.secs[i];
+      s.out = tbOutline(s.x0, s.x1, sp.hw, s.rf, s.rb, 4);
+      s.env = tbOutline(s.x0, s.x1, sp.hw, s.rf, s.rb, 2);
+      s.xc = (s.x0 + s.x1) / 2; s.len = s.x1 - s.x0;
+    }
+    last = sp.secs[sp.secs.length - 1];
+    sp.cF = [[], []]; sp.cR = [[], []];
+    tbArc(sp.cF[0], sp.secs[0].x1 - sp.cf, sp.hw - sp.cf, sp.cf, 0, H, 4);
+    tbArc(sp.cF[1], sp.secs[0].x1 - sp.cf, -sp.hw + sp.cf, sp.cf, 0, -H, 4);
+    tbArc(sp.cR[0], last.x0 + sp.cr, sp.hw - sp.cr, sp.cr, H, 2 * H, 4);
+    tbArc(sp.cR[1], last.x0 + sp.cr, -sp.hw + sp.cr, sp.cr, -H, -2 * H, 4);
+    sp.cJ = v.type === 'a' ? [[[0, sp.secs[0].x0, sp.hw], [1, sp.secs[1].x1, sp.hw]], [[0, sp.secs[0].x0, -sp.hw], [1, sp.secs[1].x1, -sp.hw]]] : null;
+    sp.d0f = sp.hw - sp.tf / 2; sp.d0r = sp.hw - sp.tr / 2;
+    sp.px = last.x0 + v.pb * m;                      // башмаки штанг — на последней секции
+    lo = 1; hi = 60;
+    for (i = 0; i < 50; i++) { mid = (lo + hi) / 2; if (tbOuterR(sp, mid) > sp.Rg) hi = mid; else lo = mid; }
+    sp.Rmin = (lo + hi) / 2; sp.kmax = 1 / sp.Rmin; sp.dmax = Math.atan(sp.wb * sp.kmax);
+    sp.rowMin = hyp(sp.Rmin + sp.tf / 2, sp.wb);     // наименьший радиус по следу наружного переднего колеса
+    return sp;
+  }
+  function tbRcOfRow(row) { // радиус центра оси 2, если наружное переднее колесо идёт по радиусу row
+    var sp = tbSp;
+    return Math.max(sp.Rmin, Math.sqrt(Math.max(0, row * row - sp.wb * sp.wb)) - sp.tf / 2);
+  }
+
+  /* ---------- кинематика: «велосипедная» схема, прицеп тянется за узлом сочленения ---------- */
+  /* st: x, y — центр оси 2; th — курс тягача; th2 — курс прицепа; del — угол «среднего» управляемого колеса (влево +) */
+  function tbAdvance(st, dF) {
+    var sp = tbSp, k = Math.tan(st.del) / sp.wb, ds = dF * Math.cos(st.del), th0 = st.th, th1 = th0 + k * ds, g, r0, r1;
+    if (Math.abs(k) > 1e-9) { st.x += (Math.sin(th1) - Math.sin(th0)) / k; st.y -= (Math.cos(th1) - Math.cos(th0)) / k; }
+    else { st.x += ds * Math.cos(th0); st.y += ds * Math.sin(th0); }
+    if (sp.type === 'a') {
+      g = th0 - st.th2; r0 = (Math.sin(g) - sp.a * k * Math.cos(g)) / sp.b;
+      g = (th0 + th1) / 2 - (st.th2 + 0.5 * ds * r0); r1 = (Math.sin(g) - sp.a * k * Math.cos(g)) / sp.b;
+      st.th2 += ds * r1;
+    } else st.th2 = th1;
+    st.th = th1;
+  }
+  function tbNewPose() { return { s: [{ x: 0, y: 0, ux: 0, uy: 1 }, { x: 0, y: 0, ux: 0, uy: 1 }] }; }
+  function tbPose(st, P) {
+    var sp = tbSp, c = Math.cos(st.th), s = Math.sin(st.th), a = P.s[0], b = P.s[1];
+    a.x = st.x; a.y = st.y; a.ux = c; a.uy = s;
+    b.x = st.x - sp.a * c; b.y = st.y - sp.a * s; b.ux = Math.cos(st.th2); b.uy = Math.sin(st.th2);
+    return P;
+  }
+  function tbLoc(o, lx, ly, out) { out.x = o.x + lx * o.ux - ly * o.uy; out.y = o.y + lx * o.uy + ly * o.ux; return out; }
+  function tbNewGeom() { return { fx: 0, fy: 0, w: [[{ x: 0, y: 0 }, { x: 0, y: 0 }], [{ x: 0, y: 0 }, { x: 0, y: 0 }], [{ x: 0, y: 0 }, { x: 0, y: 0 }]] }; }
+  function tbGeom(P, G) { // центры колёс: w[ось][сторона], сторона 0 — левая
+    var sp = tbSp, q = tbQ1;
+    tbLoc(P.s[0], sp.wb, 0, q); G.fx = q.x; G.fy = q.y;
+    tbLoc(P.s[0], sp.wb, sp.tf / 2, G.w[0][0]); tbLoc(P.s[0], sp.wb, -sp.tf / 2, G.w[0][1]);
+    tbLoc(P.s[0], 0, sp.tr / 2, G.w[1][0]); tbLoc(P.s[0], 0, -sp.tr / 2, G.w[1][1]);
+    if (sp.type === 'a') { tbLoc(P.s[1], -sp.b, sp.tr / 2, G.w[2][0]); tbLoc(P.s[1], -sp.b, -sp.tr / 2, G.w[2][1]); }
+    return G;
+  }
+
+  /* ---------- запись пути ---------- */
+  /* в отсчёте: 0–1 центр переднего моста; 2–13 колёса (ось × сторона × xy); 14–31 шесть углов (x, y, вынос);
+     32–33 смещение осей 2 и 3 внутрь; 34 излом; 35 ширина полосы; 36 за бордюром; 37 вынос у сочленения */
+  var TNS = 38, O_W = 2, O_C = 14, O_OFF = 32, O_GAM = 34, O_CW = 35, O_KERB = 36, O_JM = 37;
+  var tbCap = 0, tbN = 0, tbN0 = 0, tbD = null, tbS = null;
+  var tbSus = null, tbSusN = 0, tbSusK = 0;      // отсчёты, над которыми подвешен контактный провод
+  var tbKeep = null, tbKL = -1;                  // какие отсчёты рисовать в габаритной полосе: на прямой — редко, в повороте — часто
+  var tbSt = { x: 0, y: 0, th: Math.PI / 2, th2: Math.PI / 2, del: 0 };
+  var tbQ1 = { x: 0, y: 0 }, tbQ2 = { x: 0, y: 0 }, tbQ3 = { x: 0, y: 0 }, tbNr = { x: 0, y: 0, tx: 0, ty: 1 };
+  var tbPz = tbNewPose(), tbG = tbNewGeom(), tbPr = tbNewPose(), tbGr = tbNewGeom();
+  function tbNewM() {
+    var c = [], j = [], i;
+    for (i = 0; i < 4; i++) c.push({ x: 0, y: 0, wx: 0, wy: 0, d: 0, dl: 0 });
+    for (i = 0; i < 2; i++) j.push({ x: 0, y: 0, wx: 0, wy: 0, d: 0, dl: 0 });
+    return { c: c, j: j, jm: 0, off: [{ v: 0, x: 0, y: 0, bx: 0, by: 0, ok: false }, { v: 0, x: 0, y: 0, bx: 0, by: 0, ok: false }], gam: 0, kerb: 0,
+      rad: { ok: false, x: 0, y: 0, R: 0, Rg: 0, Rin: 0, Row: 0, cw: 0, dL: 0, dR: 0 },
+      pole: [{ ok: false, px: 0, py: 0, hx: 0, hy: 0, ang: 0 }, { ok: false, px: 0, py: 0, hx: 0, hy: 0, ang: 0 }] };
+  }
+  var tbM = tbNewM(), tbMr = tbNewM();
+  var TMK = [['c0', O_C + 2, 0], ['c1', O_C + 5, 0], ['c2', O_C + 8, 0], ['c3', O_C + 11, 0], ['j', O_JM, 0], ['cw', O_CW, 0], ['o2', O_OFF, 1], ['o3', O_OFF + 1, 1], ['gam', O_GAM, 1], ['kerb', O_KERB, 0]];
+  var tbMx = {};
+
+  function tbGrow() {
+    var n = tbCap ? tbCap * 2 : 2048, d, s, u, k;
+    if (tbCap >= TMAXN) return false;
+    d = new Float32Array(n * TNS); s = new Float64Array(n * 5); u = new Int32Array(n); k = new Uint8Array(n);
+    if (tbD) { d.set(tbD); s.set(tbS); u.set(tbSus); k.set(tbKeep); }
+    tbD = d; tbS = s; tbSus = u; tbKeep = k; tbCap = n;
+    return true;
+  }
+  /* ближайшая точка записанного следа (поле off, отсчёты i0…i1−1) с текущей точкой (cx, cy) в конце */
+  function tbNear(off, i0, i1, cx, cy, px, py, o) {
+    var D = tbD, j, ax, ay, bx, by, dx, dy, l2, t, qx, qy, dd, best = 1e18;
+    if (i0 < 0) i0 = 0;
+    if (i1 <= i0) return false;
+    ax = D[i0 * TNS + off]; ay = D[i0 * TNS + off + 1];
+    for (j = i0 + 1; j <= i1; j++) {
+      if (j < i1) { bx = D[j * TNS + off]; by = D[j * TNS + off + 1]; } else { bx = cx; by = cy; }
+      dx = bx - ax; dy = by - ay; l2 = dx * dx + dy * dy;
+      if (l2 > 1e-9) {
+        t = ((px - ax) * dx + (py - ay) * dy) / l2; t = t < 0 ? 0 : (t > 1 ? 1 : t);
+        qx = ax + t * dx; qy = ay + t * dy; dd = (px - qx) * (px - qx) + (py - qy) * (py - qy);
+        if (dd < best) { best = dd; o.x = qx; o.y = qy; l2 = Math.sqrt(l2); o.tx = dx / l2; o.ty = dy / l2; }
+        ax = bx; ay = by;
+      }
+    }
+    return best < 1e17;
+  }
+  /* нос: от угла до дуги, по которой при таком руле пойдёт переднее колесо своей стороны */
+  function tbFront(P, st, side, o) {
+    var sp = tbSp, s = side ? -1 : 1, pts = sp.cF[side], k = Math.tan(st.del) / sp.wb, A = P.s[0], i, best = -1e9, d, rC, rW, sg, ox, oy, q = tbQ1, w = tbQ2, e;
+    if (Math.abs(k) > 1e-7) {
+      tbLoc(A, sp.wb, s * sp.tf / 2, w);
+      ox = A.x - A.uy / k; oy = A.y + A.ux / k; sg = k > 0 ? 1 : -1; rW = hyp(w.x - ox, w.y - oy);
+      for (i = 0; i < pts.length; i++) {
+        tbLoc(A, pts[i][0], pts[i][1], q); rC = hyp(q.x - ox, q.y - oy); d = s * sg * (rW - rC);
+        if (d > best) { best = d; o.x = q.x; o.y = q.y; e = -s * sg / rC; o.wx = (q.x - ox) * e; o.wy = (q.y - oy) * e; }
+      }
+    } else {
+      for (i = 0; i < pts.length; i++) {
+        d = s * pts[i][1] - sp.tf / 2;
+        if (d > best) { best = d; tbLoc(A, pts[i][0], pts[i][1], q); o.x = q.x; o.y = q.y; o.wx = -s * A.uy; o.wy = s * A.ux; }
+      }
+    }
+    o.d = best; o.dl = best - sp.d0f;
+    return o;
+  }
+  /* точка кузова (секция sec, координаты lx, ly) против записанного следа колеса оси ax той же стороны */
+  function tbVsTrack(P, G, nrec, sec, lx, ly, ax, side, back, o) {
+    var sp = tbSp, s = side ? -1 : 1, q = tbQ3, nr = tbNr, w = G.w[ax][side], A = P.s[sec];
+    tbLoc(A, lx, ly, q); o.x = q.x; o.y = q.y;
+    if (tbNear(O_W + ax * 4 + side * 2, nrec - Math.ceil((back + 3) / TDS), nrec, w.x, w.y, q.x, q.y, nr)) {
+      o.d = s * ((q.x - nr.x) * -nr.ty + (q.y - nr.y) * nr.tx); o.wx = -s * nr.ty; o.wy = s * nr.tx;
+    } else { o.d = s * ly - sp.tr / 2; o.wx = -s * A.uy; o.wy = s * A.ux; }
+    return o;
+  }
+  var tbTmp = { x: 0, y: 0, wx: 0, wy: 0, d: 0 };
+  function tbBestOf(P, G, nrec, list, ax, side, back, o) { // list: [[секция, x, y], …] — берём точку, что дальше всех от следа
+    var i, t = tbTmp, best = -1e9;
+    for (i = 0; i < list.length; i++) {
+      tbVsTrack(P, G, nrec, list[i][0], list[i][1], list[i][2], ax, side, back, t);
+      if (t.d > best) { best = t.d; o.x = t.x; o.y = t.y; o.wx = t.wx; o.wy = t.wy; }
+    }
+    o.d = best; o.dl = best - tbSp.d0r;
+    return o;
+  }
+  /* насколько колёса оси ax (1 или 2) идут ближе к центру поворота, чем прошли передние той же стороны */
+  function tbOff(G, nrec, ax, o) {
+    var sp = tbSp, back = ax === 1 ? sp.wb : sp.wb + sp.a + sp.b, i0 = nrec - Math.ceil((back + 4) / TDS), base = (sp.tf - sp.tr) / 2, nr = tbNr, e = [0, 0], nx = [0, 0], ny = [0, 0], side, s, w;
+    o.ok = false; o.v = 0;
+    for (side = 0; side < 2; side++) {
+      s = side ? -1 : 1; w = G.w[ax][side];
+      if (!tbNear(O_W + side * 2, i0, nrec, G.w[0][side].x, G.w[0][side].y, w.x, w.y, nr)) return o;
+      e[side] = (w.x - nr.x) * -nr.ty + (w.y - nr.y) * nr.tx + s * base;
+      nx[side] = -nr.ty; ny[side] = nr.tx;
+    }
+    side = e[0] + e[1] >= 0 ? 0 : 1; w = G.w[ax][side];
+    o.ok = true; o.v = e[side]; o.x = w.x; o.y = w.y; o.bx = w.x - e[side] * nx[side]; o.by = w.y - e[side] * ny[side];
+    return o;
+  }
+  function tbSegDist(px, py, ax, ay, bx, by) {
+    var dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy, t = l2 > 0 ? ((px - ax) * dx + (py - ay) * dy) / l2 : 0;
+    t = t < 0 ? 0 : (t > 1 ? 1 : t);
+    return hyp(px - ax - t * dx, py - ay - t * dy);
+  }
+  /* центр поворота тягача, радиусы и ширина полосы, которую занимает троллейбус при таком руле */
+  function tbRadii(P, st, G, o) {
+    var sp = tbSp, k = Math.tan(st.del) / sp.wb, A = P.s[0], si, out, j, q = tbQ1, q2 = tbQ2, r, rmax = 0, rmin = 1e9, side;
+    o.ok = Math.abs(k) > 1e-5; o.cw = sp.W; o.dL = 0; o.dR = 0;
+    if (!o.ok) { // руль прямо: полоса — размах кузова поперёк хода (у гармошки прицеп может ещё стоять под углом)
+      if (sp.type !== 'a') return o;
+      rmax = -1e9;
+      for (si = 0; si < sp.secs.length; si++) {
+        out = sp.secs[si].out;
+        for (j = 0; j < out.length; j++) { tbLoc(P.s[si], out[j][0], out[j][1], q); r = (q.x - A.x) * -A.uy + (q.y - A.y) * A.ux; if (r > rmax) rmax = r; if (r < rmin) rmin = r; }
+      }
+      o.cw = rmax - rmin;
+      return o;
+    }
+    o.x = A.x - A.uy / k; o.y = A.y + A.ux / k; o.R = 1 / Math.abs(k);
+    for (si = 0; si < sp.secs.length; si++) {
+      out = sp.secs[si].out;
+      tbLoc(P.s[si], out[out.length - 1][0], out[out.length - 1][1], q2);
+      for (j = 0; j < out.length; j++) {
+        tbLoc(P.s[si], out[j][0], out[j][1], q);
+        r = hyp(q.x - o.x, q.y - o.y); if (r > rmax) rmax = r;
+        r = tbSegDist(o.x, o.y, q2.x, q2.y, q.x, q.y); if (r < rmin) rmin = r;
+        q2.x = q.x; q2.y = q.y;
+      }
+    }
+    side = k > 0 ? 1 : 0;
+    o.Rg = rmax; o.Rin = rmin; o.cw = rmax - rmin; o.Row = hyp(G.w[0][side].x - o.x, G.w[0][side].y - o.y);
+    o.dL = Math.atan(sp.wb * k / (1 - k * sp.tf / 2)); o.dR = Math.atan(sp.wb * k / (1 + k * sp.tf / 2));
+    return o;
+  }
+  function tbKerbX() { return tbSp.hw + TKERB; }
+  /* все измерения для положения st; следы — из первых nrec отсчётов записи */
+  function tbMeasure(st, P, G, nrec, M) {
+    var sp = tbSp, last = sp.secs.length - 1, lax = sp.nA - 1, side, i, pts, q = tbQ1, kx;
+    for (side = 0; side < 2; side++) {
+      tbFront(P, st, side, M.c[side]);
+      pts = sp.cR[side]; tbLs.length = 0;
+      for (i = 0; i < pts.length; i++) tbLs.push([last, pts[i][0], pts[i][1]]);
+      tbBestOf(P, G, nrec, tbLs, lax, side, sp.r, M.c[2 + side]);
+      if (sp.cJ) tbBestOf(P, G, nrec, sp.cJ[side], 1, side, sp.a + TBEL, M.j[side]);
+    }
+    M.jm = sp.cJ && M.j[1].dl > M.j[0].dl ? 1 : 0;
+    tbOff(G, nrec, 1, M.off[0]);
+    if (sp.type === 'a') tbOff(G, nrec, 2, M.off[1]); else { M.off[1].ok = false; M.off[1].v = 0; }
+    M.gam = sp.type === 'a' ? (st.th - st.th2) * DEG : 0;
+    tbRadii(P, st, G, M.rad);
+    M.kerb = -1e9;
+    if (TMAN[tbManIdx].id === 'stop') {
+      kx = tbKerbX(); pts = sp.cR[1];
+      for (i = 0; i < pts.length; i++) { tbLoc(P.s[last], pts[i][0], pts[i][1], q); if (q.x - kx > M.kerb) M.kerb = q.x - kx; }
+    } else M.kerb = 0;
+    return M;
+  }
+  var tbLs = [];
+  function tbSpan(K) { return K > 1e-6 ? clamp(Math.sqrt(0.96 / K), 3, 14) : 14; } // пролёт провода: стрела хорды не больше 0,12 м
+  function tbPush(st) {
+    var i = tbN, o, D, sp = tbSp, P, G, M, ax, side, k, kF;
+    if (i >= tbCap && !tbGrow()) return false;
+    P = tbPose(st, tbPr); G = tbGeom(P, tbGr); M = tbMeasure(st, P, G, i, tbMr);
+    o = i * 5; tbS[o] = st.x; tbS[o + 1] = st.y; tbS[o + 2] = st.th; tbS[o + 3] = st.th2; tbS[o + 4] = st.del;
+    D = tbD; o = i * TNS;
+    D[o] = G.fx; D[o + 1] = G.fy;
+    for (ax = 0; ax < 3; ax++) for (side = 0; side < 2; side++) { k = o + O_W + ax * 4 + side * 2; D[k] = G.w[ax][side].x; D[k + 1] = G.w[ax][side].y; }
+    for (k = 0; k < 4; k++) { D[o + O_C + k * 3] = M.c[k].x; D[o + O_C + k * 3 + 1] = M.c[k].y; D[o + O_C + k * 3 + 2] = M.c[k].dl; }
+    for (k = 0; k < 2; k++) { D[o + O_C + 12 + k * 3] = M.j[k].x; D[o + O_C + 13 + k * 3] = M.j[k].y; D[o + O_C + 14 + k * 3] = M.j[k].dl; }
+    D[o + O_OFF] = M.off[0].v; D[o + O_OFF + 1] = M.off[1].v; D[o + O_GAM] = M.gam; D[o + O_CW] = M.rad.cw; D[o + O_KERB] = M.kerb;
+    D[o + O_JM] = sp.cJ ? M.j[M.jm].dl : 0;
+    k = tbKL * 5;
+    tbKeep[i] = tbKL < 0 || hyp(st.x - tbS[k], st.y - tbS[k + 1]) >= 1.2 || Math.abs(st.th - tbS[k + 2]) >= 0.021 || Math.abs(st.th2 - tbS[k + 3]) >= 0.021 ? 1 : 0;
+    if (tbKeep[i]) tbKL = i;
+    tbN = i + 1;
+    if (i >= tbN0) tbMaxOne(i);
+    kF = Math.abs(Math.sin(st.del) / sp.wb);
+    if (kF > tbSusK) tbSusK = kF;
+    if (tbSusN === 0 || (i - tbSus[tbSusN - 1]) * TDS >= tbSpan(tbSusK) - 1e-6) { tbSus[tbSusN++] = i; tbSusK = kF; }
+    return true;
+  }
+  function tbMaxOne(i) {
+    var k, m, v;
+    for (k = 0; k < TMK.length; k++) {
+      m = tbMx[TMK[k][0]]; v = tbD[i * TNS + TMK[k][1]]; if (TMK[k][2]) v = Math.abs(v);
+      if (v > m.v + 1e-6) { m.v = v; m.i = i; }
+    }
+  }
+  function tbMaxScan() {
+    var k, i;
+    for (k = 0; k < TMK.length; k++) tbMx[TMK[k][0]] = { v: -1e9, i: tbN0 };
+    for (i = tbN0; i < tbN; i++) tbMaxOne(i);
+  }
+  function tbLoad(i, st) { var o = i * 5; st.x = tbS[o]; st.y = tbS[o + 1]; st.th = tbS[o + 2]; st.th2 = tbS[o + 3]; st.del = tbS[o + 4]; return st; }
+  function tbAt(ci, st) {
+    var i = Math.floor(ci), t = ci - i, a, b, S = tbS;
+    if (i >= tbN - 1) return tbLoad(tbN - 1, st);
+    if (i < 0) return tbLoad(0, st);
+    a = i * 5; b = a + 5;
+    st.x = S[a] + (S[b] - S[a]) * t; st.y = S[a + 1] + (S[b + 1] - S[a + 1]) * t; st.th = S[a + 2] + (S[b + 2] - S[a + 2]) * t;
+    st.th2 = S[a + 3] + (S[b + 3] - S[a + 3]) * t; st.del = S[a + 4] + (S[b + 4] - S[a + 4]) * t;
+    return st;
+  }
+  function tbTrunc(n) { // оставить первые n отсчётов и встать в конец записи
+    var i, k = 0;
+    tbN = Math.max(tbN0 + 1, Math.min(n, tbN));
+    while (tbSusN > 0 && tbSus[tbSusN - 1] >= tbN) tbSusN--;
+    for (i = tbSusN ? tbSus[tbSusN - 1] : 0; i < tbN; i++) k = Math.max(k, Math.abs(Math.sin(tbS[i * 5 + 4]) / tbSp.wb));
+    tbSusK = k;
+    for (tbKL = tbN - 1; tbKL > 0 && !tbKeep[tbKL]; tbKL--) { /* последний нарисованный отсчёт */ }
+    tbMaxScan(); tbLoad(tbN - 1, tbSt); tbSub = 0; tbCarry = 0; tbFull = false;
+  }
+  /* начало: троллейбус стоит носом вверх, за ним — прямой подъезд */
+  function tbReset() {
+    var sp = tbSp, n = Math.ceil((sp.L + 14) / TDS), i, k, st = tbSt;
+    tbN = 0; tbSusN = 0; tbSusK = 0; tbSub = 0; tbCarry = 0; tbFull = false; tbKL = -1;
+    st.x = 0; st.y = -n * TDS; st.th = Math.PI / 2; st.th2 = Math.PI / 2; st.del = 0;
+    tbN0 = n;
+    for (k = 0; k < TMK.length; k++) tbMx[TMK[k][0]] = { v: -1e9, i: n };
+    tbPush(st);
+    for (i = 0; i < n; i++) { st.y = -(n - 1 - i) * TDS; tbPush(st); }
+    tbCi = tbN - 1; tbLive = true; tbSl = 0;
+  }
+
+  /* ---------- готовые манёвры: руль ведёт автомат, путь считается целиком ---------- */
+  function tbProfTurn(dir, target, ring) {
+    var sp = tbSp, dT = dir * Math.atan(sp.wb / tbRcOfRow(tbRow)), lead = 8, Lr = 4, th0 = tbSt.th, ph = 0, sC = 0, dB = 0, tail = sp.L + (sp.type === 'a' ? 16 : 8);
+    return function (dist, st) {
+      var a = Math.abs(st.th - th0);
+      if (ph === 0) { if (dist < lead) return 0; ph = 1; }
+      if (ph === 1) { if (dist < lead + Lr) return dT * (dist - lead) / Lr; ph = 2; dB = a; }
+      if (ph === 2) {
+        if (ring) return a < target ? dT : null;
+        if (a < target - dB) return dT;
+        ph = 3; sC = dist;
+      }
+      if (ph === 3) { if (dist < sC + Lr) return dT * (1 - (dist - sC) / Lr); ph = 4; sC = dist; }
+      return dist < sC + tail ? 0 : null;
+    };
+  }
+  function tbProfStop(h, amp) { // от остановки влево на соседнюю полосу: руль влево, потом вправо, потом прямо
+    var sp = tbSp, dT = amp * Math.atan(sp.wb / tbRcOfRow(tbRow)), L1 = 2.5, lead = 2, tail = sp.L + (sp.type === 'a' ? 14 : 8), e1 = lead + L1, e2 = e1 + h, e3 = e2 + 2 * L1, e4 = e3 + h, e5 = e4 + L1;
+    return function (dist) {
+      if (dist < lead) return 0;
+      if (dist < e1) return dT * (dist - lead) / L1;
+      if (dist < e2) return dT;
+      if (dist < e3) return dT * (1 - (dist - e2) / L1);
+      if (dist < e4) return -dT;
+      if (dist < e5) return -dT * (1 - (dist - e4) / L1);
+      return dist < e5 + tail ? 0 : null;
+    };
+  }
+  function tbStopShift(h, amp) {
+    var st = { x: 0, y: 0, th: Math.PI / 2, th2: Math.PI / 2, del: 0 }, f = tbProfStop(h, amp), d = 0, del, end = 12 + 2 * h;
+    while (d < end) { del = f(d); if (del === null) break; st.del = del; tbAdvance(st, TSUB); d += TSUB; }
+    return -st.x;
+  }
+  var TSHIFT = 3.5;   // на сколько влево уходит троллейбус, отъезжая от остановки, м
+  function tbGenerate() {
+    var id = TMAN[tbManIdx].id, st = tbSt, prof, dist = 0, sub = 0, del, lo, hi, mid, i, h = 0, amp = 1;
+    tbReset();
+    if (id === 'free') return;
+    if (id === 'r90') prof = tbProfTurn(-1, Math.PI / 2, false);
+    else if (id === 'l90') prof = tbProfTurn(1, Math.PI / 2, false);
+    else if (id === 'u180') prof = tbProfTurn(1, Math.PI, false);
+    else if (id === 'ring') prof = tbProfTurn(1, Math.PI * 2.5, true);
+    else {
+      if (tbStopShift(0, 1) > TSHIFT) { lo = 0; hi = 1; for (i = 0; i < 40; i++) { mid = (lo + hi) / 2; if (tbStopShift(0, mid) > TSHIFT) hi = mid; else lo = mid; } amp = (lo + hi) / 2; }
+      else { lo = 0; hi = 60; for (i = 0; i < 40; i++) { mid = (lo + hi) / 2; if (tbStopShift(mid, 1) > TSHIFT) hi = mid; else lo = mid; } h = (lo + hi) / 2; }
+      prof = tbProfStop(h, amp);
+    }
+    for (;;) {
+      del = prof(dist, st);
+      if (del === null) break;
+      st.del = del; tbAdvance(st, TSUB); dist += TSUB;
+      if (++sub === TSN) { sub = 0; if (!tbPush(st)) break; }
+    }
+    tbLive = false; tbCi = tbN0; tbAt(tbCi, tbSt);
+  }
+
+  /* ---------- контактная сеть: два провода над путём переднего моста, дальше — по дуге при таком руле ---------- */
+  var tbWx = [], tbWy = [], tbWs = [], tbWn = 0;               // точки подвеса по оси линии и их станции, м
+  var tbWl = [[], []], tbWt = [], tbWa = [];                   // два провода (точки [x0, y0, x1, y1, …]), угол излома в точке и видимость (прогноз впереди тает)
+  function tbWadd(x, y, s, a) { tbWx[tbWn] = x; tbWy[tbWn] = y; tbWs[tbWn] = s; tbWa[tbWn] = a; tbWn++; }
+  function tbWireBuild(st, G, nrec) {
+    var sp = tbSp, D = tbD, cur = nrec - 1, lo = cur - 520, hi = Math.min(tbN - 1, cur + 520), i, j, m, a, b, ex, ey, eth, edel, es, ph, kF, d, sps, x0, y0, tx, ty, nx, ny, l, ux, uy, vx, vy, c;
+    tbWn = 0;
+    if (lo < 0) { // прямой подъезд продолжаем назад
+      x0 = D[0]; y0 = D[1];
+      for (m = Math.ceil(-lo * TDS / 14); m >= 1; m--) tbWadd(x0, y0 - m * 14, -m * 14, 1);
+      lo = 0;
+    }
+    a = 0; b = tbSusN;
+    while (a < b) { m = (a + b) >> 1; if (tbSus[m] < lo) a = m + 1; else b = m; }
+    for (j = a; j < tbSusN && tbSus[j] <= hi; j++) { i = tbSus[j]; tbWadd(D[i * TNS], D[i * TNS + 1], i * TDS, 1); }
+    if (hi >= tbN - 1) { // за концом записи провод идёт по дуге, которую опишет передний мост при таком руле
+      if (tbLive) { ex = G.fx; ey = G.fy; eth = st.th; edel = st.del; es = (tbN - 1) * TDS + tbSub * TSUB; }
+      else { i = tbN - 1; ex = D[i * TNS]; ey = D[i * TNS + 1]; eth = tbS[i * 5 + 2]; edel = tbS[i * 5 + 4]; es = i * TDS; }
+      ph = eth + edel; kF = Math.sin(edel) / sp.wb; sps = tbSpan(Math.abs(kF));
+      d = Math.max(0.6, tbSpan(Math.max(tbSusK, Math.abs(kF))) - (es - (tbSusN ? tbSus[tbSusN - 1] : 0) * TDS));
+      for (; d <= 36; d += sps) { // прогноз виден метров на тридцать вперёд и к концу тает, иначе на упоре руля провод свернётся в кольцо
+        c = clamp(1 - (d - 12) / 20, 0, 1);
+        if (Math.abs(kF) > 1e-9) tbWadd(ex + (Math.sin(ph + kF * d) - Math.sin(ph)) / kF, ey - (Math.cos(ph + kF * d) - Math.cos(ph)) / kF, es + d, c);
+        else tbWadd(ex + d * Math.cos(ph), ey + d * Math.sin(ph), es + d, c);
+      }
+    }
+    /* два провода: по обе стороны от оси, в изломах — по биссектрисе */
+    for (i = 0; i < tbWn; i++) {
+      ux = uy = vx = vy = 0;
+      if (i > 0) { ux = tbWx[i] - tbWx[i - 1]; uy = tbWy[i] - tbWy[i - 1]; l = hyp(ux, uy) || 1; ux /= l; uy /= l; }
+      if (i < tbWn - 1) { vx = tbWx[i + 1] - tbWx[i]; vy = tbWy[i + 1] - tbWy[i]; l = hyp(vx, vy) || 1; vx /= l; vy /= l; }
+      if (i === 0) { ux = vx; uy = vy; }
+      if (i === tbWn - 1) { vx = ux; vy = uy; }
+      tx = ux + vx; ty = uy + vy; l = hyp(tx, ty) || 1; tx /= l; ty /= l; nx = -ty; ny = tx;
+      c = Math.max(0.5, nx * -uy + ny * ux);
+      tbWt[i] = Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy);
+      tbWl[0][2 * i] = tbWx[i] + nx * TWIRE / 2 / c; tbWl[0][2 * i + 1] = tbWy[i] + ny * TWIRE / 2 / c;
+      tbWl[1][2 * i] = tbWx[i] - nx * TWIRE / 2 / c; tbWl[1][2 * i + 1] = tbWy[i] - ny * TWIRE / 2 / c;
+    }
+  }
+  /* головка штанги: точка своего провода позади башмака на расстоянии TPOLE */
+  function tbPoleHead(side, sF, bx, by, o) {
+    var W = tbWl[side], i, ax, ay, cx, cy, dx, dy, fx, fy, A, B, C, disc, t, t0;
+    o.ok = false;
+    for (i = tbWn - 1; i >= 1; i--) {
+      if (tbWs[i - 1] > sF + 1) continue;
+      if (tbWs[i] < sF - tbSp.L - 12) break;
+      ax = W[2 * i]; ay = W[2 * i + 1]; cx = W[2 * i - 2]; cy = W[2 * i - 1];   // идём назад: от точки i к точке i−1
+      dx = cx - ax; dy = cy - ay; fx = ax - bx; fy = ay - by;
+      A = dx * dx + dy * dy; B = 2 * (fx * dx + fy * dy); C = fx * fx + fy * fy - TPOLE * TPOLE;
+      disc = B * B - 4 * A * C;
+      if (A < 1e-9 || disc < 0) continue;
+      t = (-B + Math.sqrt(disc)) / (2 * A);
+      t0 = tbWs[i] > sF + 1 ? (tbWs[i] - sF - 1) / (tbWs[i] - tbWs[i - 1]) : 0;
+      if (t >= t0 - 1e-9 && t <= 1 + 1e-9) { o.ok = true; o.hx = ax + t * dx; o.hy = ay + t * dy; return o; }
+    }
+    return o;
+  }
+  function tbPoles(st, P, sF) {
+    var sp = tbSp, A = P.s[sp.secs.length - 1], side, o, q = tbQ1, hx, hy;
+    for (side = 0; side < 2; side++) {
+      o = tbM.pole[side];
+      tbLoc(A, sp.px, side ? -TPSP : TPSP, q); o.px = q.x; o.py = q.y;
+      tbPoleHead(side, sF, q.x, q.y, o);
+      if (o.ok) { hx = o.hx - o.px; hy = o.hy - o.py; o.ang = Math.atan2(-(A.ux * hy - A.uy * hx), -(A.ux * hx + A.uy * hy)) * DEG; }
+      else { o.hx = o.px - TPOLE * A.ux; o.hy = o.py - TPOLE * A.uy; o.ang = 0; }
+    }
+  }
+
+  /* ---------- текущее положение: всё пересчитать ---------- */
+  var tbNrec = 0;
+  function tbCompute() {
+    var st = tbSt, P, G;
+    if (!tbSp || !tbN) return;
+    if (!tbLive) tbAt(tbCi, st);
+    tbNrec = tbLive ? tbN : Math.min(tbN, Math.floor(tbCi + 1e-9) + 1);
+    P = tbPose(st, tbPz); G = tbGeom(P, tbG);
+    tbMeasure(st, P, G, tbNrec, tbM);
+    tbWireBuild(st, G, tbNrec);
+    tbPoles(st, P, tbLive ? (tbN - 1) * TDS + tbSub * TSUB : tbCi * TDS);
+    need = true; tabsDirty = true;
+  }
+  function tbPosNow() { return tbLive ? (tbN - 1 - tbN0) * TDS + tbSub * TSUB : (tbCi - tbN0) * TDS; }
+  function tbLenNow() { return (tbN - 1 - tbN0) * TDS + (tbLive ? tbSub * TSUB : 0); }
+  function tbCentre(o) {
+    var sp = tbSp, P = tbPz, a = tbQ1, b = tbQ2, last = sp.secs.length - 1;
+    tbLoc(P.s[0], sp.secs[0].x1, 0, a); tbLoc(P.s[last], sp.secs[last].x0, 0, b);
+    o.x = (a.x + b.x) / 2; o.y = (a.y + b.y) / 2;
+    return o;
+  }
+
+  /* ---------- то, что получается на упоре руля в установившемся повороте (для шкалы цветов и справки) ---------- */
+  var tbLim = { vf: 0, vr: 0, vj: 0, vin: 0, off2: 0, off3: 0, cw: 0, gam: 0, cw125: 0, tail125: 0, ok125: true };
+  function tbSteady(R, o) { // центр оси 2 идёт по радиусу R, центр слева
+    var sp = tbSp, k = 1 / R, st = { x: 0, y: 0, th: 0, th2: 0, del: Math.atan(sp.wb * k) }, P = tbNewPose(), G = tbNewGeom(), g = 0, i, s, q = { x: 0, y: 0 }, w, rW, rC, d, side, pts, last = sp.secs.length - 1, lax = sp.nA - 1, M = tbNewM(), best, r3;
+    if (sp.type === 'a') { for (i = 0; i < 60; i++) g = Math.asin(clamp(k * (sp.b + sp.a * Math.cos(g)), -1, 1)); st.th2 = -g; }
+    tbPose(st, P); tbGeom(P, G);
+    o.gam = g * DEG; o.vr = -1e9; o.vin = 1e9; o.vj = -1e9;
+    tbFront(P, st, 1, M.c[1]); tbFront(P, st, 0, M.c[0]); o.vf = M.c[1].dl; o.vin = Math.min(o.vin, M.c[0].dl);
+    for (side = 0; side < 2; side++) {
+      s = side ? -1 : 1; w = G.w[lax][side]; rW = hyp(w.x, w.y - R); pts = sp.cR[side]; best = -1e9;
+      for (i = 0; i < pts.length; i++) { tbLoc(P.s[last], pts[i][0], pts[i][1], q); rC = hyp(q.x, q.y - R); d = s * (rW - rC); if (d > best) best = d; }
+      best -= sp.d0r; if (side) o.vr = best; else o.vin = Math.min(o.vin, best);
+      if (sp.cJ) {
+        w = G.w[1][side]; rW = hyp(w.x, w.y - R); best = -1e9;
+        for (i = 0; i < 2; i++) { tbLoc(P.s[sp.cJ[side][i][0]], sp.cJ[side][i][1], sp.cJ[side][i][2], q); rC = hyp(q.x, q.y - R); d = s * (rW - rC); if (d > best) best = d; }
+        best -= sp.d0r; if (best > o.vj) o.vj = best;
+      }
+    }
+    tbRadii(P, st, G, M.rad); o.cw = M.rad.cw; o.Rg = M.rad.Rg; o.Rin = M.rad.Rin; o.Row = M.rad.Row;
+    o.off2 = hyp(R - sp.tf / 2, sp.wb) - (R - sp.tf / 2);
+    r3 = sp.type === 'a' ? Math.sqrt(Math.max(0.01, R * R + sp.a * sp.a - sp.b * sp.b)) : R;
+    o.off3 = hyp(R - sp.tf / 2, sp.wb) - (r3 - sp.tr / 2) + (sp.tf - sp.tr) / 2;
+    return o;
+  }
+  function tbLimits() {
+    var sp = tbSp, a = {}, lo, hi, mid, i, R;
+    tbSteady(sp.Rmin, a);
+    tbLim.vf = a.vf; tbLim.vr = a.vr; tbLim.vj = sp.cJ ? a.vj : 0; tbLim.vin = a.vin; tbLim.off2 = a.off2; tbLim.off3 = a.off3; tbLim.cw = a.cw; tbLim.gam = a.gam; tbLim.row = a.Row;
+    lo = 1; hi = 60; for (i = 0; i < 50; i++) { mid = (lo + hi) / 2; if (tbOuterR(sp, mid) > 12.5) hi = mid; else lo = mid; }
+    R = (lo + hi) / 2; tbSteady(R, a);
+    tbLim.cw125 = a.cw; tbLim.tail125 = a.vr; tbLim.rin125 = a.Rin;
+  }
+  function tbApplyNorm() { // шкала цветов: самое яркое — то, что бывает на упоре руля
+    NORM.max = Math.max(0.05, tbLim.vf, tbLim.vr, tbLim.vj); NORM.min = Math.min(-0.05, tbLim.vin);
+    makeBuckets();
+  }
+
+  /* ---------- езда ---------- */
+  function tbGoLive() { // с этого места — дальше рулит человек: запись за этим местом стирается
+    if (tbLive) return;
+    tbTrunc(Math.floor(tbCi + 1e-9) + 1);
+    tbLive = true;
+    if (TMAN[tbManIdx].id !== 'free') { tbManIdx = 0; tbMarkMans(); tbManInfo(); tbBuildTables(); }
+  }
+  function tbSteerInput(v) { // руль тронул человек
+    tbGoLive();
+    tbSl = clamp(v, -100, 100);
+  }
+  function tbShowSteer() {
+    var sp = tbSp, el = $('tbsteer'), d = tbSt.del * DEG, R, s;
+    if (!tbLive) tbSl = clamp(-tbSt.del / sp.dmax * 100, -100, 100);
+    if (!tbGrab || !tbLive) el.value = String(Math.round(tbSl));
+    if (Math.abs(d) < 0.25) s = 'прямо';
+    else {
+      R = hyp(sp.wb / Math.tan(Math.abs(tbSt.del)) + sp.tf / 2, sp.wb);
+      s = (d > 0 ? 'влево ' : 'вправо ') + f1(Math.abs(d)) + '° · R ' + (R >= 100 ? Math.round(R) : f1(R)) + ' м';
+    }
+    if (s !== tbSteerTxt) { tbSteerTxt = s; $('tbsteerv').innerHTML = s; }
+  }
+  var tbSteerTxt = '', tbPosTxt = '', tbPosMax = -1;
+  function tbShowPos() {
+    var p = tbPosNow(), l = tbLenNow(), el = $('tbpos'), s, mx;
+    s = f1(p) + ' м' + (l - p > 0.05 ? ' <small>из ' + f1(l) + '</small>' : '');
+    if (s !== tbPosTxt) { tbPosTxt = s; $('tbposv').innerHTML = s; }
+    mx = Math.round(l * 10) / 10;
+    if (mx !== tbPosMax) { tbPosMax = mx; el.max = String(mx); }
+    if (document.activeElement !== el || tbPlaying) el.value = String(Math.round(p * 10) / 10);
+  }
+  function tbSetPlaying(on) {
+    tbPlaying = on;
+    $('tbplay').innerHTML = on
+      ? '<svg width="14" height="14" viewBox="0 0 14 14"><rect x="2" y="1" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="8.5" y="1" width="3.5" height="12" rx="1" fill="currentColor"/></svg>Стоп'
+      : '<svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 1.5v11l9.5-5.5z" fill="currentColor"/></svg>Ехать';
+  }
+  function tbSeek(p) { // перемотка: положение на записанном пути, м
+    tbSetPlaying(false);
+    tbCi = clamp(tbN0 + p / TDS, tbN0, tbN - 1);
+    if (TMAN[tbManIdx].id === 'free' && tbCi >= tbN - 1 - 1e-6) { tbLive = true; tbLoad(tbN - 1, tbSt); tbSub = 0; tbCarry = 0; }
+    else tbLive = false;
+    tbCompute(); tbShowSteer(); tbShowPos();
+  }
+  function tbTogglePlay() {
+    if (TMAN[tbManIdx].id === 'free') { tbGoLive(); if (tbFull) return; tbSetPlaying(!tbPlaying); return; }
+    if (!tbPlaying && tbCi >= tbN - 1 - 1e-6) tbCi = tbN0;
+    tbSetPlaying(!tbPlaying);
+  }
+  function tbTick(dt) {
+    var sp = tbSp, st = tbSt, tgt, md, ch = false, d;
+    if (!sp) return;
+    if (tbKey) { tbSteerInput(tbSl + tbKey * 190 * dt); ch = true; }
+    else if (tbLive && !tbGrab && !tbHold && tbSl !== 0) { d = 300 * dt; tbSl = Math.abs(tbSl) <= d ? 0 : tbSl - (tbSl > 0 ? d : -d); ch = true; }
+    if (tbLive) {
+      tgt = -(tbSl / 100) * sp.dmax; md = TRATE * dt;
+      if (Math.abs(tgt - st.del) > 1e-6) { st.del += clamp(tgt - st.del, -md, md); ch = true; }
+      if (tbPlaying) {
+        tbCarry += tbSpeed * dt;
+        while (tbCarry >= TSUB) {
+          tbCarry -= TSUB; tbAdvance(st, TSUB); ch = true;
+          if (++tbSub === TSN) { tbSub = 0; if (!tbPush(st)) { tbFull = true; tbSetPlaying(false); tbHint(); break; } }
+        }
+      }
+    } else if (tbPlaying) {
+      tbCi += tbSpeed * dt / TDS; ch = true;
+      if (tbCi >= tbN - 1) { tbCi = tbN - 1; tbSetPlaying(false); }
+    }
+    if (ch) { tbCompute(); tbShowSteer(); tbShowPos(); }
+  }
+
+  /* ---------- отрисовка: мир рисуется под преобразованием холста, камера может поворачиваться за троллейбусом ---------- */
+  var TAXC = { F: '#2f6fd0', J: '#8a4fc7', R: '#e07a1f' };
+  var tbVW = 300, tbVH = 200, tbCs = 1, tbSn = 0, tbA1 = { x: 0, y: 0 }, tbA2 = { x: 0, y: 0 };
+  function tbAxKey(ax) { return ax === 0 ? 'F' : (ax === tbSp.nA - 1 ? 'R' : 'J'); }
+  function tbW2S(wx, wy, o) {
+    var dx = wx - view.cx, dy = wy - view.cy;
+    o.x = tbVW / 2 + view.k * (dx * tbCs - dy * tbSn); o.y = tbVH / 2 - view.k * (dx * tbSn + dy * tbCs);
+    return o;
+  }
+  function tbPolyAt(c, pts, x, y, ux, uy) {
+    var j, p;
+    for (j = 0; j < pts.length; j++) { p = pts[j]; if (j) c.lineTo(x + p[0] * ux - p[1] * uy, y + p[0] * uy + p[1] * ux); else c.moveTo(x + p[0] * ux - p[1] * uy, y + p[0] * uy + p[1] * ux); }
+    c.closePath();
+  }
+  function tbQuad(c, cx, cy, ux, uy, hl, hw) {
+    var ax = ux * hl, ay = uy * hl, bx = -uy * hw, by = ux * hw;
+    c.moveTo(cx + ax + bx, cy + ay + by); c.lineTo(cx - ax + bx, cy - ay + by); c.lineTo(cx - ax - bx, cy - ay - by); c.lineTo(cx + ax - bx, cy + ay - by); c.closePath();
+  }
+  function tbDrawGrid(c, w, h, k, pal) {
+    var minor = k >= 14 ? 1 : (k >= 2.8 ? 5 : 10), major = minor * 5, r = hyp(w, h) / (2 * k), x0 = view.cx - r, x1 = view.cx + r, y0 = view.cy - r, y1 = view.cy + r, v, pass, isMaj;
+    c.lineWidth = 1 / k;
+    for (pass = 0; pass < 2; pass++) {
+      c.beginPath(); c.strokeStyle = pass ? pal.grid5 : pal.grid;
+      for (v = Math.ceil(x0 / minor) * minor; v <= x1; v += minor) {
+        isMaj = Math.abs(v / major - Math.round(v / major)) < 1e-6;
+        if (isMaj !== (pass === 1)) continue;
+        c.moveTo(v, y0); c.lineTo(v, y1);
+      }
+      for (v = Math.ceil(y0 / minor) * minor; v <= y1; v += minor) {
+        isMaj = Math.abs(v / major - Math.round(v / major)) < 1e-6;
+        if (isMaj !== (pass === 1)) continue;
+        c.moveTo(x0, v); c.lineTo(x1, v);
+      }
+      c.stroke();
+    }
+  }
+  /* габаритная полоса: все положения кузова одним контуром — сначала обводка, потом заливка поверх неё */
+  function tbEnvOne(c, x, y, th, th2) {
+    var sp = tbSp, cs = Math.cos(th), sn = Math.sin(th), c2, s2, hx, hy, hw = sp.hw, a, b;
+    tbPolyAt(c, sp.secs[0].env, x, y, cs, sn);
+    if (sp.type !== 'a') return;
+    hx = x - sp.a * cs; hy = y - sp.a * sn; c2 = Math.cos(th2); s2 = Math.sin(th2);
+    tbPolyAt(c, sp.secs[1].env, hx, hy, c2, s2);
+    a = sp.secs[0].x0; b = sp.secs[1].x1;
+    c.moveTo(x + a * cs - hw * sn, y + a * sn + hw * cs); c.lineTo(hx + b * c2 - hw * s2, hy + b * s2 + hw * c2);
+    c.lineTo(hx + b * c2 + hw * s2, hy + b * s2 - hw * c2); c.lineTo(x + a * cs + hw * sn, y + a * sn - hw * cs); c.closePath();
+  }
+  var tbEl = [];
+  function tbDrawEnv(c, k, pal, nrec) {
+    var S = tbS, st = tbSt, L = tbEl, m = 0, i, o, j, dx, dy, r2 = hyp(tbVW, tbVH) / (2 * k) + tbSp.L, md = 2.4 / k, lx = 1e9, ly = 1e9, pass;
+    r2 *= r2; md *= md;
+    for (i = 0; i < nrec; i++) { // только то, что в кадре, и не чаще чем через пару пикселей
+      if (!tbKeep[i]) continue;
+      o = i * 5; dx = S[o] - view.cx; dy = S[o + 1] - view.cy;
+      if (dx * dx + dy * dy > r2) continue;
+      dx = S[o] - lx; dy = S[o + 1] - ly;
+      if (dx * dx + dy * dy < md) continue;
+      lx = S[o]; ly = S[o + 1]; L[m++] = o;
+    }
+    c.lineWidth = 2.6 / k; c.strokeStyle = pal.envLine; c.fillStyle = pal.envOp;
+    for (pass = 0; pass < 2; pass++) { // по десятку положений в одном контуре: огромный контур с тысячами наложений рисуется слишком долго
+      for (i = 0; i <= m; i += 10) {
+        c.beginPath();
+        for (j = i; j < i + 10 && j < m; j++) { o = L[j]; tbEnvOne(c, S[o], S[o + 1], S[o + 2], S[o + 3]); }
+        if (i + 10 >= m) tbEnvOne(c, st.x, st.y, st.th, st.th2);
+        if (pass) c.fill(); else c.stroke();
+      }
+    }
+  }
+  function tbDrawKerb(c, k, pal) {
+    var x = tbKerbX(), y0 = -tbSp.L - 60, y1 = 200;
+    c.fillStyle = pal.walk; c.fillRect(x, y0, 3.2, y1 - y0);
+    c.strokeStyle = pal.kerb; c.lineWidth = Math.max(0.12, 2 / k);
+    c.beginPath(); c.moveTo(x, y0); c.lineTo(x, y1); c.stroke();
+  }
+  function tbDrawTracks(c, k, nrec) {
+    var sp = tbSp, D = tbD, G = tbG, ax, side, off, i, o, x, y, lx, ly, thr = 1.3 / k, col;
+    thr *= thr;
+    for (ax = sp.nA - 1; ax >= 0; ax--) {
+      col = TAXC[tbAxKey(ax)];
+      for (side = 0; side < 2; side++) {
+        off = O_W + ax * 4 + side * 2;
+        c.beginPath();
+        for (i = 0; i < nrec; i++) {
+          o = i * TNS + off; x = D[o]; y = D[o + 1];
+          if (i === 0) { c.moveTo(x, y); lx = x; ly = y; continue; }
+          if ((x - lx) * (x - lx) + (y - ly) * (y - ly) < thr) continue;
+          c.lineTo(x, y); lx = x; ly = y;
+        }
+        c.lineTo(G.w[ax][side].x, G.w[ax][side].y);
+        c.strokeStyle = hexA(col, DARK ? 0.34 : 0.28); c.lineWidth = Math.max(ax === 0 ? 0.28 : 0.62, 3 / k); c.stroke();
+        c.strokeStyle = hexA(col, 0.95); c.lineWidth = 1.2 / k; c.stroke();
+      }
+    }
+  }
+  function tbDrawCorners(c, k, nrec) {
+    var sp = tbSp, D = tbD, M = tbM, n = sp.cJ ? 6 : 4, ci, off, g, i, o, x, y, lx = 0, ly = 0, b, cb, m, thr = 1.5 / k;
+    thr *= thr;
+    c.lineWidth = 2 / k; c.lineCap = 'round'; c.lineJoin = 'round';
+    for (ci = 0; ci < n; ci++) {
+      off = O_C + ci * 3; g = ci < 2 ? 'F' : (ci < 4 ? 'R' : 'J'); cb = -1;
+      for (i = 0; i < nrec; i++) {
+        o = i * TNS + off; x = D[o]; y = D[o + 1];
+        if (i === 0) { cb = bucket(D[o + 2]); c.beginPath(); c.strokeStyle = BUCK[g][cb]; c.moveTo(x, y); lx = x; ly = y; continue; }
+        if (i < nrec - 1 && (x - lx) * (x - lx) + (y - ly) * (y - ly) < thr) continue;
+        c.lineTo(x, y); lx = x; ly = y;
+        b = bucket(D[o + 2]);
+        if (b !== cb) { c.stroke(); c.beginPath(); c.strokeStyle = BUCK[g][b]; c.moveTo(x, y); cb = b; }
+      }
+      m = ci < 4 ? M.c[ci] : M.j[ci - 4];
+      c.lineTo(m.x, m.y); c.stroke();
+    }
+    c.lineCap = 'butt';
+  }
+  /* куда пойдут колёса и углы тягача, если руль не трогать */
+  function tbDrawPred(c, k, pal) {
+    var sp = tbSp, M = tbM, R = M.rad, G = tbG, A = tbPz.s[0], len = 16, i, p, r, a0, da, L;
+    L = [[G.w[1][0], TAXC[tbAxKey(1)]], [G.w[1][1], TAXC[tbAxKey(1)]], [G.w[0][0], TAXC.F], [G.w[0][1], TAXC.F], [M.c[0], pal.muted], [M.c[1], pal.muted]];
+    c.save(); c.setLineDash([7 / k, 5 / k]); c.lineWidth = 1.2 / k; c.globalAlpha = 0.85;
+    if (R.ok) da = (Math.tan(tbSt.del) > 0 ? 1 : -1) * Math.min(len / hyp(R.R, sp.wb), 4.2);
+    for (i = 0; i < L.length; i++) {
+      p = L[i][0]; c.strokeStyle = L[i][1]; c.beginPath();
+      if (R.ok) { r = hyp(p.x - R.x, p.y - R.y); a0 = Math.atan2(p.y - R.y, p.x - R.x); c.arc(R.x, R.y, r, a0, a0 + da, da < 0); }
+      else { c.moveTo(p.x, p.y); c.lineTo(p.x + A.ux * len, p.y + A.uy * len); }
+      c.stroke();
+    }
+    c.restore();
+  }
+  function tbDrawCentre(c, k, pal) {
+    var sp = tbSp, R = tbM.rad, G = tbG, B = tbPz.s[1], o, w, t, r = 7 / k, nx, ny;
+    if (!R.ok || R.R > 300) return;
+    o = Math.tan(tbSt.del) > 0 ? 1 : 0;
+    c.save(); c.setLineDash([3 / k, 4 / k]); c.lineWidth = 1 / k; c.strokeStyle = pal.mark;
+    c.beginPath();
+    c.moveTo(G.w[1][o].x, G.w[1][o].y); c.lineTo(R.x, R.y);
+    c.moveTo(G.w[0][0].x, G.w[0][0].y); c.lineTo(R.x, R.y);
+    c.moveTo(G.w[0][1].x, G.w[0][1].y); c.lineTo(R.x, R.y);
+    if (sp.type === 'a') { // ось прицепа: в установившемся повороте она тоже смотрит в центр
+      w = G.w[2][o]; nx = -B.uy * (o ? 1 : -1); ny = B.ux * (o ? 1 : -1);
+      t = Math.max(sp.tr, (R.x - w.x) * nx + (R.y - w.y) * ny);
+      c.moveTo(w.x, w.y); c.lineTo(w.x + nx * t, w.y + ny * t);
+    }
+    c.stroke(); c.setLineDash([]);
+    c.lineWidth = 1.8 / k; c.beginPath(); c.moveTo(R.x - r, R.y); c.lineTo(R.x + r, R.y); c.moveTo(R.x, R.y - r); c.lineTo(R.x, R.y + r); c.stroke();
+    c.restore();
+  }
+  function tbDrawVeh(c, k, pal) {
+    var sp = tbSp, P = tbPz, G = tbG, R = tbM.rad, col = sp.col, rgb = hexRGB(col), cab = [rgb[0] * 0.45, rgb[1] * 0.45, rgb[2] * 0.45], glass = tbLay.glass;
+    var fillA = glass ? (DARK ? 0.42 : 0.34) : 0.97, lw = Math.max(1, Math.min(2.4, 0.07 * k)) / k, n = sp.secs.length, ax, side, w, A, B, ux, uy, l, i, j, t, out, s0, s1, hw = sp.hw * 0.9, xc, m, p, q = tbQ1, e = tbQ2, f = tbQ3;
+    c.beginPath();
+    for (ax = 0; ax < sp.nA; ax++) for (side = 0; side < 2; side++) {
+      w = G.w[ax][side]; A = P.s[ax === 2 ? 1 : 0]; ux = A.ux; uy = A.uy;
+      if (ax === 0 && R.ok) { ux = -(w.y - R.y); uy = w.x - R.x; l = hyp(ux, uy); ux /= l; uy /= l; if (ux * A.ux + uy * A.uy < 0) { ux = -ux; uy = -uy; } }
+      tbQuad(c, w.x, w.y, ux, uy, 0.48, ax === 0 ? 0.14 : 0.31);
+    }
+    c.fillStyle = pal.wheel; c.fill();
+    c.beginPath();
+    for (ax = 0; ax < sp.nA; ax++) { c.moveTo(G.w[ax][0].x, G.w[ax][0].y); c.lineTo(G.w[ax][1].x, G.w[ax][1].y); }
+    c.strokeStyle = pal.wheel; c.lineWidth = Math.max(1, 0.06 * k) / k; c.stroke();
+    if (n > 1) { // гармошка
+      A = P.s[0]; B = P.s[1]; s0 = sp.secs[0].x0 + 0.02; s1 = sp.secs[1].x1 - 0.02;
+      c.beginPath();
+      tbLoc(A, s0, hw, q); c.moveTo(q.x, q.y); tbLoc(B, s1, hw, e); c.lineTo(e.x, e.y);
+      tbLoc(B, s1, -hw, f); c.lineTo(f.x, f.y); tbLoc(A, s0, -hw, q); c.lineTo(q.x, q.y); c.closePath();
+      c.fillStyle = pal.bellows; c.fill();
+      if (k > 5) {
+        c.beginPath();
+        for (i = 1; i < 6; i++) {
+          t = i / 6;
+          tbLoc(A, s0, hw, q); tbLoc(B, s1, hw, e); c.moveTo(q.x + (e.x - q.x) * t, q.y + (e.y - q.y) * t);
+          tbLoc(A, s0, -hw, q); tbLoc(B, s1, -hw, e); c.lineTo(q.x + (e.x - q.x) * t, q.y + (e.y - q.y) * t);
+        }
+        c.strokeStyle = pal.bg; c.globalAlpha = 0.45; c.lineWidth = 1 / k; c.stroke(); c.globalAlpha = 1;
+      }
+    }
+    for (i = 0; i < n; i++) {
+      A = P.s[i];
+      c.beginPath(); tbPolyAt(c, sp.secs[i].out, A.x, A.y, A.ux, A.uy);
+      c.fillStyle = css(rgb, fillA); c.fill(); c.strokeStyle = col; c.lineWidth = lw; c.stroke();
+    }
+    /* кабина: тёмная полоса у носа и стрелка хода */
+    A = P.s[0]; out = sp.secs[0].out; m = out.length; xc = sp.secs[0].x1 - Math.max(0.9, sp.cf + 0.1);
+    for (j = 0; j < m; j++) if (out[j][0] >= xc && out[(j + m - 1) % m][0] < xc) break;
+    c.beginPath(); tbLoc(A, xc, -sp.hw, q); c.moveTo(q.x, q.y);
+    for (i = 0; i < m; i++) { p = out[(j + i) % m]; if (p[0] < xc) break; tbLoc(A, p[0], p[1], q); c.lineTo(q.x, q.y); }
+    tbLoc(A, xc, sp.hw, q); c.lineTo(q.x, q.y); c.closePath();
+    c.fillStyle = css(cab, glass ? 0.75 : 1); c.fill();
+    if (k > 3) {
+      tbLoc(A, xc - 0.7, 0, q); tbLoc(A, xc - 1.7, 0.7, e); tbLoc(A, xc - 1.7, -0.7, f);
+      c.beginPath(); c.moveTo(e.x, e.y); c.lineTo(q.x, q.y); c.lineTo(f.x, f.y);
+      c.strokeStyle = css(cab, 0.9); c.lineWidth = Math.max(1.5, 0.12 * k) / k; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(); c.lineCap = 'butt';
+    }
+    if (n > 1) { B = P.s[1]; c.beginPath(); c.arc(B.x, B.y, Math.max(2.5, 0.12 * k) / k, 0, TWO_PI); c.fillStyle = pal.ink; c.fill(); }
+  }
+  function tbFade(x, y) { // сеть видна рядом с кузовом и гаснет с расстоянием от него
+    var sp = tbSp, P = tbPz, i, d, best = 1e9, s, ux, uy, t;
+    for (i = 0; i < sp.secs.length; i++) {
+      s = sp.secs[i]; ux = P.s[i].ux; uy = P.s[i].uy;
+      d = hyp(x - (P.s[i].x + s.xc * ux), y - (P.s[i].y + s.xc * uy)) - s.len / 2;
+      if (d < best) best = d;
+    }
+    t = clamp(1 - (best - 4) / 13, 0, 1);
+    return t * t * (3 - 2 * t);
+  }
+  var TSPA = [0.62, 0.46, 0.3, 0.14];
+  function tbDrawWire(c, k, pal) {
+    var rgb = pal.wireC, M = tbM, side, W, i, j, n, ax, ay, bx, by, l, x0, y0, x1, y1, a, f0, nx, ny, s, t, o;
+    c.lineCap = 'butt';
+    /* растяжки: на прямой — в обе стороны, в кривой — только наружу; столбов нет, концы просто тают */
+    c.lineWidth = 0.9 / k;
+    for (i = 0; i < tbWn; i++) {
+      f0 = tbFade(tbWx[i], tbWy[i]) * tbWa[i]; if (f0 <= 0.01) continue;
+      nx = tbWl[0][2 * i] - tbWl[1][2 * i]; ny = tbWl[0][2 * i + 1] - tbWl[1][2 * i + 1]; l = hyp(nx, ny) || 1; nx /= l; ny /= l;
+      t = tbWt[i];
+      c.strokeStyle = css(rgb, f0 * 0.7); c.beginPath(); c.moveTo(tbWl[0][2 * i], tbWl[0][2 * i + 1]); c.lineTo(tbWl[1][2 * i], tbWl[1][2 * i + 1]); c.stroke();
+      for (side = 0; side < 2; side++) {
+        if (Math.abs(t) > 0.03 && (t > 0) === (side === 0)) continue;
+        s = side ? -1 : 1; x0 = tbWl[side][2 * i]; y0 = tbWl[side][2 * i + 1];
+        for (j = 0; j < 4; j++) {
+          x1 = x0 + s * nx * 1.7; y1 = y0 + s * ny * 1.7;
+          a = TSPA[j] * tbWa[i] * tbFade((x0 + x1) / 2, (y0 + y1) / 2);
+          if (a > 0.01) { c.strokeStyle = css(rgb, a); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); }
+          x0 = x1; y0 = y1;
+        }
+      }
+    }
+    /* провода */
+    c.lineWidth = 1.3 / k;
+    for (side = 0; side < 2; side++) {
+      W = tbWl[side];
+      for (i = 0; i < tbWn - 1; i++) {
+        ax = W[2 * i]; ay = W[2 * i + 1]; bx = W[2 * i + 2]; by = W[2 * i + 3]; l = hyp(bx - ax, by - ay);
+        if (tbWa[i] <= 0 && tbWa[i + 1] <= 0) continue;
+        if (l < 15 && tbFade(ax, ay) <= 0 && tbFade(bx, by) <= 0) continue;
+        n = Math.max(1, Math.ceil(l / 1.2));
+        for (j = 0; j < n; j++) {
+          x0 = ax + (bx - ax) * j / n; y0 = ay + (by - ay) * j / n; x1 = ax + (bx - ax) * (j + 1) / n; y1 = ay + (by - ay) * (j + 1) / n;
+          a = tbFade((x0 + x1) / 2, (y0 + y1) / 2) * (tbWa[i] + (tbWa[i + 1] - tbWa[i]) * (j + 0.5) / n);
+          if (a <= 0.01) continue;
+          c.strokeStyle = css(rgb, a); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+        }
+      }
+    }
+    /* штанги */
+    c.lineCap = 'round';
+    for (side = 0; side < 2; side++) {
+      o = M.pole[side];
+      c.strokeStyle = pal.pole; c.lineWidth = 2 / k; c.beginPath(); c.moveTo(o.px, o.py); c.lineTo(o.hx, o.hy); c.stroke();
+      c.fillStyle = pal.pole; c.beginPath(); c.arc(o.px, o.py, 3 / k, 0, TWO_PI); c.fill();
+      c.beginPath(); c.arc(o.hx, o.hy, 2.6 / k, 0, TWO_PI); c.fillStyle = o.ok ? pal.pole : pal.mark; c.fill();
+    }
+    c.lineCap = 'butt';
+  }
+  /* линия выноса: от места, где шёл бы борт на прямой (пунктир), до угла */
+  function tbDimLine(c, k, m, carr, text) {
+    var a = tbW2S(m.x, m.y, tbA1), b = tbW2S(m.x - m.dl * m.wx, m.y - m.dl * m.wy, tbA2), sx = m.wx * tbCs - m.wy * tbSn, sy = -(m.wx * tbSn + m.wy * tbCs), px = -sy, py = sx, col = css(carr), bl = Math.max(12, 1.4 * k);
+    c.save(); c.setLineDash([3, 3]); c.strokeStyle = DARK ? 'rgba(228,232,238,0.7)' : 'rgba(29,36,48,0.6)'; c.lineWidth = 1.1;
+    c.beginPath(); c.moveTo(b.x - px * bl, b.y - py * bl); c.lineTo(b.x + px * bl, b.y + py * bl); c.stroke(); c.restore();
+    c.strokeStyle = col; c.lineWidth = 2.6; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); c.lineCap = 'butt';
+    c.beginPath(); c.arc(a.x, a.y, 3.4, 0, TWO_PI); c.fillStyle = col; c.fill();
+    if (text && k >= 3) { if (m.dl >= 0) pill(c, text, a.x, a.y, sx, sy, carr); else pill(c, text, b.x, b.y, sx, sy, carr); }
+  }
+  function tbIsMax(key, v) { var m = tbMx[key]; return !tbLive && m && m.v > 0.02 && v >= m.v - 0.0006; }
+  function tbDrawDims(c, k, pal) {
+    var sp = tbSp, M = tbM, i, m, g, a, b, dx, dy, l, col, lab = tbLay.labels;
+    if (tbLay.off) for (i = 0; i < 2; i++) {
+      m = M.off[i];
+      if (!m.ok || Math.abs(m.v) < 0.03) continue;
+      col = hexRGB(TAXC[tbAxKey(i + 1)]);
+      a = tbW2S(m.x, m.y, tbA1); b = tbW2S(m.bx, m.by, tbA2); dx = a.x - b.x; dy = a.y - b.y; l = hyp(dx, dy) || 1;
+      c.strokeStyle = css(col); c.lineWidth = 2.2; c.setLineDash([5, 3]);
+      c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); c.setLineDash([]);
+      c.beginPath(); c.arc(a.x, a.y, 3, 0, TWO_PI); c.fillStyle = css(col); c.fill();
+      if (lab && k >= 3) pill(c, 'внутрь ' + mm(Math.abs(m.v)) + ' мм' + (tbIsMax(i ? 'o3' : 'o2', Math.abs(m.v)) ? ' · макс' : ''), a.x, a.y, dx / l, dy / l, col);
+    }
+    if (!tbLay.dims) return;
+    for (i = 0; i < 5; i++) {
+      if (i === 4 && !sp.cJ) break;
+      m = i < 4 ? M.c[i] : M.j[M.jm]; g = i < 2 ? 'F' : (i < 4 ? 'R' : 'J');
+      if (m.dl < 0.004) continue;
+      tbDimLine(c, k, m, colFor(g, m.dl), lab ? (i === 4 ? 'сочл. ' : '') + smm(m.dl) + ' мм' + (tbIsMax(i < 4 ? 'c' + i : 'j', m.dl) ? ' · макс' : '') : null);
+    }
+  }
+  function tbVals() {
+    var c = tbM.c;
+    return { vp: Math.max(c[0].dl, c[1].dl), vz: Math.max(c[2].dl, c[3].dl), vj: tbSp.cJ ? tbM.j[tbM.jm].dl : null, off: Math.max(Math.abs(tbM.off[0].v), Math.abs(tbM.off[1].v)) };
+  }
+  function tbDrawPanel(c, w, pal) {
+    var sp = tbSp, fs = w < 560 ? 11 : 12.5, lh = Math.round(fs * 1.55), v = tbVals(), segs, i, x, y, wd, tw, pw, head, tail, lines, p = tbPosNow(), l = tbLenNow();
+    head = sp.name; tail = TMAN[tbManIdx].name.toLowerCase() + (TMAN[tbManIdx].id === 'free' ? '' : ', R ' + num(tbRow) + ' м');
+    c.font = 'bold ' + fs + 'px ' + FONT;
+    lines = c.measureText(head + ' · ' + tail).width <= w - 90 ? [[head + ' · ' + tail, 1]] : [[head, 1], [tail, 1]];
+    lines.push(['пройдено ' + f1(p) + (l - p > 0.05 ? ' из ' + f1(l) : '') + ' м · руль ' + tbSteerTxt, 0]);
+    segs = [['нос ', null, 0], [smm(v.vp), v.vp, 'F'], ['   корма ', null, 0], [smm(v.vz), v.vz, 'R']];
+    if (v.vj !== null) segs.push(['   сочл. ', null, 0], [smm(v.vj), v.vj, 'J']);
+    segs.push(['   колёса внутрь ', null, 0], [mm(v.off), 0, 0], [' мм', null, 0]);
+    wd = 0;
+    for (i = 0; i < lines.length; i++) { c.font = (lines[i][1] ? 'bold ' : '') + fs + 'px ' + FONT; wd = Math.max(wd, c.measureText(lines[i][0]).width); }
+    tw = 0; for (i = 0; i < segs.length; i++) { c.font = (segs[i][1] === null ? '' : 'bold ') + fs + 'px ' + FONT; tw += c.measureText(segs[i][0]).width; }
+    if (tw > w - 44) { segs.splice(segs.length - 3, 3, [' мм', null, 0]); tw = 0; for (i = 0; i < segs.length; i++) { c.font = (segs[i][1] === null ? '' : 'bold ') + fs + 'px ' + FONT; tw += c.measureText(segs[i][0]).width; } }
+    wd = Math.min(Math.max(wd, tw), w - 42); pw = wd + 22;
+    rr(c, 10, 10, pw, lh * (lines.length + 1) + 12, 8); c.fillStyle = pal.panel; c.fill(); c.strokeStyle = pal.panelLine; c.lineWidth = 1; c.stroke();
+    c.save(); c.beginPath(); c.rect(10, 10, pw, lh * (lines.length + 1) + 12); c.clip();
+    c.textAlign = 'left'; c.textBaseline = 'middle';
+    y = 10 + 6 + lh / 2;
+    for (i = 0; i < lines.length; i++) {
+      c.font = (lines[i][1] ? 'bold ' : '') + fs + 'px ' + FONT; c.fillStyle = lines[i][1] ? pal.ink : pal.muted;
+      c.fillText(lines[i][0], 21, y); y += lh;
+    }
+    x = 21;
+    for (i = 0; i < segs.length; i++) {
+      c.font = (segs[i][1] === null ? '' : 'bold ') + fs + 'px ' + FONT;
+      c.fillStyle = segs[i][2] ? textCol(colFor(segs[i][2], segs[i][1])) : pal.ink;
+      c.fillText(segs[i][0], x, y); x += c.measureText(segs[i][0]).width;
+    }
+    c.restore();
+  }
+  function tbRender(c, w, h, pal, noPanel) {
+    var k = view.k, q;
+    tbVW = w; tbVH = h; tbCs = Math.cos(tbRot); tbSn = Math.sin(tbRot);
+    c.fillStyle = pal.bg; c.fillRect(0, 0, w, h);
+    if (!tbSp || !tbN) return;
+    c.save();
+    c.beginPath(); c.rect(0, 0, w, h); c.clip();
+    c.translate(w / 2, h / 2); c.scale(k, -k); c.rotate(tbRot); c.translate(-view.cx, -view.cy);
+    c.lineJoin = 'round'; c.lineCap = 'butt';
+    if (tbLay.env) tbDrawEnv(c, k, pal, tbNrec);
+    tbDrawGrid(c, w, h, k, pal);
+    if (TMAN[tbManIdx].id === 'stop') tbDrawKerb(c, k, pal);
+    if (tbLay.tracks) tbDrawTracks(c, k, tbNrec);
+    if (tbLay.pred && (tbLive || tbCi >= tbN - 1 - 1e-6)) tbDrawPred(c, k, pal);
+    if (tbLay.centre) tbDrawCentre(c, k, pal);
+    if (tbLay.ctr) tbDrawCorners(c, k, tbNrec);
+    tbDrawVeh(c, k, pal);
+    if (tbLay.wire) tbDrawWire(c, k, pal);
+    c.restore();
+    if (TMAN[tbManIdx].id === 'stop' && k >= 5) { q = tbW2S(tbKerbX() + 1.6, -2, tbA1); smallText(c, 'остановка', q.x, q.y, pal.mark); }
+    tbDrawDims(c, k, pal);
+    if (tbLay.panel && !noPanel) tbDrawPanel(c, w, pal);
+    drawScale(c, w, h, k, pal);
+  }
+  function tbFollowK() { return clamp(Math.min(CH / (2.5 * tbSp.L), CW / 15), 4, 60); }
+  function tbCamera() { // камера за троллейбусом: центр кузова чуть ниже середины, при повороте камеры — нос вверх
+    var o = tbCentre(tbA1), ox = 0, oy = tbRotOn ? CH * 0.04 : 0, c, s, u, v;
+    tbRot = tbRotOn ? Math.PI / 2 - tbSt.th : 0;
+    c = Math.cos(tbRot); s = Math.sin(tbRot); u = ox / view.k; v = -oy / view.k;
+    view.cx = o.x - (u * c + v * s); view.cy = o.y - (-u * s + v * c);
+  }
+  function tbFit() {
+    var D = tbD, x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, i, o, k, x, y, m = tbSp.W + 3, i0 = Math.max(0, tbN0 - Math.round(tbSp.L / TDS)), i1 = TMAN[tbManIdx].id === 'stop' ? Math.min(tbN, tbN0 + 260) : tbN;
+    for (i = i0; i < i1; i += 3) {
+      o = i * TNS;
+      for (k = 0; k < 6; k += 5) { x = D[o + (k ? O_W + (tbSp.nA - 1) * 4 : 0)]; y = D[o + (k ? O_W + (tbSp.nA - 1) * 4 : 0) + 1]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    }
+    tbRot = 0;
+    view.k = clamp(Math.min((CW - 24) / (x1 - x0 + 2 * m), (CH - 24) / (y1 - y0 + 2 * m)), 0.8, 400);
+    view.cx = (x0 + x1) / 2; view.cy = (y0 + y1) / 2;
+    need = true;
+  }
+
+  /* ---------- интерфейс троллейбуса ---------- */
+  function f2(v) { return v.toFixed(2).replace('.', ','); }
+  function tbBuildCars() {
+    var h = '', i, c;
+    for (i = 0; i < TROL.length; i++) { c = TROL[i]; h += '<button data-i="' + i + '"><i style="background:' + c.col + '"></i><b>' + c.name + '</b><small>' + c.sub + '</small></button>'; }
+    $('tbcars').innerHTML = h;
+  }
+  function tbMarkCars() { var b = $('tbcars').getElementsByTagName('button'), i; for (i = 0; i < b.length; i++) b[i].className = i === tbIdx ? 'on' : ''; }
+  function tbBuildMans() {
+    var h = '', i;
+    for (i = 0; i < TMAN.length; i++) h += '<button data-i="' + i + '">' + TMAN[i].name + '</button>';
+    $('tbmans').innerHTML = h;
+  }
+  function tbMarkMans() {
+    var b = $('tbmans').getElementsByTagName('button'), i;
+    for (i = 0; i < b.length; i++) b[i].className = i === tbManIdx ? 'on' : '';
+    $('tbradrow').style.display = TMAN[tbManIdx].id === 'free' ? 'none' : '';
+  }
+  function tbBuildLayers() {
+    var h = '', i;
+    for (i = 0; i < TLAYDEF.length; i++) h += '<label><input type="checkbox" data-k="' + TLAYDEF[i][0] + '"' + (tbLay[TLAYDEF[i][0]] ? ' checked' : '') + '>' + TLAYDEF[i][1] + '</label>';
+    $('tblayers').innerHTML = h;
+  }
+  function tbFields(v) { return TFLD[v.type].concat(TFLDC); }
+  function tbBuildDims() {
+    var v = TROL[tbIdx], p = tbPar[v.id], F = tbFields(v), h = '', i;
+    for (i = 0; i < F.length; i++) h += '<div class="row"><span>' + F[i][1] + ', мм</span><input type="number" inputmode="numeric" step="1" min="' + (TZERO[F[i][0]] ? 0 : 1) + '" data-k="' + F[i][0] + '" value="' + p[F[i][0]] + '"></div>';
+    h += '<div class="note warn" id="tbdmerr"></div><button class="lnk" id="tbdmreset">Вернуть исходные размеры</button>';
+    $('tbdims').innerHTML = h;
+  }
+  function tbEdited(v) { var p = tbPar[v.id], k; for (k in p) if (p.hasOwnProperty(k) && p[k] !== v.def[k]) return true; return false; }
+  function tbInfo() {
+    var v = TROL[tbIdx], p = tbPar[v.id], sp = tbSp, L = tbLim, s;
+    s = 'Длина ' + grp(mmi(sp.L)) + ' мм, ширина ' + grp(p.W) + ', свесы ' + grp(p.f) + ' и ' + grp(p.r) + ', ' +
+      (sp.type === 'a' ? 'базы ' + grp(p.wb) + ' и ' + grp(p.a + p.b) + ', узел сочленения в ' + grp(p.a) + ' мм за второй осью' : 'база ' + grp(p.wb)) + '. ' + v.note;
+    s += ' <b>На упоре руля</b> (габаритный радиус ' + num(p.Rg / 1000) + ' м, наружное переднее колесо — по ' + f1(sp.rowMin) + ' м): нос выносит на ' + smm(L.vf) + ' мм, корму на ' + smm(L.vr) + ' мм' +
+      (sp.cJ ? ', угол у гармошки на ' + smm(L.vj) + ' мм' : '') + '; задние колёса идут на ' + mm(sp.type === 'a' ? L.off3 : L.off2) + ' мм ближе к центру, чем передние; под троллейбусом полоса ' + f2(L.cw) + ' м' +
+      (sp.type === 'a' ? '; излом в сочленении ' + f1(L.gam) + '°' : '') + '.';
+    s += ' При габаритном радиусе 12,5 м — полоса ' + f2(L.cw125) + ' м (по Правилам ООН № 107 — не шире 7,2 м).';
+    if (tbEdited(v)) s += ' <span class="warn">Размеры изменены.</span>';
+    $('tbinfo').innerHTML = s;
+  }
+  function tbManInfo() {
+    var id = TMAN[tbManIdx].id, sp = tbSp, el = $('tbrad'), mn = Math.ceil(sp.rowMin * 2) / 2, s;
+    el.min = String(mn); el.max = '40';
+    if (tbRow < mn) tbRow = mn;
+    if (tbRow > 40) tbRow = 40;
+    el.value = String(tbRow); $('tbradv').innerHTML = num(tbRow) + ' м';
+    if (id === 'free') s = 'Руль — широкий бегунок под схемой: тяни влево или вправо, отпустишь — вернётся в центр (галочка «держать» оставит его на месте). С клавиатуры — стрелки ← →, пробел — ехать и стоп. Тонкий бегунок — перемотка: можно вернуться и поехать иначе.';
+    else if (id === 'ring') s = 'Вход в поворот и круг с четвертью при одном положении руля — чтобы всё устоялось (у гармошки прицеп встаёт на свой радиус не сразу). Меньше ' + f1(mn) + ' м радиус не получится: руль на упоре.';
+    else if (id === 'stop') s = 'Троллейбус стоит у бордюра, от борта до него ' + grp(Math.round(TKERB * 1000)) + ' мм, и уходит влево на ' + num(TSHIFT) + ' м: руль влево, потом вправо. Корму при этом выносит вправо — за линию бордюра, туда, где стоят люди. Радиус — насколько круто водитель берёт руль.';
+    else s = 'Подъезд по прямой, руль плавно поворачивается (за 4 м пути), держится и так же плавно возвращается. Меньше ' + f1(mn) + ' м радиус не получится: руль на упоре.';
+    if (id !== 'free') s += ' Путь посчитан целиком: «Ехать» — проиграть, тонкий бегунок — перемотка. Возьмёшься за руль — дальше поедешь сам.';
+    $('tbmaninfo').innerHTML = s;
+  }
+  function tbHint() { $('tbhint').innerHTML = tbFull ? '<span class="warn">Запись пути заполнена (1,6 км). Нажми «Сначала».</span>' : ''; }
+  var TROWS = [['st', 'Колёса оси 1: левое / правое', 0], ['row', 'Радиус по следу наружного переднего колеса', 0], ['rg', 'Радиус габаритный (по носу)', 0], ['rin', 'Радиус внутренний (ближний к центру борт)', 0], ['cw', 'Полоса под троллейбусом', 1],
+    ['o2', 'Ось 2 — внутрь от следа оси 1', 1], ['o3', 'Ось 3 — внутрь от следа оси 1', 1], ['gam', 'Излом в сочленении', 1], ['pole', 'Штанги от оси кузова: левая / правая', 0], ['kerb', 'Корма за линией бордюра', 1]];
+  function tbRowOn(k) { var a = tbSp.type === 'a'; return k === 'o3' || k === 'gam' ? a : (k === 'kerb' ? TMAN[tbManIdx].id === 'stop' : true); }
+  function tbBuildTables() {
+    var sp = tbSp, h = '<tr><th></th><th class="n">до следа</th><th class="n">вынос</th><th class="n">макс.</th></tr>', i, n = sp.cJ ? 5 : 4, r;
+    for (i = 0; i < n; i++) h += '<tr><td><span class="sw" id="xsw' + i + '"></span>' + (i < 4 ? TCN[i] : 'У гармошки') + '</td><td class="n" id="xcd' + i + '"></td><td class="n" id="xcl' + i + '"></td><td class="n"><button class="jump" id="xcm' + i + '" data-k="' + (i < 4 ? 'c' + i : 'j') + '" title="Перемотать в эту точку">…</button></td></tr>';
+    $('tbtab').innerHTML = h;
+    h = '<tr><th></th><th class="n">сейчас</th><th class="n">макс.</th></tr>';
+    for (i = 0; i < TROWS.length; i++) {
+      r = TROWS[i]; if (!tbRowOn(r[0])) continue;
+      h += '<tr><td>' + r[1] + '</td><td class="n" id="xv_' + r[0] + '"></td><td class="n">' + (r[2] ? '<button class="jump" id="xm_' + r[0] + '" data-k="' + r[0] + '" title="Перемотать в эту точку">…</button>' : '') + '</td></tr>';
+    }
+    $('tbtab2').innerHTML = h;
+    tbTabsOk = true;
+  }
+  function tbMaxTxt(k, f) { var m = tbMx[k]; return m && m.v > -1e8 ? f(m.v) + ' →' : '…'; }
+  function tbUpdateTables() {
+    var sp = tbSp, M = tbM, R = M.rad, i, m, n = sp.cJ ? 5 : 4, g, a, el, k, best, bi;
+    if (!tbTabsOk || !sp) return;
+    for (i = 0; i < n; i++) {
+      m = i < 4 ? M.c[i] : M.j[M.jm]; g = i < 2 ? 'F' : (i < 4 ? 'R' : 'J');
+      $('xsw' + i).style.background = css(colFor(g, m.dl));
+      $('xcd' + i).innerHTML = mm(m.d); $('xcl' + i).innerHTML = smm(m.dl);
+      $('xcm' + i).innerHTML = tbMaxTxt(i < 4 ? 'c' + i : 'j', smm);
+    }
+    $('xv_st').innerHTML = R.ok && Math.abs(R.dL) * DEG >= 0.05 ? f1(Math.abs(R.dL) * DEG) + '° / ' + f1(Math.abs(R.dR) * DEG) + '° ' + (R.dL > 0 ? 'влево' : 'вправо') : 'прямо';
+    a = R.ok && R.R < 2000;
+    $('xv_row').innerHTML = a ? f1(R.Row) + ' м' : '—'; $('xv_rg').innerHTML = a ? f1(R.Rg) + ' м' : '—'; $('xv_rin').innerHTML = a ? f1(R.Rin) + ' м' : '—';
+    $('xv_cw').innerHTML = f2(R.cw) + ' м'; $('xm_cw').innerHTML = tbMaxTxt('cw', f2);
+    $('xv_o2').innerHTML = mm(Math.abs(M.off[0].v)) + ' мм'; $('xm_o2').innerHTML = tbMaxTxt('o2', mm);
+    if (sp.type === 'a') {
+      $('xv_o3').innerHTML = mm(Math.abs(M.off[1].v)) + ' мм'; $('xm_o3').innerHTML = tbMaxTxt('o3', mm);
+      $('xv_gam').innerHTML = f1(Math.abs(M.gam)) + '°'; $('xm_gam').innerHTML = tbMaxTxt('gam', function (v) { return f1(v) + '°'; });
+    }
+    $('xv_pole').innerHTML = !tbLay.wire ? '—' : (M.pole[0].ok && M.pole[1].ok ? f1(Math.abs(M.pole[0].ang)) + '° / ' + f1(Math.abs(M.pole[1].ang)) + '°' : '<span class="warn">сошли с проводов</span>');
+    el = $('xv_kerb');
+    if (el) { el.innerHTML = smm(M.kerb) + ' мм'; $('xm_kerb').innerHTML = tbMaxTxt('kerb', smm); }
+    best = -1e9; bi = -1;
+    for (i = 0; i < n; i++) { k = i < 4 ? 'c' + i : 'j'; if (tbMx[k] && tbMx[k].v > best) { best = tbMx[k].v; bi = i; } }
+    a = 'На прямой от угла кузова до середины следа колеса своей стороны: у носа ' + mm(sp.d0f) + ' мм, у кормы ' + mm(sp.d0r) + ' мм — это ноль выноса.';
+    if (best > 0.005) a += ' Наибольший вынос на этом пути: ' + smm(best) + ' мм (' + (bi < 4 ? TCNs[bi] : 'угол у гармошки') + ').';
+    $('tblegnote').innerHTML = a;
+  }
+  function tbRebuild(refit) {
+    var v = TROL[tbIdx];
+    tbSp = tbMakeSpec(v, tbPar[v.id]);
+    tbSetPlaying(false);
+    tbManInfo();
+    tbLimits();
+    if (MODE === 'tb') tbApplyNorm();
+    tbGenerate();
+    tbPosMax = -1; tbPosTxt = ''; tbSteerTxt = '';
+    tbCompute(); tbShowSteer(); tbShowPos(); tbHint();
+    tbBuildTables(); tbInfo(); tbMarkCars(); tbMarkMans(); buildLegend();
+    if (refit && MODE === 'tb') tbView();
+    need = true; tabsDirty = true;
+  }
+  function tbView() { // исходный вид: в свободной езде и на узком экране — камера за троллейбусом, иначе весь манёвр целиком
+    if (TMAN[tbManIdx].id === 'free' || CW < 700) { view.k = tbFollowK(); setFollow(true); }
+    else { tbFit(); setFollow(false); }
+  }
+  function tbSave() {
+    store.set('tb.id', TROL[tbIdx].id); store.set('tb.man', TMAN[tbManIdx].id); store.set('tb.row', tbRow); store.set('tb.rot', tbRotOn ? 1 : 0); store.set('tb.hold', tbHold ? 1 : 0);
+    store.set('tb.lay', JSON.stringify(tbLay)); store.set('tb.par', JSON.stringify(tbPar));
+  }
+  function tbMarkRot() { $('zrot').className = tbRotOn ? 'on' : ''; }
+  function tbSavePNG() {
+    var sc = Math.max(2, DPR), fh = 74, c = document.createElement('canvas'), x, pal = DARK ? PAL_D : PAL_L, sp = tbSp, M = tbM, R = M.rad, v = tbVals(), l1, l2, l3, p = tbPosNow();
+    c.width = Math.round(CW * sc); c.height = Math.round((CH + fh) * sc);
+    x = c.getContext('2d'); x.setTransform(sc, 0, 0, sc, 0, 0);
+    if (follow) tbCamera();
+    tbRender(x, CW, CH, pal, true);
+    x.fillStyle = pal.panel; x.fillRect(0, CH, CW, fh);
+    x.fillStyle = pal.panelLine; x.fillRect(0, CH, CW, 1);
+    l1 = sp.name + ' · ' + TMAN[tbManIdx].name.toLowerCase() + (TMAN[tbManIdx].id === 'free' ? '' : ', R ' + num(tbRow) + ' м') + ' · пройдено ' + f1(p) + ' м · руль ' + tbSteerTxt;
+    l2 = 'Вынос, мм: нос ' + smm(M.c[0].dl) + ' / ' + smm(M.c[1].dl) + ', корма ' + smm(M.c[2].dl) + ' / ' + smm(M.c[3].dl) + ' (лев. / прав.)' + (v.vj !== null ? ', у гармошки ' + smm(v.vj) : '');
+    l3 = 'Задние колёса внутрь на ' + mm(v.off) + ' мм · полоса ' + f2(R.cw) + ' м' + (R.ok && R.R < 2000 ? ' · радиусы: по колесу ' + f1(R.Row) + ', габаритный ' + f1(R.Rg) + ', внутренний ' + f1(R.Rin) + ' м' : '');
+    x.textAlign = 'left'; x.textBaseline = 'middle';
+    x.font = 'bold 13px ' + FONT; x.fillStyle = pal.ink; x.fillText(l1, 12, CH + 16);
+    x.font = '12px ' + FONT; x.fillText(l2, 12, CH + 37); x.fillText(l3, 12, CH + 57);
+    saveCanvas(c, 'povorot_' + sp.id + '_' + p.toFixed(1) + 'm.png');
+  }
+  function tbInit() {
+    var i, v, p, k, sv;
+    for (i = 0; i < TLAYDEF.length; i++) tbLay[TLAYDEF[i][0]] = !!TLAYDEF[i][2];
+    v = jget('tb.lay'); if (v) for (k in v) if (v.hasOwnProperty(k) && tbLay.hasOwnProperty(k)) tbLay[k] = !!v[k];
+    sv = jget('tb.par') || {};
+    for (i = 0; i < TROL.length; i++) {
+      p = {};
+      for (k in TROL[i].def) if (TROL[i].def.hasOwnProperty(k)) p[k] = (sv[TROL[i].id] && typeof sv[TROL[i].id][k] === 'number' && sv[TROL[i].id][k] >= 0) ? sv[TROL[i].id][k] : TROL[i].def[k];
+      if (tbCheck(TROL[i], p)) p = JSON.parse(JSON.stringify(TROL[i].def));
+      tbPar[TROL[i].id] = p;
+    }
+    v = store.get('tb.id'); for (i = 0; i < TROL.length; i++) if (TROL[i].id === v) tbIdx = i;
+    v = store.get('tb.man'); for (i = 0; i < TMAN.length; i++) if (TMAN[i].id === v) tbManIdx = i;
+    v = store.get('tb.row'); if (v !== null && +v >= 5 && +v <= 40) tbRow = +v;
+    if (store.get('tb.rot') === '0') tbRotOn = false;
+    if (store.get('tb.hold') === '1') tbHold = true;
+    $('tbhold').checked = tbHold;
+    tbBuildCars(); tbBuildMans(); tbBuildLayers(); tbBuildDims(); tbSetPlaying(false); tbMarkRot();
+    tbBind();
+    tbRebuild(false);
+  }
+  function tbBind() {
+    var deb = null, st = $('tbsteer');
+    function release() { tbGrab = false; }
+    $('tbcars').addEventListener('click', function (e) {
+      var t = e.target; while (t && t !== this && t.tagName !== 'BUTTON') t = t.parentNode;
+      if (!t || t === this) return;
+      tbIdx = +t.getAttribute('data-i'); tbBuildDims(); tbSave(); tbRebuild(true);
+    });
+    $('tbmans').addEventListener('click', function (e) {
+      var t = e.target; if (t.tagName !== 'BUTTON') return;
+      tbManIdx = +t.getAttribute('data-i'); tbSave(); tbRebuild(true);
+    });
+    $('tbrad').addEventListener('input', function () {
+      tbRow = +this.value; $('tbradv').innerHTML = num(tbRow) + ' м';
+      if (deb) clearTimeout(deb);
+      deb = setTimeout(function () { deb = null; tbSave(); tbRebuild(false); }, 160);
+    });
+    $('tbrad').addEventListener('change', function () { if (deb) { clearTimeout(deb); deb = null; } tbRow = +this.value; tbSave(); tbRebuild(false); });
+    $('tblayers').addEventListener('change', function (e) {
+      var k = e.target.getAttribute('data-k'); if (!k) return;
+      tbLay[k] = e.target.checked; tbSave(); need = true; tabsDirty = true;
+    });
+    $('tbdimsbtn').addEventListener('click', function () { var d = $('tbdims'); d.className = d.className.indexOf('open') < 0 ? 'dims open' : 'dims'; });
+    $('tbdims').addEventListener('change', function (e) {
+      var k = e.target.getAttribute('data-k'), v = TROL[tbIdx], p = {}, q, err;
+      if (!k) return;
+      for (q in tbPar[v.id]) if (tbPar[v.id].hasOwnProperty(q)) p[q] = tbPar[v.id][q];
+      p[k] = Math.round(+String(e.target.value).replace(',', '.'));
+      err = tbCheck(v, p);
+      if (err) { $('tbdmerr').innerHTML = err; e.target.value = tbPar[v.id][k]; return; }
+      $('tbdmerr').innerHTML = ''; tbPar[v.id] = p; tbSave(); tbRebuild(false);
+    });
+    $('tbdims').addEventListener('click', function (e) {
+      var v = TROL[tbIdx], q, p = {};
+      if (e.target.id !== 'tbdmreset') return;
+      for (q in v.def) if (v.def.hasOwnProperty(q)) p[q] = v.def[q];
+      tbPar[v.id] = p; tbBuildDims(); tbSave(); tbRebuild(false);
+    });
+    function jump(e) {
+      var k = e.target.getAttribute('data-k'), m;
+      if (k === null) return;
+      m = tbMx[k]; if (!m || m.v < -1e8) return;
+      tbSeek((m.i - tbN0) * TDS);
+    }
+    $('tbtab').addEventListener('click', jump);
+    $('tbtab2').addEventListener('click', jump);
+    st.addEventListener('input', function () { tbGrab = true; tbSteerInput(+this.value); need = true; });
+    st.addEventListener('change', release);
+    st.addEventListener('mousedown', function () { tbGrab = true; });
+    st.addEventListener('touchstart', function () { tbGrab = true; });
+    st.addEventListener('mouseup', release); st.addEventListener('touchend', release); st.addEventListener('touchcancel', release); st.addEventListener('blur', release);
+    window.addEventListener('mouseup', release);
+    $('tbhold').addEventListener('change', function () { tbHold = this.checked; tbSave(); });
+    $('tbplay').addEventListener('click', tbTogglePlay);
+    $('tbreset').addEventListener('click', function () { tbSetPlaying(false); tbGenerate(); tbPosMax = -1; tbCompute(); tbShowSteer(); tbShowPos(); tbHint(); if (follow || TMAN[tbManIdx].id === 'free') tbView(); });
+    $('tbspd').addEventListener('change', function () { tbSpeed = +this.value; });
+    $('tbpos').addEventListener('input', function () { tbSeek(+this.value); });
+    $('tbpos').addEventListener('change', function () { tbSeek(+this.value); });
+    $('zrot').addEventListener('click', function () { tbRotOn = !tbRotOn; tbMarkRot(); if (tbRotOn) setFollow(true); else tbRot = 0; tbSave(); need = true; });
+    document.addEventListener('keyup', function (e) { if (e.keyCode === 37 || e.keyCode === 39 || e.keyCode === 65 || e.keyCode === 68) tbKey = 0; });
+    window.addEventListener('blur', function () { tbKey = 0; tbGrab = false; });
+  }
+  function tbKeyDown(e) {
+    var t = e.target, tag = t && t.tagName;
+    if ((tag === 'INPUT' && t.type !== 'range' && t.type !== 'checkbox') || tag === 'SELECT' || tag === 'TEXTAREA') return;
+    if (e.keyCode === 37 || e.keyCode === 65) { tbKey = -1; e.preventDefault(); }
+    else if (e.keyCode === 39 || e.keyCode === 68) { tbKey = 1; e.preventDefault(); }
+    else if (e.keyCode === 32 && tag !== 'BUTTON') { tbTogglePlay(); e.preventDefault(); }
+  }
+
+  /* ================= два режима: трамвай и троллейбус ================= */
+  function setMode(m, first) {
+    var tb = m === 'tb', v;
+    MODE = tb ? 'tb' : 'tram';
+    document.body.className = tb ? 'tb' : '';
+    $('uiTram').style.display = tb ? 'none' : ''; $('uiTb').style.display = tb ? '' : 'none';
+    $('runTram').style.display = tb ? 'none' : ''; $('runTb').style.display = tb ? '' : 'none';
+    $('howTram').style.display = tb ? 'none' : ''; $('howTb').style.display = tb ? '' : 'none';
+    $('zrot').style.display = tb ? '' : 'none';
+    $('mTram').className = tb ? '' : 'on'; $('mTb').className = tb ? 'on' : '';
+    $('ttl').innerHTML = tb ? 'Заход троллейбуса в поворот' : 'Заход трамвая в кривую';
+    document.title = tb ? 'Заход троллейбуса в поворот' : 'Заход трамвая в кривую';
+    $('sub').innerHTML = tb ? 'Следы каждой оси, вынос носа и кормы, смещение задних колёс внутрь поворота и габаритная полоса — для троллейбусов ГЭТ. Руль — бегунком, контактная сеть поворачивает вместе с троллейбусом'
+      : 'Расстояния от углов маски и хвоста до рельса, вынос концов и середины кузова, габаритная полоса — для разных вагонов и радиусов';
+    $('pngnote').innerHTML = tb ? 'Останови троллейбус или перемотай в нужную точку — в картинку попадут схема, линии выноса и подпись с цифрами.'
+      : 'Останови вагон бегунком в нужной точке — в картинку попадут схема, линии с расстояниями и подпись с цифрами.';
+    $('zfol').title = tb ? 'Следить за троллейбусом' : 'Следить за вагоном';
+    $('zfit').title = tb ? 'Показать весь путь' : 'Показать весь путь';
+    setPlaying(false); tbSetPlaying(false);
+    $('calc').style.display = !tb && run && !run.done ? 'block' : 'none';
+    v = store.get('scheme.' + MODE); SCHEME = v === 'hue' || v === 'heat' ? v : (tb ? 'hue' : 'heat');
+    sizeCanvas();
+    if (tb) { tbApplyNorm(); tbCompute(); tbView(); }
+    else {
+      if (run && run.done) { NORM.max = run.dmax; NORM.min = run.dmin; } else { NORM.max = 0.1; NORM.min = -0.1; }
+      makeBuckets();
+      if (CW < 700) { view.k = followK(); setFollow(true); } else fit();
+      buildTicks();
+    }
+    buildLegend(); markScheme();
+    if (!first) {
+      store.set('mode', MODE);
+      try { window.history.replaceState(null, '', tb ? '#trolleybus' : '#tram'); } catch (e) { /* адрес не меняется — не страшно */ }
+    }
+    need = true; tabsDirty = true;
   }
 
   /* ================= события ================= */
@@ -1485,6 +2922,7 @@ input[type=range]::-webkit-slider-thumb{background:#e4e8ee;border-color:#12161d}
     cv.addEventListener('touchend', function (e) { tch = tl(e); });
     document.addEventListener('keydown', function (e) {
       var t = e.target, tag = t && t.tagName, st = e.shiftKey ? 1 : 0.1;
+      if (MODE === 'tb') { if (!(tag === 'INPUT' && t.type === 'range' && t.id !== 'tbsteer')) tbKeyDown(e); return; }
       if ((tag === 'INPUT' && t.type !== 'range' && t.type !== 'checkbox') || tag === 'SELECT' || tag === 'TEXTAREA') return;
       if (tag === 'INPUT' && t.type === 'range') return;
       if (e.keyCode === 37) { setPlaying(false); setPos(pos - st); e.preventDefault(); }
@@ -1493,7 +2931,13 @@ input[type=range]::-webkit-slider-thumb{background:#e4e8ee;border-color:#12161d}
     });
     window.addEventListener('resize', function () { sizeCanvas(); buildTicks(); });
     window.addEventListener('orientationchange', function () { setTimeout(function () { sizeCanvas(); buildTicks(); }, 250); });
-    if (mq && mq.addListener) mq.addListener(function () { readTheme(); need = true; });
+    if (mq && mq.addListener) mq.addListener(function () { readTheme(); makeBuckets(); buildLegend(); need = true; tabsDirty = true; });
+    $('mTram').addEventListener('click', function () { setMode('tram'); });
+    $('mTb').addEventListener('click', function () { setMode('tb'); });
+    document.addEventListener('click', function (e) {
+      var t = e.target, s = t && t.getAttribute && t.getAttribute('data-s');
+      if (s && t.parentNode && t.parentNode.getAttribute('data-sch')) setScheme(s);
+    });
   }
 
   /* ================= цикл ================= */
@@ -1502,6 +2946,13 @@ input[type=range]::-webkit-slider-thumb{background:#e4e8ee;border-color:#12161d}
   function frame() {
     var t = now(), dt = Math.min(0.1, (t - lastT) / 1000);
     lastT = t;
+    if (MODE === 'tb') {
+      tbTick(dt);
+      if (need) { draw(); need = false; }
+      if (tabsDirty && (!tbPlaying || t - tabT > 150)) { tbUpdateTables(); tabsDirty = false; tabT = t; }
+      raf(frame);
+      return;
+    }
     if (playing && run) { setPos(pos + speed * dt, true); if (pos >= run.len) setPlaying(false); }
     if (run && !run.done) { if (run.work(12)) runDone(); need = true; }
     if (need) { draw(); need = false; }
@@ -1534,8 +2985,28 @@ input[type=range]::-webkit-slider-thumb{background:#e4e8ee;border-color:#12161d}
     bind();
     sizeCanvas();
     rebuild(true);
+    tbInit();
+    v = (window.location.hash || '').toLowerCase();
+    setMode(v.indexOf('troll') >= 0 || v === '#tb' ? 'tb' : (v.indexOf('tram') >= 0 ? 'tram' : (store.get('mode') === 'tb' ? 'tb' : 'tram')), true);
     raf(frame);
   }
+  window.TROLL = {
+    get: function () { return { st: tbSt, sp: tbSp, M: tbM, n: tbN, n0: tbN0, ci: tbCi, live: tbLive, playing: tbPlaying, mx: tbMx, lim: tbLim, sl: tbSl, rot: tbRot, view: view, wn: tbWn, D: tbD, S: tbS, pos: tbPosNow(), len: tbLenNow(), man: TMAN[tbManIdx].id, row: tbRow, scheme: SCHEME, mode: MODE }; },
+    setMode: setMode, setScheme: setScheme,
+    setVeh: function (i) { tbIdx = i; tbBuildDims(); tbRebuild(true); },
+    setMan: function (id, row) { var i; for (i = 0; i < TMAN.length; i++) if (TMAN[i].id === id) tbManIdx = i; if (row) tbRow = row; tbRebuild(true); },
+    steer: function (v) { tbGrab = true; tbSteerInput(v); },
+    release: function () { tbGrab = false; },
+    hold: function (on) { tbHold = on; },
+    play: function (on) { if (on !== tbPlaying) tbTogglePlay(); },
+    tick: function (dt, n) { var i; for (i = 0; i < (n || 1); i++) tbTick(dt); need = true; draw(); tbUpdateTables(); },
+    sim: function (dt, n) { var i; for (i = 0; i < (n || 1); i++) tbTick(dt); },
+    draw: function () { need = true; draw(); }, tables: tbUpdateTables,
+    seek: tbSeek, layer: function (k, on) { tbLay[k] = on; need = true; draw(); },
+    follow: function (on, rot, k) { tbRotOn = !!rot; tbMarkRot(); if (!rot) tbRot = 0; setFollow(on); if (k) view.k = k; need = true; draw(); },
+    fit: function () { fit(); draw(); },
+    lib: { steady: tbSteady, spec: tbMakeSpec, list: TROL }
+  };
   window.TRAM = {
     get: function () { return { pos: pos, run: run, cur: cur, spec: spec, track: track, view: view, speed: speed }; },
     setPos: setPos,
