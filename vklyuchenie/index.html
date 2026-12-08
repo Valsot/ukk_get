@@ -689,16 +689,45 @@ function trans(d) {
 }
 
 // ---------- звук ----------
-const AU = { ctx: null, on: true, g: null, noise: null, mk: null, sand: null, nb: 0, nl: 0 };
+const AU = { ctx: null, on: true, g: null, sg: null, noise: null, mk: null, sand: null, nb: 0, nl: 0, buf: {}, cmp: { on: false, t: 0, last: -9e9, loop: null } };
+// Компрессор — запись из депо, та же, что в тренажёре ЛМ-68М: пуск, петля работы, останов
+function loadSamples() {
+  for (const n of ['comp_start', 'comp_loop', 'comp_stop']) {
+    fetch('snd/' + n + '.mp3').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
+      .then((a) => new Promise((res, rej) => AU.ctx.decodeAudioData(a, res, rej))).then((b) => { AU.buf[n] = b; }).catch(() => {});
+  }
+}
+function sample(n, vol) {
+  const x = AU.on && AU.ctx, b = AU.buf[n]; if (!x || !b) return;
+  const s = x.createBufferSource(), g = x.createGain();
+  s.buffer = b; s.playbackRate.value = 0.96 + Math.random() * 0.08; g.gain.value = vol;
+  s.connect(g); g.connect(AU.sg); s.start();
+}
+function compLoop(gain) {
+  const x = AU.ctx; let L = AU.cmp.loop;
+  if (!x || !AU.on || gain < 0.002) {
+    if (L) { if (L.tg !== 0) { L.tg = 0; L.g.gain.setTargetAtTime(0, x.currentTime, 0.12); } if (!AU.on || ++L.idle > 40) { try { L.s.stop(); } catch (e) {} AU.cmp.loop = null; } }
+    return;
+  }
+  if (!L) {
+    const s = x.createBufferSource(), g = x.createGain();
+    s.buffer = AU.buf.comp_loop; s.loop = true; s.loopStart = 0.1; s.loopEnd = 0.1 + 8.98; g.gain.value = 0;
+    s.connect(g); g.connect(AU.sg); s.start(0, 0.1 + Math.random() * 7);
+    L = AU.cmp.loop = { s, g, idle: 0, tg: -1 };
+  }
+  L.idle = 0; if (L.tg !== gain) { L.tg = gain; L.g.gain.setTargetAtTime(gain, x.currentTime, 0.12); }
+}
 function audio() {
   if (!AU.on) return null;
   if (!AU.ctx) {
     try {
       const A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
       AU.ctx = new A(); AU.g = AU.ctx.createGain(); AU.g.gain.value = 0.32; AU.g.connect(AU.ctx.destination);
+      AU.sg = AU.ctx.createGain(); AU.sg.gain.value = 0.8; AU.sg.connect(AU.ctx.destination);
       const n = AU.ctx.sampleRate, b = AU.ctx.createBuffer(1, n, n), ch = b.getChannelData(0);
       for (let i = 0; i < n; i++) ch[i] = Math.random() * 2 - 1;
       AU.noise = b;
+      loadSamples();
     } catch (e) { AU.ctx = null; return null; }
   }
   if (AU.ctx.state === 'suspended') AU.ctx.resume().catch(() => {});
@@ -736,7 +765,7 @@ function loopNode(on, key, make) {
   if ((!on || !x) && AU[key]) { const n = AU[key]; AU[key] = null; try { n.g.gain.setTargetAtTime(0.0001, x ? x.currentTime : 0, 0.05); setTimeout(() => n.stop(), 200); } catch (e) {} }
 }
 function sounds(d) {
-  const x = AU.on && AU.ctx; if (!x) { loopNode(false, 'mk'); loopNode(false, 'sand'); return; }
+  const x = AU.on && AU.ctx; if (!x) { loopNode(false, 'mk'); loopNode(false, 'sand'); compLoop(0); return; }
   const now = S.t;
   if (d.beep && now >= AU.nb) {
     if (d.block) { tone(3100, 0.08, 'square', 0.06); AU.nb = now + 200; }
@@ -747,7 +776,12 @@ function sounds(d) {
     tone(2650 + Math.random() * 60, 0.09, 'triangle', 0.07); tone(1190, 0.12, 'sine', 0.05);
     AU.nl = now + 65;
   }
-  loopNode(d.mkRun, 'mk', (c) => {
+  const C = AU.cmp;
+  if (AU.buf.comp_start && AU.buf.comp_loop && AU.buf.comp_stop) {
+    loopNode(false, 'mk');
+    if (d.mkRun !== C.on) { C.on = d.mkRun; C.t = now; if (now - C.last > 400) { sample(d.mkRun ? 'comp_start' : 'comp_stop', 0.7); C.last = now; } }
+    compLoop(d.mkRun && now - C.t > 1900 ? 0.55 : 0);
+  } else loopNode(d.mkRun, 'mk', (c) => {
     const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
     o.type = 'sawtooth'; o.frequency.value = 47; f.type = 'lowpass'; f.frequency.value = 380; g.gain.value = 0.0001;
     g.gain.setTargetAtTime(0.16, c.currentTime, 0.15);
@@ -764,7 +798,7 @@ function sounds(d) {
 }
 function setSound(on) {
   AU.on = on;
-  if (!on) { loopNode(false, 'mk'); loopNode(false, 'sand'); }
+  if (!on) { loopNode(false, 'mk'); loopNode(false, 'sand'); compLoop(0); }
   $('#bSnd').textContent = on ? '🔊 Звук' : '🔇 Без звука';
   try { localStorage.setItem('vkl_snd', on ? '1' : '0'); } catch (e) {}
 }
@@ -1579,7 +1613,7 @@ function init() {
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
-  window.__vkl = { get S() { return S; }, get D() { return D; }, run, SECTIONS, act, look, start, setMode, open: () => open().map((s) => s.id), cur: () => curSteps().map((s) => ({ id: s.id, w: s.w, look: !!s.look, done: isDone(s) })), targetEl, setTab, get tab() { return tab; } };
+  window.__vkl = { AU, get S() { return S; }, get D() { return D; }, run, SECTIONS, act, look, start, setMode, open: () => open().map((s) => s.id), cur: () => curSteps().map((s) => ({ id: s.id, w: s.w, look: !!s.look, done: isDone(s) })), targetEl, setTab, get tab() { return tab; } };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
