@@ -1,0 +1,1588 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Включение вагона 1741 — тренажёр</title>
+<meta name="description" content="Тренажёр по памятке «Включение вагона» (вагон 1741, ЭПРО): рубильник АБ, НВЦ, проверка АБ под нагрузкой, БПН, компрессор и АК-11Б, НВ и цепи управления, силовая цепь, выезд «2 звонка 3 рывка», отключение. Тыкай тумблеры — тренажёр скажет, где ошибка.">
+<meta property="og:title" content="Включение вагона 1741 — тренажёр">
+<meta property="og:description" content="Пульт, монитор, контроллер и шкаф ВВ: включи вагон по памятке и проверь себя.">
+<style>
+:root{
+  --bg:#ecebe6; --fg:#1c232e; --muted:#5d6572; --line:#d2cec4; --card:#fbfaf6; --ink:#1f5fa8; --chip:#e2dfd7;
+  --ok:#17773f; --bad:#c22f2f; --warn:#9a6400; --okbg:#e3f3e8; --badbg:#fbe5e3; --warnbg:#fbf0d9;
+  --m1:#a7afb4; --m2:#8d959b; --m3:#646d73; --strip:#f2f1eb; --stripfg:#1f252c; --floor:#5b6066;
+  --f-body:system-ui,-apple-system,"Segoe UI",Roboto,"PT Sans",sans-serif;
+  --f-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#14181e; --fg:#e2e6ed; --muted:#9aa3b1; --line:#2d343f; --card:#1b2129; --ink:#8fb6ff; --chip:#262d38;
+  --ok:#5fd08c; --bad:#ff7b72; --warn:#e3b35a; --okbg:#173326; --badbg:#3a1d1d; --warnbg:#3a2f15;
+  --m1:#7c848a; --m2:#697177; --m3:#4b5359; --strip:#e3e2dc; --floor:#3b4046; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14181e; --fg:#e2e6ed; --muted:#9aa3b1; --line:#2d343f; --card:#1b2129; --ink:#8fb6ff; --chip:#262d38;
+  --ok:#5fd08c; --bad:#ff7b72; --warn:#e3b35a; --okbg:#173326; --badbg:#3a1d1d; --warnbg:#3a2f15;
+  --m1:#7c848a; --m2:#697177; --m3:#4b5359; --strip:#e3e2dc; --floor:#3b4046; color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 var(--f-body)}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#mon,#car{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+select{font:inherit;color:inherit}
+h1,h2,h3{margin:0}
+.pad{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+
+/* ---------- шапка ---------- */
+.top{padding-block:12px 8px}
+.kicker{margin:0;font-size:13px;color:var(--muted)}
+.kicker a{color:var(--ink);text-decoration:none}
+.top h1{font-size:23px;line-height:1.15;letter-spacing:.1px;text-wrap:balance}
+.top .sub{margin:3px 0 0;color:var(--muted);font-size:14px}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;padding:6px 11px;font-size:14px;color:var(--muted)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--ink);color:#fff}
+:root[data-theme="dark"] .seg button.on{color:#0d1420}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .seg button.on{color:#0d1420}}
+#selSec{max-width:100%;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:9px;background:var(--card)}
+.icob{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:6px 10px;font-size:14px}
+
+/* ---------- закреплённая карточка шага ---------- */
+.dock{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);padding-block:6px 6px;border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:21}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.crow{display:flex;align-items:center;gap:8px;min-width:0}
+.secT{font-size:13px;font-weight:700;color:var(--muted);min-width:0;flex:1 1 auto;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.prog{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.errc{font-size:12.5px;font-weight:700;border-radius:20px;padding:1px 8px;background:var(--chip);color:var(--muted);white-space:nowrap}
+.errc.has{background:var(--badbg);color:var(--bad)}
+.minib{border:1px solid var(--line);background:transparent;border-radius:8px;padding:3px 8px;font-size:13px;white-space:nowrap}
+.stepT{font-size:17px;font-weight:700;line-height:1.25;margin-top:4px;text-wrap:balance}
+.stepT .badge{display:inline-block;vertical-align:2px;margin-left:6px;font-size:11px;font-weight:700;letter-spacing:.03em;border-radius:6px;padding:1px 6px;background:var(--warnbg);color:var(--warn)}
+.stepH{font-size:13px;line-height:1.35;color:var(--muted);margin-top:2px}
+.chk{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;max-height:132px;overflow:auto}
+.chk button{border:1px solid var(--line);background:transparent;border-radius:14px;padding:2px 9px 2px 7px;font-size:13px;text-align:left}
+.chk button.d{background:var(--okbg);border-color:transparent;color:var(--ok)}
+.chk button:disabled{cursor:default}
+.chk button.o{opacity:.75;font-style:italic}
+.fb{min-height:20px;margin-top:5px;font-size:13.5px;border-radius:8px;padding:2px 8px}
+.fb:empty{padding:0;min-height:0;margin:0}
+.fb.ok{background:var(--okbg);color:var(--ok)}
+.fb.bad{background:var(--badbg);color:var(--bad)}
+.fb.warn{background:var(--warnbg);color:var(--warn)}
+.fb.info{background:var(--chip);color:var(--fg)}
+.ffb{margin-top:6px;border:1px solid var(--ink);color:var(--ink);background:transparent;border-radius:8px;padding:3px 10px;font-size:13.5px}
+
+/* ---------- полоса ламп и манометров ---------- */
+.strip{display:flex;flex-wrap:wrap;align-items:center;gap:5px 5px;margin-top:6px}
+.sl{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:3px 7px 3px 4px;font-size:12px;line-height:1.2}
+.sl .lamp{width:13px;height:13px}
+.sl b{font-weight:600}
+.sl .ls{display:inline-flex;gap:2px}
+.mano{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:1px 8px 1px 2px;font-size:12px}
+.mano svg{width:26px;height:26px;display:block}
+.mano b{font-weight:600;font-variant-numeric:tabular-nums}
+.snd{display:inline-flex;gap:4px;flex-wrap:wrap}
+.snd span{display:none;font-size:12px;border-radius:12px;padding:2px 8px;background:var(--warnbg);color:var(--warn);font-weight:700}
+.snd span.on{display:inline-block}
+.okr{margin-left:auto;border:1px solid var(--ink);color:var(--ink);background:var(--card);border-radius:16px;padding:3px 10px;font-size:13px;font-weight:600}
+
+/* ---------- лампы (общие) ---------- */
+.lamp{display:inline-block;width:14px;height:14px;border-radius:50%;background:#3b4046;box-shadow:inset 0 1px 2px rgba(0,0,0,.6);border:1px solid #1d2125;flex:none}
+.lamp.on{background:var(--lc,#ff5146);box-shadow:0 0 7px 1px var(--lc,#ff5146),inset 0 -2px 3px rgba(0,0,0,.25)}
+.lamp.L{width:20px;height:20px}
+.r{--lc:#ff5146}.g{--lc:#41d36b}.y{--lc:#ffb52e}.w{--lc:#fff4cc}.b{--lc:#4aa8ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .strip .lamp:not(.on){background:#2b3138;border-color:#6b757f}}
+:root[data-theme="dark"] .strip .lamp:not(.on){background:#2b3138;border-color:#6b757f}
+
+/* ---------- кабина ---------- */
+.cab{padding-block:10px 24px}
+.zone{min-width:0}
+.zt{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:12px 2px 6px}
+.zone>.zt:first-child{margin-top:2px}
+.panel{position:relative;background:linear-gradient(180deg,var(--m1),var(--m2));border:2px solid var(--m3);border-radius:12px;padding:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 2px rgba(0,0,0,.15);color:#111}
+.panel::before,.panel::after{content:"";position:absolute;top:5px;width:6px;height:6px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#e5e7e8,#7b8389);opacity:.8}
+.panel::before{left:5px}.panel::after{right:5px}
+.lab{display:block;background:var(--strip);color:var(--stripfg);font-size:10.5px;line-height:1.15;font-weight:600;text-align:center;border-radius:3px;padding:2px 2px;min-height:26px;display:flex;align-items:center;justify-content:center;letter-spacing:.01em}
+.pn{font-size:10px;color:#1b2026;text-align:center;margin-top:3px;font-weight:600;letter-spacing:.02em;white-space:nowrap}
+.cell{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.cell .lab{width:100%}
+
+/* поворотный «пистолетный» переключатель */
+.rot{position:relative;width:46px;height:46px;border-radius:50%;border:3px solid #d0d4d6;background:radial-gradient(circle at 42% 36%,#454a50,#121417 72%);box-shadow:0 2px 3px rgba(0,0,0,.35);padding:0}
+.rot::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:40px;margin:-29px 0 0 -6px;border-radius:7px 7px 4px 4px;background:linear-gradient(90deg,#16191c,#33383d 50%,#121417);transform-origin:50% 29px;transform:rotate(var(--a,-45deg));transition:transform .14s;box-shadow:0 2px 2px rgba(0,0,0,.5)}
+.rot::before{content:"";position:absolute;left:50%;top:50%;width:3px;height:17px;margin:-25px 0 0 -1.5px;background:#f4f3ee;border-radius:2px;transform-origin:50% 25px;transform:rotate(var(--a,-45deg));transition:transform .14s;z-index:1}
+/* качалка реверсора */
+.rev{display:flex;flex-direction:column;width:52px;border-radius:9px;overflow:hidden;border:2px solid #2b2f33;background:#1d2024}
+.rev button{border:0;background:transparent;color:#9aa2a8;font-size:10.5px;font-weight:700;padding:4px 0;line-height:1.1}
+.rev button.on{background:#e9e6dc;color:#111}
+/* кнопки */
+.pb{width:42px;height:42px;border-radius:50%;border:3px solid #d0d4d6;background:radial-gradient(circle at 44% 34%,var(--c1),var(--c2) 76%);color:#fff;font-size:10px;font-weight:800;letter-spacing:.02em;box-shadow:0 2px 3px rgba(0,0,0,.35);padding:0;line-height:1}
+.pb.k{--c1:#575d63;--c2:#16191c}
+.pb.gr{--c1:#45c06a;--c2:#17652f}
+.pb.rd{--c1:#ef5a4e;--c2:#861b14}
+.pb.wt{--c1:#ffffff;--c2:#b7bbbf;color:#1b1f24}
+.pb.yl{--c1:#ffd75a;--c2:#a77c00;color:#2a2000}
+.pb.bl{--c1:#5aa9ff;--c2:#1b4f9a}
+.pb.pressed,.pb.on{transform:translateY(1px) scale(.95);filter:brightness(.82);box-shadow:0 1px 1px rgba(0,0,0,.4),inset 0 0 0 3px rgba(255,255,255,.35)}
+.pb.on.lit{filter:none;box-shadow:0 0 10px 2px rgba(255,90,70,.8)}
+/* автоматы шкафа */
+.brk{position:relative;width:40px;height:66px;border-radius:5px;background:linear-gradient(#f4f4f0,#d6d6cf);border:1px solid #8e8e86;padding:0;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.brk::before{content:"";position:absolute;left:12px;right:12px;top:7px;bottom:7px;border-radius:3px;background:#2a2e32;opacity:.18}
+.brk i{position:absolute;left:10px;width:20px;height:25px;border-radius:3px;background:linear-gradient(#3b4045,#1b1e21);top:34px;transition:top .14s}
+.brk.on i{top:7px;background:linear-gradient(#e0453d,#8f1d16)}
+.brk b{position:absolute;left:0;right:0;bottom:-1px;font-size:8px;color:#555;font-weight:700}
+/* рубильник АБ */
+.rub{position:relative;width:72px;height:132px;border-radius:10px;background:linear-gradient(#2f3438,#1b1e21);border:2px solid #111;padding:0}
+.rub i{position:absolute;left:25px;width:22px;height:54px;border-radius:11px;background:linear-gradient(90deg,#c23a30,#ff6a5c 50%,#a82c23);top:60px;transition:top .2s;box-shadow:0 3px 4px rgba(0,0,0,.5)}
+.rub.on i{top:18px}
+.rub em{position:absolute;left:0;right:0;font-style:normal;font-size:10px;font-weight:800;color:#cfd3d6;line-height:1}
+.rub em.u{top:4px}.rub em.d{bottom:4px}
+/* ключ */
+.keysw{position:relative;width:46px;height:46px;border-radius:50%;border:3px solid #c9a43c;background:radial-gradient(circle at 45% 38%,#f4e6a8,#a8862a 78%);padding:0}
+.keysw::before{content:"";position:absolute;left:50%;top:50%;width:6px;height:18px;margin:-9px 0 0 -3px;background:#2a2410;border-radius:2px;transform:rotate(var(--a,0deg));transition:transform .2s}
+.keysw::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:30px;margin:-15px 0 0 -8px;border-radius:5px 5px 8px 8px;background:linear-gradient(90deg,#9aa2a8,#e4e8eb 50%,#8e969c);transform:rotate(var(--a,0deg));transition:transform .2s,opacity .2s;opacity:0;box-shadow:0 2px 3px rgba(0,0,0,.4)}
+.keysw.on::after{opacity:1}
+.keysw.on{--a:60deg}
+
+/* ---------- монитор ---------- */
+.monw{display:flex;flex-direction:column-reverse;gap:10px}
+.lblock{display:grid;grid-template-columns:repeat(6,1fr);gap:8px 6px}
+.lblock .cell{min-width:0}
+.screen{min-width:0;background:#0b0f12;border:6px solid #202428;border-radius:12px;box-shadow:inset 0 0 0 1px #000}
+.screen svg{display:block;width:100%;height:auto}
+#mon text{font-family:var(--f-body)}
+#mon .dface{fill:#18212a;stroke:#4c5964;stroke-width:1.2}
+#mon .tk{stroke:#c9d2d9;stroke-width:1}
+#mon .tk.M{stroke:#ffffff;stroke-width:2}
+#mon .tl{fill:#e7ecf0;text-anchor:middle;font-weight:700}
+#mon .tt{fill:#9fb0bd;text-anchor:middle;font-weight:600}
+#mon .nd{fill:#ff6b3d}
+#mon .hub{fill:#d9dde0}
+#mon .mbtn rect{fill:#26323c;stroke:#56656f}
+#mon .mbtn text{fill:#e8eef2;text-anchor:middle;font-weight:800;font-size:12.5px;letter-spacing:.04em}
+#mon .mbtn{cursor:pointer}
+#mon .mbtn:hover rect{fill:#31414e}
+#mon .ttl{fill:#e8eef2;text-anchor:middle;font-weight:800;font-size:15px;letter-spacing:.06em}
+#mon .lst rect{fill:#1e2933;stroke:#4f606c}
+#mon .mbtn.lst text{fill:#e8eef2;font-size:14px;font-weight:700;text-anchor:start;letter-spacing:0}
+#mon [data-look]{cursor:pointer}
+#mon .dim{fill:#5f6e79}
+#mon .grn{fill:#4cd97a}
+#mon .amb{fill:#ffb52e}
+#mon .wht{fill:#e8eef2}
+
+/* ---------- панели пульта ---------- */
+.lamps5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}
+.lamps5 .cell .lamp{width:18px;height:18px}
+.rrow{display:grid;grid-template-columns:repeat(7,1fr);gap:8px 6px}
+.rrow+.rrow{margin-top:10px}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:10px 6px}
+.doors{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.inf{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.infs{flex:1 1 170px;min-width:0;height:58px;border-radius:6px;background:#0a1a10;border:3px solid #23282c;color:#5f7a66;font:700 13px/1.25 var(--f-mono);padding:5px 8px;display:flex;flex-direction:column;justify-content:center;text-transform:uppercase}
+.infs.on{color:#7dff9e;text-shadow:0 0 6px rgba(125,255,158,.45)}
+.infb{display:flex;gap:6px;align-items:center}
+.infb .pb{width:36px;height:36px;font-size:11px}
+.mic{display:flex;flex-direction:column;align-items:center;gap:3px}
+.mic .pb{width:46px;height:46px}
+
+/* ---------- контроллер ---------- */
+.ctlw{display:grid;grid-template-columns:minmax(124px,150px) 1fr;gap:10px;align-items:start}
+.ctrl{position:relative;user-select:none;-webkit-user-select:none;touch-action:none}
+.ctrl .pos{display:flex;align-items:center;gap:6px;height:23px;padding:0 6px;border-radius:5px;font:700 13px/1 var(--f-mono);color:#20262c;cursor:pointer}
+.ctrl .pos.x{color:#155a2b}
+.ctrl .pos.t{color:#7c1d16}
+.ctrl .pos.t8{color:#fff;background:#b22a21}
+.ctrl .pos.z{border-top:1px dashed #555;border-bottom:1px dashed #555}
+.ctrl .pos i{flex:1;height:4px;border-radius:2px;background:rgba(0,0,0,.18)}
+.ctrl .pos.cur{background:#1f2327;color:#fff}
+.ctrl .pos.cur i{background:#ffb52e}
+.ctrl .pos.cur.t8{background:#5c0f0a}
+.cbtn{display:flex;gap:6px;margin-top:6px}
+.cbtn button{flex:1;border:1px solid #3a4046;background:#e9e8e2;border-radius:7px;padding:5px 0;font-size:12.5px;font-weight:700;color:#1b2026}
+.c2{display:flex;flex-direction:column;gap:10px;min-width:0}
+.prow{display:flex;flex-wrap:wrap;gap:10px 8px}
+.prow .cell{width:70px}
+.ropew{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ropew button{border:1px solid #2c3136;background:#efeee8;border-radius:9px;padding:7px 10px;font-size:13px;font-weight:700;color:#1b2026;position:relative;overflow:hidden}
+.ropew button i{position:absolute;left:0;bottom:0;height:4px;background:#1f5fa8;width:0}
+.tpbar{flex:1 1 60px;min-width:60px;height:10px;border-radius:5px;background:#3a4046;overflow:hidden}
+.tpbar i{display:block;height:100%;width:0;background:#ffcf3f}
+.tpt{font-size:12px;font-weight:700;color:#14181c;min-width:84px}
+.cock{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap}
+.cock svg{width:120px;height:66px;flex:none}
+.cock .seg button{flex:1 1 auto;color:#1b2026;font-size:12.5px;padding:6px 6px}
+.cock .seg{display:flex;flex:1 1 200px;min-width:0;background:#efeee8;border-color:#3a4046}
+.cock .seg button.on{background:#1f2327;color:#fff}
+.pedals{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.pedal{border:2px solid #22272c;border-radius:12px;background:repeating-linear-gradient(90deg,#3a4046 0 6px,#2c3136 6px 12px);color:#e9ecef;padding:14px 8px 12px;font-size:13px;font-weight:700;line-height:1.2;text-align:center;box-shadow:0 4px 0 #15181b;transition:transform .08s,box-shadow .08s}
+.pedal small{display:block;font-weight:600;font-size:11.5px;opacity:.8;margin-top:3px}
+.pedal.on{transform:translateY(4px);box-shadow:0 0 0 #15181b;background:repeating-linear-gradient(90deg,#4b7f58 0 6px,#3d6a49 6px 12px)}
+
+/* ---------- шкаф ---------- */
+.shk{display:grid;grid-template-columns:auto 1fr;gap:12px 14px;align-items:start}
+.brks{display:grid;grid-template-columns:repeat(6,minmax(40px,1fr));gap:8px 6px}
+.brks .cell{min-width:0}
+.nvt{grid-column:1 / -1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+
+/* ---------- вагон ---------- */
+.carw{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px}
+.carw .seg{margin-bottom:6px}
+#car{display:block;width:100%;height:auto;max-height:54vh}
+.carn{font-size:12.5px;color:var(--muted);margin:4px 2px 0}
+
+/* состояния */
+.next{outline:2px dashed var(--ink);outline-offset:3px;border-radius:10px}
+.pulse{animation:pulse 1.1s ease-in-out 3}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(31,95,168,0)}50%{box-shadow:0 0 0 7px rgba(31,95,168,.45)}}
+.bad{animation:bad .5s}
+@keyframes bad{0%,100%{filter:none}30%{filter:drop-shadow(0 0 8px #ff2b1a) brightness(1.15)}}
+.blink{animation:blink .9s steps(2) infinite}
+@keyframes blink{50%{opacity:.15}}
+@media (prefers-reduced-motion:reduce){.pulse,.bad,.blink{animation:none}}
+
+/* ---------- журнал, заметки ---------- */
+.log{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 10px}
+.log summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--muted)}
+.log ol{margin:6px 0 2px;padding-left:20px;font-size:13px;max-height:220px;overflow:auto}
+.notes{margin-top:10px;font-size:13.5px;color:var(--muted);max-width:70ch}
+.notes h3{font-size:14px;color:var(--fg);margin:12px 0 4px}
+.notes ul{margin:4px 0;padding-left:18px}
+
+/* ---------- окрик и итоги ---------- */
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(10,14,20,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none!important}
+.sbox{background:var(--card);color:var(--fg);width:min(560px,100%);border-radius:16px 16px 0 0;padding:14px max(14px,env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));box-shadow:0 -8px 30px rgba(0,0,0,.25)}
+.sbox h3{font-size:17px;margin-bottom:8px}
+.sbox p{margin:6px 0;color:var(--muted);font-size:14px}
+.sbox .opts{display:flex;flex-direction:column;gap:6px}
+.sbox .opts button{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px;font-size:15px}
+.sbox .row2{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.sbox .row2 button{flex:1 1 140px;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:10px;padding:9px 12px;font-size:15px;font-weight:700}
+.sbox .row2 button.alt{background:transparent;color:var(--ink)}
+.sbox ul{margin:6px 0;padding-left:18px;font-size:14px;max-height:40vh;overflow:auto}
+@media (min-width:700px){.sheet{align-items:center}.sbox{border-radius:16px}}
+
+/* ---------- вкладки (телефон) ---------- */
+.tabs{display:none}
+@media (max-width:999px){
+  .zone{display:none}
+  .zone.on{display:block}
+  .tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding:4px max(4px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px))}
+  .tabs button{position:relative;flex:1;border:0;background:transparent;border-radius:9px;padding:7px 2px 6px;font-size:12.5px;font-weight:600;color:var(--muted)}
+  .tabs button.on{background:var(--chip);color:var(--fg)}
+  .tabs button.dot::after{content:"";position:absolute;top:4px;right:calc(50% - 26px);width:8px;height:8px;border-radius:50%;background:var(--ink)}
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:560px){
+  .rrow{grid-template-columns:repeat(4,1fr)}
+  .brks{grid-template-columns:repeat(3,1fr)}
+  .shk{grid-template-columns:1fr}
+  .shk .rubc{justify-self:center}
+  .nvt{grid-template-columns:repeat(3,1fr)}
+  .stepT{font-size:16px}
+  .chk{max-height:62px}
+}
+@media (min-width:1000px){
+  .cab{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;align-items:start}
+  .zone{display:block}
+  #z-mon{grid-column:1}#z-ctl{grid-column:2}#z-pult{grid-column:1 / -1}#z-shkaf{grid-column:1}#z-car{grid-column:2}
+}
+@media (min-width:1280px){
+  .cab{grid-template-columns:1.05fr 1.25fr .95fr}
+  #z-mon{grid-column:1;grid-row:1}#z-pult{grid-column:2;grid-row:1 / span 2}#z-ctl{grid-column:3;grid-row:1 / span 2}#z-shkaf{grid-column:1;grid-row:2}#z-car{grid-column:1 / -1;grid-row:3}
+  .rrow{grid-template-columns:repeat(4,1fr)}
+}
+.wrapw{max-width:1500px;margin:0 auto}
+</style>
+</head>
+<body>
+<div class="wrapw">
+<header class="top pad">
+  <p class="kicker"><a href="https://valsot.github.io/ukk_get/">УКК ГЭТ</a> · организация движения</p>
+  <h1>Включение вагона: тренажёр</h1>
+  <p class="sub">Вагон 1741, система ЭПРО — по памятке «Включение вагона». Тыкай тумблеры и кнопки, тренажёр скажет, где ошибка.</p>
+  <div class="ctrls">
+    <div class="seg" id="modes" role="group" aria-label="Режим">
+      <button data-mode="learn" class="on">Обучение</button><button data-mode="exam">Экзамен</button><button data-mode="free">Свободно</button>
+    </div>
+    <select id="selSec" aria-label="Раздел"></select>
+    <button class="icob" id="bSnd" aria-label="Звук">🔊 Звук</button>
+  </div>
+</header>
+
+<div class="dock pad" id="dock">
+  <div class="card" id="card">
+    <div class="crow"><span class="secT" id="secT"></span><span class="prog" id="prog"></span><span class="errc" id="errc" title="Ошибки">0</span><button class="minib" id="bShow" aria-label="Показать, где это">Где?</button><button class="minib" id="bRe" aria-label="Начать раздел заново">⟲</button></div>
+    <div class="stepT" id="stepT"></div>
+    <div class="stepH" id="stepH"></div>
+    <div class="chk" id="chk"></div>
+    <button class="ffb" id="bFF" hidden>⏩ Подождать</button>
+    <div class="fb" id="fb"></div>
+  </div>
+  <div class="strip" id="strip">
+    <button class="sl" data-look="lamp_ks" aria-label="Лампа КС"><i class="lamp r" id="lKS"></i><b>КС</b></button>
+    <button class="sl" data-look="lamp_bpn" aria-label="Лампа Авария БПН"><i class="lamp r" id="lBPN"></i><b>БПН</b></button>
+    <button class="sl" data-look="stop" aria-label="Стоп-лампы"><span class="ls"><i class="lamp g" id="lS1"></i><i class="lamp g" id="lS2"></i><i class="lamp g" id="lS3"></i><i class="lamp g" id="lS4"></i></span><b>Стоп</b></button>
+    <button class="sl" data-look="lamp_dal" aria-label="Лампа Дальний свет"><i class="lamp b" id="lDAL"></i><b>Дальн.</b></button>
+    <button class="sl" data-look="buzzer" aria-label="Зуммер"><i class="lamp y" id="lBZ"></i><b>Писк</b></button>
+    <button class="mano" data-look="nd" aria-label="Манометр низкого давления"><svg viewBox="-20 -20 40 40" id="mND"></svg><b id="tND">НД 0,0</b></button>
+    <button class="mano" data-look="vd" aria-label="Манометр высокого давления"><svg viewBox="-20 -20 40 40" id="mVD"></svg><b id="tVD">ВД 0,0</b></button>
+    <span class="snd" id="snd"><span data-s="bell">🔔 звонок</span><span data-s="air">💨 пшшш</span><span data-s="mk">⚙ МК<i id="tMK"></i></span><span data-s="shoes">⬇ башмаки</span><span data-s="sand">∴ песок</span></span>
+    <button class="okr" id="bOkr">📢 Окрик</button>
+  </div>
+</div>
+
+<main class="cab pad" id="cab">
+
+  <section class="zone on" data-tab="mon" id="z-mon">
+    <h2 class="zt">Монитор и левый блок</h2>
+    <div class="panel">
+      <div class="monw">
+        <div class="lblock">
+          <div class="cell"><span class="lab">АВДУ-1</span><button class="pb gr js-mom" data-k="avdu1on">ВКЛ</button></div>
+          <div class="cell"><span class="lab">АВДУ-2</span><button class="pb gr js-mom" data-k="avdu2on">ВКЛ</button></div>
+          <div class="cell"><span class="lab">Вкл. упр.</span><button class="pb wt js-mom" data-k="vklupr">ВКЛ</button></div>
+          <div class="cell"><span class="lab">АВДУ-1</span><button class="pb rd js-mom" data-k="avdu1off">ОТКЛ</button></div>
+          <div class="cell"><span class="lab">АВДУ-2</span><button class="pb rd js-mom" data-k="avdu2off">ОТКЛ</button></div>
+          <div class="cell"><span class="lab">Ключ упр.</span><button class="keysw js-tog" data-k="key" aria-label="Ключ управления"></button><span class="pn" id="tKey">вынут</span></div>
+        </div>
+        <div class="screen"><svg id="mon" viewBox="0 0 400 262" role="img" aria-label="Монитор"></svg></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="zone" data-tab="pult" id="z-pult">
+    <h2 class="zt">Пульт: тумблеры</h2>
+    <div class="panel">
+      <div class="lamps5">
+        <div class="cell"><span class="lab">Габ. огни</span><i class="lamp w" id="lGab"></i></div>
+        <div class="cell"><span class="lab">Отопл. салона 1</span><i class="lamp y" id="lOs1"></i></div>
+        <div class="cell"><span class="lab">Отопл. салона 2</span><i class="lamp y" id="lOs2"></i></div>
+        <div class="cell"><span class="lab">Кабина: обдув</span><i class="lamp g" id="lOk1"></i></div>
+        <div class="cell"><span class="lab">Кабина: полное</span><i class="lamp y" id="lOk2"></i></div>
+      </div>
+      <div class="rrow">
+        <div class="cell"><span class="lab">НВЦ</span><button class="rot js-rot" data-k="nvc" aria-label="НВЦ"></button><span class="pn">0 · ВКЛ</span></div>
+        <div class="cell"><span class="lab">Компрессор</span><button class="rot js-rot" data-k="komp" aria-label="Компрессор"></button><span class="pn">0 · ВКЛ</span></div>
+        <div class="cell"><span class="lab">⇑ Реверсор ⇓</span><div class="rev" id="rev"><button data-k="rev" data-v="1" class="js-set">ВПЕРЁД</button><button data-k="rev" data-v="0" class="js-set">0</button><button data-k="rev" data-v="-1" class="js-set">НАЗАД</button></div></div>
+        <div class="cell"><span class="lab">Отопление салона</span><button class="rot js-rot" data-k="otsal" data-n="3" aria-label="Отопление салона"></button><span class="pn">0 · 1 · 1+2</span></div>
+        <div class="cell"><span class="lab">Отопление кабины</span><button class="rot js-rot" data-k="otkab" data-n="3" aria-label="Отопление кабины"></button><span class="pn">0 · обдув · полн.</span></div>
+        <div class="cell"><span class="lab">Обогр. зеркал</span><button class="rot js-rot" data-k="zerk" aria-label="Обогрев зеркал"></button><span class="pn">0 · ВКЛ</span></div>
+        <div class="cell"><span class="lab">Упр. зеркал</span><button class="rot js-rot" data-k="upzerk" data-n="3" aria-label="Управление зеркалами"></button><span class="pn">Л · 0 · П</span></div>
+      </div>
+      <div class="rrow">
+        <div class="cell"><span class="lab">Автоном. ход</span><button class="rot js-rot" data-k="avtohod" aria-label="Автономный ход"></button><span class="pn">0 · ВКЛ</span></div>
+        <div class="cell"><span class="lab">Авар. пуск компр.</span><button class="pb k js-mom" data-k="avpusk" aria-label="Аварийный пуск компрессора">ПУСК</button><span class="pn">держать</span></div>
+        <div class="cell"><span class="lab">Задний пост</span><button class="rot js-rot" data-k="zpost" aria-label="Задний пост"></button><span class="pn">0 · ВКЛ</span></div>
+        <div class="cell"><span class="lab">Отключение дверей</span><button class="rot js-rot" data-k="dooroff" aria-label="Отключение дверей"></button><span class="pn">0 · ВКЛ</span></div>
+        <div class="cell"><span class="lab">Сигнализ. обесточки</span><button class="rot js-rot" data-k="obest" aria-label="Сигнализация обесточки"></button><span class="pn">0 · ВКЛ</span></div>
+        <div class="cell"><span class="lab">Габаритные огни</span><button class="rot js-rot" data-k="gab" aria-label="Габаритные огни"></button><span class="pn">0 · ВКЛ</span></div>
+        <div class="cell"><span class="lab">Осв. кабины</span><button class="rot js-rot" data-k="cabl" aria-label="Освещение кабины"></button><span class="pn">0 · ВКЛ</span></div>
+      </div>
+    </div>
+
+    <h2 class="zt">Свет и сигналы</h2>
+    <div class="panel">
+      <div class="lgrid">
+        <div class="cell"><span class="lab">Фары</span><button class="rot js-rot" data-k="fary" data-n="3" aria-label="Фары"></button><span class="pn">0 · ближн · дальн</span></div>
+        <div class="cell"><span class="lab">Сигнал фарами</span><button class="pb wt js-mom" data-k="sfary" aria-label="Сигнал фарами">✷</button></div>
+        <div class="cell"><span class="lab">Поворотники</span><button class="rot js-rot" data-k="povor" data-n="3" aria-label="Поворотники"></button><span class="pn">◀ · 0 · ▶</span></div>
+        <div class="cell"><span class="lab">Аварийная сигнал.</span><button class="pb rd js-tog" data-k="avar" aria-label="Аварийная сигнализация">▲</button></div>
+        <div class="cell"><span class="lab">Звонок</span><button class="pb yl js-mom" data-k="zvonok" aria-label="Звонок">🔔</button></div>
+        <div class="cell"><span class="lab">Стекло&shy;очиститель</span><button class="rot js-rot" data-k="wiper" aria-label="Стеклоочиститель"></button><span class="pn">0 · ВКЛ</span></div>
+        <div class="cell"><span class="lab">Стекло&shy;омыватель</span><button class="pb bl js-mom" data-k="washer" aria-label="Стеклоомыватель">≋</button></div>
+        <div class="cell"><span class="lab">Вентилятор</span><button class="rot js-rot" data-k="vent" aria-label="Вентилятор"></button><span class="pn">0 · ВКЛ</span></div>
+        <div class="cell"><span class="lab">ТП опустить</span><button class="pb rd js-mom" data-k="tpdown" aria-label="Опустить токоприёмник">ТП▼</button></div>
+      </div>
+    </div>
+
+    <h2 class="zt">Двери</h2>
+    <div class="panel">
+      <div class="doors">
+        <div class="cell"><span class="lab">Дверь 1</span><i class="lamp y L" id="lD1"></i><button class="pb gr js-tog" data-k="door1" aria-label="Дверь 1">1</button></div>
+        <div class="cell"><span class="lab">Дверь 2</span><i class="lamp y L" id="lD2"></i><button class="pb gr js-tog" data-k="door2" aria-label="Дверь 2">2</button></div>
+        <div class="cell"><span class="lab">Дверь 3</span><i class="lamp y L" id="lD3"></i><button class="pb gr js-tog" data-k="door3" aria-label="Дверь 3">3</button></div>
+        <div class="cell"><span class="lab">Закрыть все</span><i class="lamp" style="visibility:hidden"></i><button class="pb rd js-mom" data-k="doorsclose" aria-label="Закрыть все двери">✕</button></div>
+      </div>
+    </div>
+
+    <h2 class="zt">Автоинформатор и микрофон</h2>
+    <div class="panel">
+      <div class="inf">
+        <div class="infs" id="infS"><span>—</span><span></span></div>
+        <div class="infb">
+          <div class="cell"><span class="lab">Пит.</span><button class="pb k js-tog" data-k="inf_pwr" aria-label="Питание автоинформатора">⏻</button></div>
+          <div class="cell"><span class="lab">▲</span><button class="pb k js-mom" data-k="inf_up" aria-label="Маршрут вверх">▲</button></div>
+          <div class="cell"><span class="lab">▼</span><button class="pb k js-mom" data-k="inf_dn" aria-label="Маршрут вниз">▼</button></div>
+          <div class="cell"><span class="lab">ОК</span><button class="pb gr js-mom" data-k="inf_ok" aria-label="ОК">ОК</button></div>
+        </div>
+        <div class="mic"><span class="lab">Микрофон</span><button class="pb k js-mom" data-k="mic" aria-label="Микрофон">🎤</button><span class="pn" id="tMic">нажать</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="zone" data-tab="ctl" id="z-ctl">
+    <h2 class="zt">Контроллер, педали, ТП, кран</h2>
+    <div class="ctlw">
+      <div class="panel">
+        <span class="lab">Контроллер</span>
+        <div class="ctrl" id="ctrl" aria-label="Контроллер водителя"></div>
+        <div class="cbtn"><button id="cUp" aria-label="Контроллер к ходу">▲ ход</button><button id="cDn" aria-label="Контроллер к тормозу">▼ торм.</button></div>
+      </div>
+      <div class="c2">
+        <div class="panel">
+          <div class="prow">
+            <div class="cell"><span class="lab">Антиюз</span><button class="pb wt js-mom" data-k="antiyuz" aria-label="Антиюз">АЮ</button></div>
+            <div class="cell"><span class="lab">Мех. тормоз</span><button class="pb yl js-mom" data-k="mech" aria-label="Механический тормоз">МТ</button></div>
+            <div class="cell"><span class="lab">Стояночный тормоз</span><button class="pb rd js-tog" data-k="park" aria-label="Стояночный тормоз">(P)</button></div>
+          </div>
+        </div>
+        <div class="panel">
+          <span class="lab">Верёвка токоприёмника</span>
+          <div class="ropew" style="margin-top:8px">
+            <button class="js-rope" data-k="rope" data-v="1" aria-label="Поднять токоприёмник">▲ Поднять (держать)<i id="ropeP"></i></button>
+            <button class="js-set" data-k="rope" data-v="-1" aria-label="Опустить токоприёмник верёвкой">▼ Опустить</button>
+          </div>
+          <div class="ropew" style="margin-top:8px"><span class="tpt" id="tTP">ТП опущен</span><span class="tpbar"><i id="bTP"></i></span></div>
+        </div>
+        <div class="panel">
+          <span class="lab">Концевой кран — внизу, у педали песочницы</span>
+          <div class="cock" style="margin-top:6px">
+            <svg viewBox="0 0 120 66" id="cockS" aria-hidden="true"><rect x="0" y="28" width="120" height="12" rx="3" fill="#c9cdd0" stroke="#6e767c"/><rect x="48" y="22" width="24" height="24" rx="4" fill="#d9b44a" stroke="#7a5c12"/><g id="cockH"><rect x="56" y="3" width="8" height="31" rx="3" fill="#c0392b" stroke="#5c140e"/></g></svg>
+            <div class="seg" role="group" aria-label="Концевой кран"><button class="js-set" data-k="cock" data-v="open" aria-label="Концевой кран открыт — вдоль трубы">Открыт</button><button class="js-set" data-k="cock" data-v="half" aria-label="Концевой кран приоткрыт">Приоткр.</button><button class="js-set" data-k="cock" data-v="closed" aria-label="Концевой кран закрыт — поперёк трубы">Закрыт</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pedals">
+      <button class="pedal js-tog" data-k="pedal" aria-label="Педаль безопасности">Педаль безопасности<small id="tPed">отпущена — нажми</small></button>
+      <button class="pedal js-mom" data-k="sand" aria-label="Педаль песочницы">Педаль песочницы<small>держать</small></button>
+    </div>
+  </section>
+
+  <section class="zone" data-tab="shkaf" id="z-shkaf">
+    <h2 class="zt">Шкаф ВВ — за креслом водителя</h2>
+    <div class="panel">
+      <div class="shk">
+        <div class="cell rubc"><span class="lab">Рубильник АБ</span><button class="rub js-tog" data-k="ab" aria-label="Рубильник АБ"><em class="u">ВКЛ</em><i></i><em class="d">ВЫКЛ</em></button></div>
+        <div>
+          <span class="lab" style="margin-bottom:8px">Автоматы ВВ (вверх — ВКЛ)</span>
+          <div class="brks">
+            <div class="cell"><button class="brk js-tog" data-k="brk_rn" aria-label="Автомат РН"><i></i></button><span class="pn">РН</span></div>
+            <div class="cell"><button class="brk js-tog" data-k="brk_mk" aria-label="Автомат МК"><i></i></button><span class="pn">МК</span></div>
+            <div class="cell"><button class="brk js-tog" data-k="brk_bpn" aria-label="Автомат БПН"><i></i></button><span class="pn">БПН</span></div>
+            <div class="cell"><button class="brk js-tog" data-k="brk_os1" aria-label="Автомат Отопление салона 1"><i></i></button><span class="pn">Отопл. 1</span></div>
+            <div class="cell"><button class="brk js-tog" data-k="brk_os2" aria-label="Автомат Отопление салона 2"><i></i></button><span class="pn">Отопл. 2</span></div>
+            <div class="cell"><button class="brk js-tog" data-k="brk_kal" aria-label="Автомат Калорифер"><i></i></button><span class="pn">Калорифер</span></div>
+          </div>
+        </div>
+        <div class="nvt">
+          <div class="cell"><span class="lab">Свет в салоне</span><button class="rot js-rot" data-k="nv_salon" aria-label="Свет в салоне"></button><span class="pn">0 · ВКЛ</span></div>
+          <div class="cell"><span class="lab">СЭКОП</span><button class="rot js-rot" data-k="nv_sekop" aria-label="СЭКОП"></button><span class="pn">0 · ВКЛ</span></div>
+          <div class="cell"><span class="lab">ТИС</span><button class="rot js-rot" data-k="nv_tis" aria-label="ТИС"></button><span class="pn">0 · ВКЛ</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="zone" data-tab="car" id="z-car">
+    <h2 class="zt">Вагон</h2>
+    <div class="carw">
+      <div class="seg" id="views" role="group" aria-label="Вид"><button data-view="front" class="on">Спереди</button><button data-view="side">Сбоку</button><button data-view="rear">Сзади</button><button data-view="salon">Салон</button></div>
+      <svg id="car" viewBox="0 0 360 270" role="img" aria-label="Вагон"></svg>
+      <p class="carn" id="carN"></p>
+    </div>
+  </section>
+</main>
+
+<div class="pad">
+  <details class="log" id="logD"><summary>Журнал событий</summary><ol id="log" reversed></ol></details>
+  <div class="notes">
+    <h3>Что тренажёр додумал сам</h3>
+    <ul>
+      <li>Проверка автономного хода: на фото памятки только пункты 7–9. Пункты 1–6 тренажёр пропускает и ставит вагон как после них.</li>
+      <li>Перед выездом тренажёр просит включить АВДУ кнопками на пульте — в памятке этого шага нет. Так написано в уроке 6, а при отключении вагона АВДУ выключают.</li>
+      <li>После проверки АК-11Б концевой кран закрывают обратно — иначе воздух так и будет уходить.</li>
+      <li>При отключении «ВВ автоматы» и «ТП» на памятке поменяны местами от руки — тренажёр принимает любой порядок.</li>
+      <li>Кнопку «Авар. пуск компр.» тренажёр считает кнопкой без фиксации: МК работает, пока её держишь.</li>
+      <li>Пульт нарисован по фото из памятки; на разных вагонах вид монитора и расположение кнопок отличаются. Время закачки воздуха ускорено.</li>
+    </ul>
+  </div>
+  <p class="notes">Вагон 1742 (Чергос) — следующим.</p>
+</div>
+</div>
+
+<nav class="tabs" id="tabs" aria-label="Зоны кабины">
+  <button data-tab="mon" class="on">Монитор</button><button data-tab="pult">Пульт</button><button data-tab="ctl">Контроллер</button><button data-tab="shkaf">Шкаф ВВ</button><button data-tab="car">Вагон</button>
+</nav>
+
+<div class="sheet" id="sheet" hidden><div class="sbox" id="sbox"></div></div>
+
+<script>
+(() => {
+'use strict';
+// ===== Тренажёр «Включение вагона 1741 (ЭПРО)» по памятке УКК ГЭТ =====
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
+const fx = (x, n = 1) => (Math.round(x * 10 ** n) / 10 ** n).toFixed(n).replace('.', ',').replace('-', '−');
+const NS = 'http://www.w3.org/2000/svg';
+const sv = (tag, at, par, txt) => { const e = document.createElementNS(NS, tag); if (at) for (const a in at) e.setAttribute(a, at[a]); if (txt != null) e.textContent = txt; if (par) par.appendChild(e); return e; };
+const mmss = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const CAR = '1741', PUT = '3';
+const POSN = (p) => (p === 0 ? '0' : p === -8 ? 'Т7+' : p < 0 ? 'Т' + -p : 'Х' + p);
+const ROUTES = ['—', '3', '6', '7', '10', '16', '40', '45', '55', '65'];
+const OKR = { tp: `Вагон № ${CAR}, путь № ${PUT}, поднимаю токоприёмник`, go: `Вагон № ${CAR} трогается с места`, down: 'Опускаю токоприёмник', doors: 'Осторожно, двери закрываются' };
+const MOM = ['avpusk', 'antiyuz', 'mech', 'zvonok', 'sand', 'sfary', 'washer', 'tpdown', 'mic', 'avdu1on', 'avdu1off', 'avdu2on', 'avdu2off', 'vklupr', 'doorsclose', 'inf_up', 'inf_dn', 'inf_ok', 'sv1', 'sv2', 'sv3'];
+const ROT3 = { otsal: 0, otkab: 0, fary: 0, povor: 1, upzerk: 1 };          // трёхпозиционные и их «выключено»
+const C0 = { ab: false, nvc: false, key: false, pedal: false, park: false, rev: 0, pos: 0,
+  brk_rn: false, brk_mk: false, brk_bpn: false, brk_os1: false, brk_os2: false, brk_kal: false,
+  nv_salon: false, nv_sekop: false, nv_tis: false,
+  komp: false, otsal: 0, otkab: 0, zerk: false, upzerk: 1, avtohod: false, zpost: false, dooroff: false, obest: false, gab: false, cabl: false,
+  fary: 0, povor: 1, avar: false, wiper: false, vent: false, door1: false, door2: false, door3: false, cock: 'open', inf_pwr: false, rope: 0 };
+for (const k of MOM) C0[k] = false;
+
+// ---------- состояние вагона ----------
+function fresh() {
+  return { t: 0, c: Object.assign({}, C0), upr: false, loadT: 0, mon: 'off', bootT: 0, tp: 0, tpLower: false, avdu: [false, false],
+    vd: 0, nd: 0, ak: true, purge: 0, mkSim: 0, akStart: false, bpnT: 0, airT: -9e9, jerkT: 0, jerkEnd: -9e9,
+    inf: { on: false, t: 0, idx: 0, ok: false }, mic: { st: 0, t: 0, dn: 0 },
+    speed: 0, odo: 0, sand: false, view: 'front', seen: {}, sv: [false, false, false], fl: {}, ff: false };
+}
+let S = fresh(), D = null, P = null;
+
+function derive() {
+  const c = S.c, nv = c.ab, pw = nv && c.nvc, hv = S.tp >= 0.999;
+  const powerOK = hv && c.brk_rn, bpnOn = nv && hv && c.brk_bpn;
+  const upr = S.upr && pw;
+  const shoes = pw && (!upr || c.pos === -8);
+  const doorsOpen = c.door1 || c.door2 || c.door3;
+  const reg = upr && c.key && c.pedal;
+  const trac = reg && c.rev !== 0 && !c.park && !doorsOpen && c.pos > 0 && ((powerOK && S.avdu[0] && S.avdu[1]) || c.avtohod);
+  const block = reg && c.rev !== 0 && c.pos > 0 && doorsOpen;
+  const stop = pw && (!upr || (c.pos === 0 && !(reg && c.rev === -1)) || (c.pos < 0 && !(c.pos === -4 && c.antiyuz)) || (c.pos === 4 && c.mech));
+  const bell = (pw && c.key && !upr) || (upr && c.pos === -8) || (reg && c.rev === -1) || (pw && c.zvonok);
+  const beepNo = pw && !upr && !c.key, beepOb = pw && c.obest && !powerOK, beep = beepNo || beepOb || block;
+  const mkRun = pw && hv && c.brk_mk && (c.avpusk || (c.komp && S.ak));
+  let load = 0;
+  if (nv) load += 4.2;
+  if (pw) {
+    load += 2.4; if (upr) load += 1.8; if (shoes) load += 101;
+    if (c.fary) load += c.fary === 2 ? 13 : 9; if (c.sfary) load += 6; if (c.gab) load += 2.2; if (c.cabl) load += 1.5;
+    if (c.zerk) load += 4; if (c.wiper) load += 3; if (c.washer) load += 2; if (c.vent) load += 3; if (c.avar || c.povor !== 1) load += 1.5;
+    if (c.otkab) load += 2.5; if (bell) load += 1.2; if (c.sand) load += 3;
+  }
+  if (nv) { if (c.nv_salon) load += 9; if (c.nv_sekop) load += 2.4; if (c.nv_tis) load += 3; if (S.inf.on) load += 1.2; }
+  const chg = bpnOn ? 1.2 + 19 * Math.exp(-(S.t - S.bpnT) / 22000) : 0;
+  const sag = shoes ? Math.min(0.7, ((S.t - S.loadT) / 1000) * 0.05) : 0;
+  const uAB = !nv ? 0 : bpnOn ? 28.3 - 0.004 * load : 23.9 - 0.043 * load - sag;
+  const iAB = !nv ? 0 : bpnOn ? -chg : load;
+  const heat = { s1: pw && hv && c.otsal >= 1 && c.brk_os1, s2: pw && hv && c.otsal === 2 && c.brk_os2, k1: pw && c.otkab >= 1, k2: pw && hv && c.otkab === 2 && c.brk_kal };
+  return { nv, pw, hv, powerOK, bpnOn, upr, shoes, doorsOpen, reg, trac, block, stop, bell, beep, beepNo, beepOb, mkRun, load,
+    uAB, iAB, iBPN: bpnOn ? load + chg : 0, uKS: powerOK ? 578 : 0, iTD: trac ? 70 + 45 * c.pos : 0, heat,
+    lampKS: pw && !powerOK, lampBPN: pw && !bpnOn, lampDal: pw && c.fary === 2, blinkL: pw && (c.avar || c.povor === 0), blinkR: pw && (c.avar || c.povor === 2) };
+}
+
+const infReady = () => S.c.ab && S.inf.on && S.t - S.inf.t > 2800;
+function micPress(v) {
+  const m = S.mic;
+  if (!infReady()) { if (v) note('Микрофон работает через автоинформатор — сначала включи его и дождись загрузки.'); return; }
+  if (v) { if (m.st === 0 || m.st === 4) { m.st = 1; m.t = S.t; } else if (m.st === 2) { m.st = 3; m.dn = S.t; } }
+  else if (m.st === 3) {
+    if (S.t - m.dn >= 1500) { m.st = 4; S.fl.mic = true; log('🎤 Микрофон работает — в салоне слышно'); }
+    else { m.st = 2; note('Зажми кнопку и скажи что-нибудь — подержи подольше.'); }
+  }
+}
+
+function apply(k, v) {
+  const c = S.c;
+  if (k === 'mon') { if (S.mon !== 'off' && S.mon !== 'boot') { S.mon = v; if (v === 'main') S.fl.monMain = true; if (v === 'analog') S.fl.monMain = false; } return; }
+  if (k === 'view') { S.view = v; return; }
+  if (k === 'okrik') { log('📢 «' + OKR[v] + '»'); return; }
+  const old = c[k]; c[k] = v;
+  switch (k) {
+    case 'ab': if (v) { S.mon = 'boot'; S.bootT = S.t; } else { S.mon = 'off'; S.upr = false; S.inf.on = false; c.inf_pwr = false; } break;
+    case 'nvc': if (v) { if (!S.upr) S.loadT = S.t; } else S.upr = false; break;
+    case 'vklupr': if (v && c.ab && c.nvc && (!c.key || c.pedal) && !S.upr) { S.upr = true; log('Цепь управления включена'); } break;
+    case 'key': if (v && !c.pedal) S.upr = false; log(v ? 'Ключ управления повёрнут' : 'Ключ управления выключен'); break;
+    case 'pedal': if (!v && c.key && S.upr) { S.upr = false; log('Педаль отпущена — управление отключилось'); } break;
+    case 'avdu1on': case 'avdu2on': { const i = +k[4] - 1; if (v && c.ab && c.nvc && S.upr && !S.avdu[i]) { S.avdu[i] = true; snd('clack'); log('АВДУ-' + (i + 1) + ' включён — щелчок на крыше'); } else if (v && !S.avdu[i]) note('АВДУ не включается: нужна включённая цепь управления'); break; }
+    case 'avdu1off': case 'avdu2off': { const i = +k[4] - 1; if (v && S.avdu[i]) { S.avdu[i] = false; snd('clack'); log('АВДУ-' + (i + 1) + ' отключён'); } break; }
+    case 'door1': case 'door2': case 'door3':
+      if (!c.ab || !c.nvc || c.dooroff) { c[k] = old; note('Двери не работают: ' + (c.dooroff ? 'включено «Отключение дверей».' : 'нет питания НВЦ.')); }
+      else { if (v) S.fl['o' + k[4]] = true; snd('door'); log('Дверь ' + k[4] + (v ? ' открыта' : ' закрыта')); }
+      break;
+    case 'doorsclose': if (v && c.ab && c.nvc && !c.dooroff && (c.door1 || c.door2 || c.door3)) { c.door1 = c.door2 = c.door3 = false; snd('door'); log('Двери закрыты'); } break;
+    case 'rope': if (v === -1 && S.tp > 0) S.tpLower = true; break;
+    case 'tpdown': if (v) { if (c.ab && c.nvc) { if (S.tp > 0) S.tpLower = true; } else note('Кнопка без НВЦ не работает — опусти верёвкой.'); } break;
+    case 'inf_pwr': if (v) { if (c.ab) S.inf = { on: true, t: S.t, idx: 0, ok: false }; else { c[k] = false; note('Нет питания: рубильник АБ выключен.'); } } else { S.inf.on = false; S.mic.st = 0; } break;
+    case 'inf_up': case 'inf_dn': if (v && infReady()) { S.inf.idx = (S.inf.idx + (k === 'inf_up' ? 1 : ROUTES.length - 1)) % ROUTES.length; S.inf.ok = false; } break;
+    case 'inf_ok': if (v && infReady()) { if (S.inf.idx > 0) { S.inf.ok = true; S.fl.inf = true; log('Автоинформатор: маршрут ' + ROUTES[S.inf.idx]); } else note('Сначала выбери маршрут кнопками ▲ ▼.'); } break;
+    case 'mic': micPress(v); break;
+    case 'sv1': case 'sv2': case 'sv3': if (v) { if (c.ab && c.nvc) { S.sv[+k[2] - 1] = true; snd('ding'); log('Сигнал водителю — дверь ' + k[2]); } else note('Нет питания НВЦ.'); } break;
+    case 'sand': if (v && c.ab && c.nvc) S.sand = true; break;
+    case 'pos': if (v > 0 && old <= 0) S.jerkT = S.t; if (v <= 0 && old > 0) S.jerkEnd = S.t; break;
+  }
+  if (v === true) S.fl[k] = true;
+  if (k === 'povor') { if (v === 0) S.fl.povL = true; if (v === 2) S.fl.povR = true; }
+  if ((k === 'fary' || k === 'otsal' || k === 'otkab') && v > 0) S.fl[k] = true;
+}
+
+// ---------- физика: напряжения, давление, скорость ----------
+let moving = false;
+function phys(dt) {
+  const c = S.c;
+  S.t += dt * 1000;
+  if (S.mon === 'boot' && S.t - S.bootT > 2600) { S.mon = 'main'; S.fl.monMain = true; log('Монитор загрузился'); }
+  if (S.tpLower) { S.tp = Math.max(0, S.tp - dt / 0.7); if (S.tp === 0) S.tpLower = false; }
+  else if (c.rope === 1) S.tp = Math.min(1, S.tp + dt / 1.7);
+  if (S.vd < 6.0) S.ak = true; else if (S.vd >= 8.0) S.ak = false;
+  const d = derive();
+  if (d.bpnOn && P && !P.bpnOn) S.bpnT = S.t;
+  const sd = dt * (S.ff ? 40 : 8);
+  let pump = d.mkRun ? 8 / 225 : 0;
+  if (c.cock === 'open') pump *= 0.15;
+  const leak = c.cock === 'open' ? 0.9 * S.vd + 0.01 : c.cock === 'half' ? 0.0062 * S.vd : 0.00012 * S.vd;
+  S.vd = clamp(S.vd + (pump - leak) * sd, 0, 8.4);
+  S.nd += (Math.min(S.vd, 3.0) - S.nd) * Math.min(1, sd / 10);
+  if (d.mkRun && c.avpusk && c.cock === 'open') S.purge += dt;
+  if (d.mkRun && c.cock !== 'open') S.mkSim += sd;
+  let a;
+  if (d.trac) a = c.avtohod && !d.powerOK ? 1.4 : 2.2 + 0.5 * c.pos;
+  else if (d.stop || c.park) a = -7;
+  else a = -0.4;
+  S.speed = clamp(S.speed + a * dt, 0, c.avtohod && !d.powerOK ? 5 : 30);
+  S.odo += (S.speed / 3600) * dt;
+  if (S.mic.st === 1 && S.t - S.mic.t > 1200) S.mic.st = 2;
+  if (d.heat.s1) S.fl.salHeat = true;
+  if (d.heat.k1) S.fl.kabSel = true;
+  if (d.heat.k2) S.fl.kalHeat = true;
+  if (d.pw && c.fary > 0 && c.gab && carVisible() && S.view !== 'salon') S.seen[S.view] = true;
+}
+
+// ---------- переходы: журнал и звуки ----------
+function trans(d) {
+  if (!P) { P = d; return; }
+  if (d.shoes !== P.shoes) { log(d.shoes ? 'Башмаки упали' : 'Башмаки поднялись'); snd(d.shoes ? 'thud' : 'clack'); }
+  if (d.stop !== P.stop && d.pw && P.pw && S.vd > 1.5) { snd('air'); S.airT = S.t; log(d.stop ? 'Пшшш — тормоз наложен, стоп-лампы горят' : 'Пшшш — вагон оттормаживается, стоп-лампы погасли'); }
+  if (d.mkRun !== P.mkRun) {
+    if (d.mkRun && !S.c.avpusk && S.c.komp && P.pw && S.vd > 1) { log('ВД ' + fx(S.vd) + ' — АК-11Б включил МК'); if (S.c.cock === 'half') S.akStart = true; }
+    else if (!d.mkRun && S.vd >= 7.9 && S.c.komp) log('ВД 8 — АК-11Б отключил МК');
+    else log(d.mkRun ? 'МК работает' : 'МК остановился');
+  }
+  if (d.pw && P.pw && d.lampBPN !== P.lampBPN) log(d.lampBPN ? 'Загорелась лампа «Авария БПН»' : 'Лампа «Авария БПН» погасла');
+  if (d.pw && P.pw && d.lampKS !== P.lampKS) log(d.lampKS ? 'Загорелась лампа «КС»' : 'Лампа «КС» погасла');
+  if (d.hv !== P.hv) log(d.hv ? 'Токоприёмник прижат к проводу' : 'Токоприёмник отошёл от провода');
+  if (S.tp === 0 && P.tp0 === false) log('Токоприёмник опущен');
+  d.tp0 = S.tp === 0;
+  if (d.block && !P.block) log('Двери открыты — ход заблокирован, писк');
+  if (d.beepNo && !P.beepNo) log('Пищит: цепь управления не включена');
+  if (d.beepOb && !P.beepOb) log('Пищит: нет напряжения в силовой цепи');
+  if (P.beep && !d.beep) log('Писк прекратился');
+  if (d.bell && !P.bell && !S.c.zvonok) log(S.c.rev === -1 && d.reg ? 'Звенит звонок в конце вагона (задний пост)' : 'Звенит звонок');
+  if (d.powerOK && !P.powerOK) log('Силовая цепь под напряжением');
+  if (!moving && S.speed > 0.4) { moving = true; log('Вагон тронулся'); } else if (moving && S.speed < 0.05) { moving = false; log('Вагон остановился'); }
+  P = d;
+}
+
+// ---------- звук ----------
+const AU = { ctx: null, on: true, g: null, noise: null, mk: null, sand: null, nb: 0, nl: 0 };
+function audio() {
+  if (!AU.on) return null;
+  if (!AU.ctx) {
+    try {
+      const A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
+      AU.ctx = new A(); AU.g = AU.ctx.createGain(); AU.g.gain.value = 0.32; AU.g.connect(AU.ctx.destination);
+      const n = AU.ctx.sampleRate, b = AU.ctx.createBuffer(1, n, n), ch = b.getChannelData(0);
+      for (let i = 0; i < n; i++) ch[i] = Math.random() * 2 - 1;
+      AU.noise = b;
+    } catch (e) { AU.ctx = null; return null; }
+  }
+  if (AU.ctx.state === 'suspended') AU.ctx.resume().catch(() => {});
+  return AU.ctx;
+}
+function tone(f, dur, type, vol, at) {
+  const x = AU.on && AU.ctx; if (!x) return;
+  const t = at || x.currentTime, o = x.createOscillator(), g = x.createGain();
+  o.type = type || 'sine'; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.2, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(AU.g); o.start(t); o.stop(t + dur + 0.03);
+}
+function hiss(dur, f, q, vol, at) {
+  const x = AU.on && AU.ctx; if (!x || !AU.noise) return;
+  const t = at || x.currentTime, s = x.createBufferSource(), fl = x.createBiquadFilter(), g = x.createGain();
+  s.buffer = AU.noise; s.loop = true; fl.type = 'bandpass'; fl.frequency.value = f; fl.Q.value = q;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(fl); fl.connect(g); g.connect(AU.g); s.start(t); s.stop(t + dur + 0.05);
+}
+function snd(n) {
+  const x = AU.on && AU.ctx; if (!x) return;
+  const t = x.currentTime;
+  if (n === 'click') tone(2000, 0.025, 'square', 0.04);
+  else if (n === 'thud') { tone(62, 0.28, 'sine', 0.5); hiss(0.14, 260, 1, 0.3); }
+  else if (n === 'clack') { tone(150, 0.07, 'square', 0.1); hiss(0.05, 1800, 2, 0.1); }
+  else if (n === 'air') hiss(1.0, 3600, 0.6, 0.32);
+  else if (n === 'err') { tone(230, 0.15, 'sawtooth', 0.1); tone(175, 0.2, 'sawtooth', 0.09, t + 0.12); }
+  else if (n === 'ding') { tone(1568, 0.6, 'sine', 0.18); tone(2093, 0.45, 'sine', 0.08); }
+  else if (n === 'door') { hiss(0.6, 700, 1.2, 0.16); tone(95, 0.5, 'sawtooth', 0.04); }
+  else if (n === 'ok') { tone(988, 0.06, 'sine', 0.08); tone(1319, 0.08, 'sine', 0.07, t + 0.05); }
+}
+function loopNode(on, key, make) {
+  const x = AU.on && AU.ctx;
+  if (on && x && !AU[key]) AU[key] = make(x);
+  if ((!on || !x) && AU[key]) { const n = AU[key]; AU[key] = null; try { n.g.gain.setTargetAtTime(0.0001, x ? x.currentTime : 0, 0.05); setTimeout(() => n.stop(), 200); } catch (e) {} }
+}
+function sounds(d) {
+  const x = AU.on && AU.ctx; if (!x) { loopNode(false, 'mk'); loopNode(false, 'sand'); return; }
+  const now = S.t;
+  if (d.beep && now >= AU.nb) {
+    if (d.block) { tone(3100, 0.08, 'square', 0.06); AU.nb = now + 200; }
+    else if (d.beepNo) { tone(2400, 0.14, 'square', 0.05); AU.nb = now + 520; }
+    else { tone(2600, 0.1, 'square', 0.05); tone(2000, 0.1, 'square', 0.05, x.currentTime + 0.13); AU.nb = now + 800; }
+  }
+  if (d.bell && now >= AU.nl) {
+    tone(2650 + Math.random() * 60, 0.09, 'triangle', 0.07); tone(1190, 0.12, 'sine', 0.05);
+    AU.nl = now + 65;
+  }
+  loopNode(d.mkRun, 'mk', (c) => {
+    const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+    o.type = 'sawtooth'; o.frequency.value = 47; f.type = 'lowpass'; f.frequency.value = 380; g.gain.value = 0.0001;
+    g.gain.setTargetAtTime(0.16, c.currentTime, 0.15);
+    o.connect(f); f.connect(g); g.connect(AU.g); o.start();
+    return { g, stop: () => o.stop() };
+  });
+  loopNode(S.c.sand && d.pw, 'sand', (c) => {
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = AU.noise; s.loop = true; f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 0.8; g.gain.value = 0.0001;
+    g.gain.setTargetAtTime(0.12, c.currentTime, 0.08);
+    s.connect(f); f.connect(g); g.connect(AU.g); s.start();
+    return { g, stop: () => s.stop() };
+  });
+}
+function setSound(on) {
+  AU.on = on;
+  if (!on) { loopNode(false, 'mk'); loopNode(false, 'sand'); }
+  $('#bSnd').textContent = on ? '🔊 Звук' : '🔇 Без звука';
+  try { localStorage.setItem('vkl_snd', on ? '1' : '0'); } catch (e) {}
+}
+
+// ---------- разделы и шаги памятки ----------
+const ev = (k, v) => (e) => e.k === k && (v === undefined || e.v === v);
+const isDoor = (e) => /^door\d$/.test(e.k);
+const lower = (e) => (e.k === 'tpdown' && e.v === true) || (e.k === 'rope' && e.v === -1);
+const toward = (t) => (e) => e.k === 'pos' && Math.abs(e.v - t) < Math.abs(S.c.pos - t);
+const posIs = (v) => (e) => e.k === 'pos' && e.v === v;
+const revTo = (v) => (e) => (e.k === 'rev' && e.v === v ? (D.reg ? true : 'Реверсор не включится: нажми педаль безопасности и поверни ключ управления.') : false);
+const offOk = (k, v) => (k in ROT3 ? Math.abs(v - ROT3[k]) < Math.abs(S.c[k] - ROT3[k]) : v === false);
+const LIGHTS = ['zerk', 'cabl', 'gab', 'avar', 'sfary', 'fary', 'povor', 'zvonok', 'wiper', 'washer', 'vent', 'upzerk', 'nv_salon', 'nv_sekop', 'nv_tis', 'inf_up', 'inf_dn', 'inf_ok', 'mic', 'inf_pwr'];
+const PULT_OFF = { komp: false, otsal: 0, otkab: 0, zerk: false, avtohod: false, zpost: false, dooroff: false, obest: false, gab: false, cabl: false, fary: 0, povor: 1, avar: false, wiper: false, vent: false };
+const NVK = ['zerk', 'cabl', 'gab', 'avar', 'sfary', 'fary', 'povor', 'zvonok', 'wiper', 'washer', 'vent', 'door1', 'door2', 'door3', 'doorsclose', 'otsal', 'otkab', 'nv_sekop', 'nv_salon', 'nv_tis', 'inf_pwr', 'inf_up', 'inf_dn', 'inf_ok', 'mic', 'brk_os1', 'brk_os2', 'brk_kal', 'upzerk', 'zpost', 'pedal', 'vklupr'];
+const T = (p) => ({ id: 'dt' + p, t: 'Контроллер — Т' + p, h: p === 1 ? 'На тормозных загораются стоп-лампы — столько, сколько осей (тормозных цилиндров).' : '', w: 'pos', exp: posIs(-p) });
+const X = (p) => ({ id: 'dx' + p, t: 'Контроллер — Х' + p, h: p === 1 ? 'Пшшш — вагон оттормаживается, стоп-лампы гаснут.' : '', w: 'pos', exp: posIs(p) });
+
+const SECTIONS = [
+  { id: 'vkl', title: 'Включение вагона и проверка АБ', short: '1. Включение, проверка АБ', steps: [
+    { id: 'a1', t: 'ВКЛ рубильник АБ', h: 'Шкаф ВВ, рукоятка вверх. Контакты замыкаются, АБ (24 В) подключается к вагону — начинается загрузка монитора.', w: 'ab', exp: ev('ab', true), done: () => S.c.ab, auto() { S.c.ab = true; S.mon = 'main'; }, res: 'АБ подключена — монитор загружается' },
+    { id: 'a2', wait: true, t: 'Дождаться загрузки монитора', h: 'Загружен — на экране главная страница: спидометр и четыре прибора.', w: 'mon', done: () => S.mon !== 'off' && S.mon !== 'boot', res: 'Монитор загрузился' },
+    { id: 'a3', t: 'Монитор: «Диагностика» → «Аналоговые сигналы»', h: 'Здесь проверяют работу АБ: «Напряжение АБ», «Ток АБ», «Ток БПН».', w: 'nav_analog', done: () => S.mon === 'analog', auto() { S.mon = 'analog'; S.fl.monMain = false; }, res: 'Открыты аналоговые сигналы' },
+    { id: 'a4', t: 'Вольтметр «Напряжение АБ» — не меньше 22 В', h: 'Нажми на прибор. АБ даёт 24 В, на вольтметре меньше — напряжение «теряется в пути». «Ток АБ» больше 0 — ток берут мелкие приборы, «Ток БПН» = 0.', w: 'U_AB', look: { tg: ['U_AB'], ok: (d) => d.uAB >= 22 && !S.c.nvc, say: 'норма, не меньше 22 В', not: 'нужно не меньше 22 В' } },
+    { id: 'a5', t: 'ВКЛ тумблер «НВЦ» на пульте — вправо', h: 'Цепь управления ещё не включена, поэтому башмаки падают и система пищит — АБ разряжается. Башмаки — самые мощные потребители, так АБ и проверяют под нагрузкой.', w: 'nvc', exp: ev('nvc', true), done: () => S.c.nvc, auto() { S.c.nvc = true; S.loadT = S.t - 6000; }, res: 'Башмаки упали, система пищит — АБ под нагрузкой' },
+    { id: 'a6', g: 'load', t: 'Под нагрузкой: вольтметр — не меньше 18 В', w: 'U_AB', look: { tg: ['U_AB'], ok: (d) => d.shoes && d.uAB >= 18, say: 'норма, не меньше 18 В', not: 'под нагрузкой нужно не меньше 18 В' } },
+    { id: 'a7', g: 'load', t: 'Под нагрузкой: амперметр «Ток АБ» — 80–180 А', w: 'I_AB', look: { tg: ['I_AB'], ok: (d) => d.shoes && d.iAB >= 80 && d.iAB <= 180, say: 'норма, 80–180 А', not: 'нужно 80–180 А' } },
+    { id: 'a8', t: 'Нажать «Вкл. упр.»', h: 'Питание идёт в цепь управления: башмаки поднимаются, писк прекращается. Под нагрузкой держат не меньше 3 секунд.', w: 'vklupr', exp: (e) => (e.k === 'vklupr' && e.v === true ? (S.t - S.loadT >= 3000 ? true : 'Рано: под нагрузкой держат не меньше 3 секунд.') : false), done: () => S.upr, auto() { S.upr = true; }, res: 'Башмаки поднялись, писк прекратился' },
+    { id: 'a9', t: `Окрик: «Вагон № ${CAR}, путь № ${PUT}, поднимаю токоприёмник»`, h: 'Кнопка «📢 Окрик» — в строке приборов.', w: 'okrik', exp: ev('okrik', 'tp'), res: 'Окрик подан' },
+  ] },
+  { id: 'vvaux', title: 'Проверка ВВ вспомогательной цепи', short: '2. ВВ вспомогательная цепь', allow: (e) => ['brk_os1', 'brk_os2', 'brk_kal', 'otsal', 'otkab', 'avpusk'].includes(e.k), steps: [
+    { id: 'b1', t: 'Поднять токоприёмник верёвкой — плавно', h: 'Держи «▲ Поднять», пока полоз не прижмётся к проводу.', w: 'rope', exp: ev('rope', 1), done: () => S.tp >= 1, auto() { S.tp = 1; }, res: 'Токоприёмник у провода' },
+    { id: 'b2', g: 'brk', t: 'ВКЛ автомат «БПН» (шкаф ВВ)', h: 'БПН — блок преобразователя напряжения, он же подзарядка НВ цепей. Лампа «Авария БПН» на пульте должна погаснуть.', w: 'brk_bpn', exp: ev('brk_bpn', true), done: () => S.c.brk_bpn, auto() { S.c.brk_bpn = true; S.bpnT = S.t - 90000; } },
+    { id: 'b3', g: 'brk', t: 'ВКЛ автомат «МК» — мотор-компрессор', h: 'Автоматы отопления и калорифера — по потребности и сезону.', w: 'brk_mk', exp: ev('brk_mk', true), done: () => S.c.brk_mk, auto() { S.c.brk_mk = true; } },
+    { id: 'b4', t: 'Лампа «Авария БПН» погасла', h: 'Нажми на лампу в строке приборов.', w: 'lamp_bpn', look: { tg: ['lamp_bpn'], ok: (d) => !d.lampBPN, say: 'БПН работает', not: 'лампа горит' } },
+    { id: 'b5', t: 'Проверка БПН: вольтметр — не меньше 28 В', h: 'БПН делает из 550 В 26–30 В — больше, чем у АБ (24 В). «Ток АБ» с минусом — АБ заряжается, 0 — заряжена. «Ток БПН» — сколько отдаёт БПН, в работе нуля не бывает.', w: 'U_AB', look: { tg: ['U_AB'], ok: (d) => d.bpnOn && d.uAB >= 27.5, say: 'норма, не меньше 28 В', not: 'нужно не меньше 28 В' } },
+    { id: 'b6', t: '«Авар. пуск компр.» — нажать и подержать', h: 'Продувка: МК качает, воздух уходит через открытый концевой кран. Этой же кнопкой растормаживают вагон и едут, если сломался регулятор давления АК-11.', w: 'avpusk', exp: ev('avpusk', true), done: () => S.purge >= 1.2, auto() { S.purge = 2; }, res: 'Продувка — воздух выходит через концевой кран' },
+    { id: 'b7', t: 'ЗАКР концевой кран — поперёк трубы', h: 'Кран внизу, со стороны педали песочницы, за панелью. Вдоль трубы — открыт (воздух выходит), поперёк — закрыт.', w: 'cock', exp: ev('cock', 'closed'), done: () => S.c.cock === 'closed', auto() { S.c.cock = 'closed'; } },
+    { id: 'b8', t: 'ВКЛ тумблер «Компрессор» — вправо', h: 'Пошла закачка. Стрелки НД и ВД пошли вверх — значит, редукционный клапан работает: он распределяет воздух в резервуары НД и ВД.', w: 'komp', exp: ev('komp', true), done: () => S.c.komp, auto() { S.c.komp = true; } },
+    { id: 'b9', wait: true, ff: true, t: 'Ждём закачки: ВД до 8 кгс/см² за 3–5 минут', h: 'Норма: НД 2,8–3,2; ВД 4–6 или 6–8 — зависит от модели вагона. Время здесь ускорено.', w: 'vd', done: () => S.vd >= 7.95 && !S.ak, auto() { S.vd = 8; S.nd = 3; S.ak = false; S.mkSim = 232; }, res: 'ВД 8 — АК-11Б отключил МК' },
+    { id: 'b10', t: 'Проверка АК-11Б: приоткрыть концевой кран', w: 'cock', exp: ev('cock', 'half'), done: () => S.c.cock === 'half' || S.akStart },
+    { id: 'b11', wait: true, ff: true, t: 'Давление падает — ниже 6 кгс/см² МК должен включиться сам', w: 'vd', done: () => S.akStart, auto() { S.akStart = true; }, res: 'МК включился сам — регулятор работает' },
+    { id: 'b12', badge: 'по смыслу', t: 'Закрыть концевой кран', h: 'Регулятор работает — кран закрываем, МК докачает до 8 и отключится.', w: 'cock', exp: ev('cock', 'closed'), done: () => S.c.cock === 'closed', auto() { S.c.cock = 'closed'; S.vd = 8; S.nd = 3; S.ak = false; } },
+  ] },
+  { id: 'nvaux', title: 'Проверка НВ вспомогательной цепи', short: '3. НВ вспомогательная цепь', h: 'Тумблеры и кнопки на пульте и на шкафу ВВ. Включил, проверил — дальше.', allow: (e) => NVK.includes(e.k), steps: [
+    { id: 'c1', g: 'nv', opt: true, t: 'Вентилятор (если есть)', w: 'vent', done: () => !!S.fl.vent, auto() { S.fl.vent = true; } },
+    { id: 'c2', g: 'nv', t: 'Обогрев зеркал', w: 'zerk', done: () => !!S.fl.zerk, auto() { S.fl.zerk = true; } },
+    { id: 'c3', g: 'nv', t: 'Освещение кабины', w: 'cabl', done: () => !!S.fl.cabl, auto() { S.fl.cabl = true; S.c.cabl = true; } },
+    { id: 'c4', g: 'nv', t: 'Габаритные огни', w: 'gab', done: () => !!S.fl.gab, auto() { S.fl.gab = true; S.c.gab = true; } },
+    { id: 'c5', g: 'nv', t: 'Аварийная сигнализация', w: 'avar', done: () => !!S.fl.avar, auto() { S.fl.avar = true; } },
+    { id: 'c6', g: 'nv', t: 'Сигнал фарами', w: 'sfary', done: () => !!S.fl.sfary, auto() { S.fl.sfary = true; } },
+    { id: 'c7', g: 'nv', t: 'Фары', w: 'fary', done: () => !!S.fl.fary, auto() { S.fl.fary = true; S.c.fary = 1; } },
+    { id: 'c8', g: 'nv', t: 'Поворотники — оба', w: 'povor', done: () => S.fl.povL && S.fl.povR, auto() { S.fl.povL = S.fl.povR = true; } },
+    { id: 'c9', g: 'nv', t: 'Звонок', w: 'zvonok', done: () => !!S.fl.zvonok, auto() { S.fl.zvonok = true; } },
+    { id: 'c10', g: 'nv', t: 'Стеклоочиститель', w: 'wiper', done: () => !!S.fl.wiper, auto() { S.fl.wiper = true; } },
+    { id: 'c11', g: 'nv', t: 'Стеклоомыватель', w: 'washer', done: () => !!S.fl.washer, auto() { S.fl.washer = true; } },
+    { id: 'c12', g: 'nv', t: 'Двери и их сигнальные лампы — открыть и закрыть', w: 'door1', done: () => S.fl.o1 && S.fl.o2 && S.fl.o3 && !(S.c.door1 || S.c.door2 || S.c.door3), auto() { S.fl.o1 = S.fl.o2 = S.fl.o3 = true; } },
+    { id: 'c13', g: 'nv', t: 'Отопление салона и кабины', w: 'otsal', done: () => S.fl.salHeat && S.fl.kabSel, auto() { S.c.brk_os1 = true; S.c.otsal = 1; S.c.otkab = 1; S.fl.salHeat = S.fl.kabSel = true; } },
+    { id: 'c14', g: 'nv', opt: true, t: 'Калорифер кабины (если есть)', w: 'brk_kal', done: () => !!S.fl.kalHeat, auto() {} },
+    { id: 'c15', g: 'nv', t: 'Монитор — на главную страницу', w: 'nav_main', done: () => S.mon === 'main' && !!S.fl.monMain, auto() { S.mon = 'main'; S.fl.monMain = true; } },
+    { id: 'c16', g: 'nv', t: 'СЭКОП — валидаторы (шкаф ВВ)', w: 'nv_sekop', done: () => !!S.fl.nv_sekop, auto() { S.c.nv_sekop = true; S.fl.nv_sekop = true; } },
+    { id: 'c17', g: 'nv', t: 'Освещение салона (шкаф ВВ)', w: 'nv_salon', done: () => !!S.fl.nv_salon, auto() { S.c.nv_salon = true; S.fl.nv_salon = true; } },
+    { id: 'c18', g: 'nv', t: 'ТИС — подсветка маршрутных указателей (шкаф ВВ)', w: 'nv_tis', done: () => !!S.fl.nv_tis, auto() { S.c.nv_tis = true; S.fl.nv_tis = true; } },
+    { id: 'c19', g: 'nv', t: 'Автоинформатор: включить → загрузка → маршрут', w: 'inf_pwr', done: () => !!S.fl.inf, auto() { S.c.inf_pwr = true; S.inf = { on: true, t: S.t - 9000, idx: 6, ok: true }; S.fl.inf = true; } },
+    { id: 'c20', g: 'nv', t: 'Микрофон: нажать, дождаться надписи, зажать и сказать', w: 'mic', done: () => !!S.fl.mic, auto() { S.fl.mic = true; S.mic.st = 4; } },
+  ] },
+  { id: 'upr', title: 'Проверка НВ цепей управления', short: '4. Цепи управления', allow: (e) => LIGHTS.includes(e.k) || e.k === 'doorsclose' || (isDoor(e) && e.v === false), steps: [
+    { id: 'd1', g: 'vv', t: 'ОТКЛ тумблер «Компрессор» — влево', h: 'Сначала ВВ потребители — компрессор и отопление!! — и только потом опускать ТП.', w: 'komp', exp: ev('komp', false), done: () => !S.c.komp, auto() { S.c.komp = false; } },
+    { id: 'd2', g: 'vv', t: 'Отопление салона и кабины — на «0»', w: 'otsal', exp: (e) => (e.k === 'otsal' || e.k === 'otkab') && e.v < S.c[e.k], done: () => S.c.otsal === 0 && S.c.otkab === 0, auto() { S.c.otsal = 0; S.c.otkab = 0; } },
+    { id: 'd3', t: 'Опустить ТП — кнопка «ТП▼» на пульте или верёвка', w: 'tpdown', exp: lower, done: () => S.tp <= 0, auto() { S.tp = 0; S.tpLower = false; }, res: 'Токоприёмник опущен' },
+    { id: 'd4', t: 'Нажать педаль безопасности', h: 'Держать до конца проверки. На телефоне педаль остаётся нажатой после касания.', w: 'pedal', exp: ev('pedal', true), done: () => S.c.pedal, auto() { S.c.pedal = true; } },
+    { id: 'd5', t: 'Вставить и повернуть ключ управления', w: 'key', exp: (e) => e.k === 'key' && e.v === true && S.c.pedal, done: () => S.c.key, auto() { S.c.key = true; } },
+    { id: 'd6', t: 'ВКЛ стояночный тормоз — чтобы вагон не покатился', w: 'park', exp: ev('park', true), done: () => S.c.park, auto() { S.c.park = true; } },
+    { id: 'd7', t: 'Реверсор — «вперёд»', h: 'Проверка: вперёд → 0 → назад → 0 → вперёд. На главной странице монитора появится «вперёд» или «назад».', w: 'rev', exp: revTo(1) },
+    { id: 'd8', t: 'Реверсор — «0»', w: 'rev', exp: revTo(0) },
+    { id: 'd9', t: 'Реверсор — «назад»', h: 'Работает звонковая сигнализация заднего поста — звенит в конце вагона; вагон должен оттормозиться (пшшш).', w: 'rev', exp: revTo(-1) },
+    { id: 'd10', t: 'Реверсор — «0»', w: 'rev', exp: revTo(0) },
+    { id: 'd11', t: 'Реверсор — «вперёд»', w: 'rev', exp: revTo(1), auto() { S.c.rev = 1; } },
+    T(1), T(2), T(3), T(4),
+    { id: 'dt4a', t: 'На Т4 — кнопка «Антиюз»: стоп-лампы гаснут', w: 'antiyuz', exp: (e) => e.k === 'antiyuz' && e.v === true && S.c.pos === -4 },
+    T(5), T(6), T(7),
+    { id: 'dt8', t: 'Т7+ — сами падают башмаки, звенит звонок', w: 'pos', exp: posIs(-8) },
+    { id: 'd0', t: 'Контроллер — на «0»', w: 'pos', exp: toward(0), done: () => S.c.pos === 0 },
+    { id: 'd0d', t: 'Закрыть двери, если открыты', w: 'doorsclose', done: () => !(S.c.door1 || S.c.door2 || S.c.door3), auto() { S.c.door1 = S.c.door2 = S.c.door3 = false; } },
+    X(1), X(2), X(3), X(4),
+    { id: 'dx4a', t: 'На Х4 — кнопка «Мех. тормоз»: стоп-лампы загораются, пшшш', w: 'mech', exp: (e) => e.k === 'mech' && e.v === true && S.c.pos === 4 },
+    X(5), X(6), X(7),
+    { id: 'dr0', t: 'Вернуть контроллер на «0»', w: 'pos', exp: toward(0), done: () => S.c.pos === 0 },
+    { id: 'dr1', t: '…→ «Т1»', w: 'pos', exp: posIs(-1) },
+    { id: 'dr2', t: '…→ «0»', w: 'pos', exp: posIs(0), auto() { S.c.pos = 0; } },
+    { id: 'dp1', t: 'Педаль безопасности — отпустить', h: 'Падают башмаки, отключается цепь управления — будет звенеть.', w: 'pedal', exp: ev('pedal', false), res: 'Башмаки упали, управление отключилось, звенит' },
+    { id: 'dp2', t: 'Снова нажать педаль', w: 'pedal', exp: ev('pedal', true), done: () => S.c.pedal, auto() { S.c.pedal = true; } },
+    { id: 'dp3', t: 'Нажать «Вкл. упр.»', w: 'vklupr', exp: ev('vklupr', true), done: () => S.upr, auto() { S.upr = true; }, res: 'Управление включено, башмаки поднялись' },
+    { id: 'ds', t: 'Педаль песочницы: нажать и отпустить', h: 'Проверяют по звуку. При осмотре фар посмотри на кучки песка у колёс.', w: 'sand', exp: ev('sand', true), auto() { S.sand = true; }, res: 'Песок сыплется' },
+  ] },
+  { id: 'avto', title: 'Проверка автономного хода', short: '5. Автономный ход (неполный)', partial: true,
+    intro: 'Пункты 1–6 этого раздела не попали на фото памятки. Тренажёр поставил вагон как после них: «Автоном. ход» включён, стояночный тормоз снят, реверсор «вперёд», контроллер на Х1 — вагон едет без контактной сети. Дальше — пункты 7–9.',
+    prep() { S.c.avtohod = true; S.c.park = false; S.c.rev = 1; S.c.pos = 1; S.c.key = true; S.c.pedal = true; S.upr = true; S.speed = 3; },
+    steps: [
+      { id: 'e7', t: 'Контроллер — на «0»', w: 'pos', exp: toward(0), done: () => S.c.pos === 0, auto() { S.c.pos = 0; S.speed = 0; } },
+      { id: 'e8', t: 'ОТКЛ тумблер «Автоном. ход»', w: 'avtohod', exp: ev('avtohod', false), done: () => !S.c.avtohod, auto() { S.c.avtohod = false; } },
+      { id: 'e9a', t: 'ОТКЛ реверсор — на «0»', w: 'rev', exp: revTo(0), done: () => S.c.rev === 0, auto() { S.c.rev = 0; } },
+      { id: 'e9b', t: 'ОТКЛ ключ управления', w: 'key', exp: ev('key', false), done: () => !S.c.key, auto() { S.c.key = false; } },
+      { id: 'e9c', t: 'Отпустить педаль', w: 'pedal', exp: ev('pedal', false), done: () => !S.c.pedal, auto() { S.c.pedal = false; } },
+    ] },
+  { id: 'sil', title: 'ВКЛ ВВ силовой цепи', short: '6. Силовая цепь',
+    allow: (e) => LIGHTS.includes(e.k) || ['sv1', 'sv2', 'sv3'].includes(e.k) || (e.k === 'pedal' && e.v === true) || (e.k === 'key' && e.v === true && S.c.pedal) || e.k === 'vklupr',
+    steps: [
+      { id: 'f1', t: 'ВКЛ тумблер «Сигнализация обесточки» — вправо', h: 'В силовой цепи пока нет напряжения — система пищит.', w: 'obest', exp: ev('obest', true), done: () => S.c.obest, auto() { S.c.obest = true; } },
+      { id: 'f2', t: 'Поднять токоприёмник', w: 'rope', exp: ev('rope', 1), done: () => S.tp >= 1, auto() { S.tp = 1; }, res: 'Токоприёмник у провода' },
+      { id: 'f3', t: 'ВКЛ автомат «РН» — реле напряжения (шкаф ВВ)', w: 'brk_rn', exp: ev('brk_rn', true), done: () => S.c.brk_rn, auto() { S.c.brk_rn = true; } },
+      { id: 'f4', g: 'chk', t: 'Писк прекратился', w: 'buzzer', look: { tg: ['buzzer'], ok: (d) => !d.beep, say: 'верно', not: 'ещё пищит' } },
+      { id: 'f5', g: 'chk', t: 'Лампа «КС» погасла', w: 'lamp_ks', look: { tg: ['lamp_ks'], ok: (d) => !d.lampKS, say: 'верно', not: 'лампа горит' } },
+      { id: 'f6', g: 'chk', t: 'Киловольтметр КС на главной странице — появилось напряжение', h: 'Прибор вверху справа. Показание может быть любым — главное, что оно есть.', w: 'U_KS', look: { tg: ['U_KS'], ok: (d) => d.uKS > 100, say: 'напряжение есть', not: 'напряжения нет' } },
+      { id: 'f7', t: 'ВКЛ тумблер «Компрессор»', w: 'komp', exp: ev('komp', true), done: () => S.c.komp, auto() { S.c.komp = true; } },
+      { id: 'f8', g: 'sv', t: '«Сигнал водителю» над дверью 1', h: 'Вагон → «Салон». Нажать до сигнала в кабине.', w: 'sv1', done: () => S.sv[0], auto() { S.sv[0] = true; } },
+      { id: 'f9', g: 'sv', t: '«Сигнал водителю» над дверью 2', w: 'sv2', done: () => S.sv[1], auto() { S.sv[1] = true; } },
+      { id: 'f10', g: 'sv', t: '«Сигнал водителю» над дверью 3', w: 'sv3', done: () => S.sv[2], auto() { S.sv[2] = true; } },
+      { id: 'f11', g: 'lt', t: 'ВКЛ фары', w: 'fary', done: () => S.c.fary > 0, auto() { S.c.fary = 1; } },
+      { id: 'f12', g: 'lt', t: 'ВКЛ габаритные огни', w: 'gab', done: () => S.c.gab, auto() { S.c.gab = true; } },
+      { id: 'f13', t: 'Обойти вагон: спереди, сбоку, сзади — всё должно гореть', h: 'Вагон → «Спереди», «Сбоку», «Сзади». Заодно посмотри на кучки песка у колёс.', w: 'view', done: () => S.seen.front && S.seen.side && S.seen.rear, auto() { S.seen = { front: true, side: true, rear: true }; }, res: 'Вагон осмотрен — всё горит' },
+      { id: 'f14', t: `Окрик: «Вагон № ${CAR} трогается с места»`, w: 'okrik', exp: ev('okrik', 'go'), res: 'Окрик подан' },
+      { id: 'f15', t: 'Блокировка хода: ВКЛ стояночный тормоз', w: 'park', exp: ev('park', true), done: () => S.c.park, auto() { S.c.park = true; } },
+      { id: 'f16', t: 'ВКЛ реверсор — «вперёд»', h: 'Реверсор работает, когда нажата педаль безопасности и повёрнут ключ управления.', w: 'rev', exp: revTo(1), done: () => S.c.rev === 1, auto() { S.c.pedal = true; S.c.key = true; S.c.rev = 1; } },
+      { id: 'f17', t: 'Открыть двери — любые', w: 'door1', exp: (e) => isDoor(e) && e.v === true, done: () => S.c.door1 || S.c.door2 || S.c.door3, auto() { S.c.door1 = true; } },
+      { id: 'f18', t: 'Контроллер на Х1 — должен появиться предупреждающий писк', h: 'Двери открыты — ход заблокирован.', w: 'pos', exp: posIs(1), res: 'Пищит — ход заблокирован' },
+      { id: 'f19', t: 'Контроллер — «0»', w: 'pos', exp: posIs(0) },
+      { id: 'f20', t: '…→ «Т1»', w: 'pos', exp: posIs(-1) },
+      { id: 'f21', t: '…→ «0»', w: 'pos', exp: posIs(0), auto() { S.c.pos = 0; } },
+      { id: 'f22', t: 'Закрыть двери', w: 'doorsclose', exp: (e) => (isDoor(e) && e.v === false) || (e.k === 'doorsclose' && e.v === true), done: () => !(S.c.door1 || S.c.door2 || S.c.door3), auto() { S.c.door1 = S.c.door2 = S.c.door3 = false; } },
+      { id: 'f23', t: 'ВЫКЛ реверсор — на «0»', w: 'rev', exp: revTo(0), done: () => S.c.rev === 0, auto() { S.c.rev = 0; } },
+      { id: 'f24', t: 'ВЫКЛ стояночный тормоз', w: 'park', exp: ev('park', false), done: () => !S.c.park, auto() { S.c.park = false; } },
+    ] },
+  { id: 'vyezd', title: 'Выезд: «2 звонка, 3 рывка»', short: '7. Выезд', h: 'Короткий звонок → Х1 и сразу «0» — так два раза; третий рывок — начало движения.',
+    allow: (e) => LIGHTS.includes(e.k), outro: '✎ На памятке от руки: «Проверить зарядку телефона».',
+    steps: [
+      { id: 'g1', g: 'av', badge: 'нет в памятке', t: 'ВКЛ АВДУ-1', h: 'В памятке этого шага нет. По уроку 6 АВДУ включают кнопкой на пульте, а при отключении вагона их выключают — значит, перед выездом они включены.', w: 'avdu1on', exp: ev('avdu1on', true), done: () => S.avdu[0], auto() { S.avdu[0] = true; } },
+      { id: 'g2', g: 'av', badge: 'нет в памятке', t: 'ВКЛ АВДУ-2', w: 'avdu2on', exp: ev('avdu2on', true), done: () => S.avdu[1], auto() { S.avdu[1] = true; } },
+      { id: 'g3', t: 'Реверсор — «вперёд»', w: 'rev', exp: revTo(1), done: () => S.c.rev === 1, auto() { S.c.rev = 1; } },
+      { id: 'g4', t: 'Короткий звонок', w: 'zvonok', exp: ev('zvonok', true) },
+      { id: 'g5', t: 'Контроллер на Х1…', w: 'pos', exp: posIs(1) },
+      { id: 'g6', t: '…и сразу на «0» — первый рывок', w: 'pos', exp: posIs(0), after() { if (S.t - S.jerkT > 1500) remark('Рывок — это Х1 и СРАЗУ «0»: долго держишь Х1.'); } },
+      { id: 'g7', t: 'Короткий звонок', w: 'zvonok', exp: ev('zvonok', true) },
+      { id: 'g8', t: 'Контроллер на Х1…', w: 'pos', exp: posIs(1), after() { if (S.t - S.jerkEnd < 2000) remark('По ДИ между рывками — не меньше 2 секунд.'); } },
+      { id: 'g9', t: '…и сразу на «0» — второй рывок', w: 'pos', exp: posIs(0), after() { if (S.t - S.jerkT > 1500) remark('Рывок — это Х1 и СРАЗУ «0»: долго держишь Х1.'); } },
+      { id: 'g10', t: 'Последний рывок — Х1: вагон трогается', w: 'pos', exp: posIs(1), done: () => run.hits.has('g10') && S.speed > 0.5, auto() { S.c.pos = 1; S.speed = 4; }, res: 'Вагон тронулся' },
+    ] },
+  { id: 'otkl', title: 'Отключение вагона', short: '8. Отключение вагона', intro: 'Вагон вернулся в депо и стоит, контроллер на «0». Отключаем по памятке.',
+    prep() { S.c.pos = 0; S.speed = 0; },
+    steps: [
+      { id: 'h1', t: 'ВЫКЛ реверсор — на «0»', w: 'rev', exp: revTo(0), done: () => S.c.rev === 0, auto() { S.c.rev = 0; } },
+      { id: 'h2', g: 'av', t: 'ВЫКЛ АВДУ-1', w: 'avdu1off', exp: ev('avdu1off', true), done: () => !S.avdu[0], auto() { S.avdu[0] = false; } },
+      { id: 'h3', g: 'av', t: 'ВЫКЛ АВДУ-2', w: 'avdu2off', exp: ev('avdu2off', true), done: () => !S.avdu[1], auto() { S.avdu[1] = false; } },
+      { id: 'h4', t: 'ВЫКЛ ключ управления', w: 'key', exp: ev('key', false), done: () => !S.c.key, auto() { S.c.key = false; } },
+      { id: 'h5', t: 'Отпустить педаль', w: 'pedal', exp: ev('pedal', false), done: () => !S.c.pedal, auto() { S.c.pedal = false; } },
+      { id: 'h6', g: 'vv', t: 'Тумблер «Компрессор» — ВЫКЛ', w: 'komp', exp: ev('komp', false), done: () => !S.c.komp, auto() { S.c.komp = false; } },
+      { id: 'h7', g: 'vv', t: 'Отопление — на «0»', w: 'otsal', exp: (e) => (e.k === 'otsal' || e.k === 'otkab') && e.v < S.c[e.k], done: () => !S.c.otsal && !S.c.otkab, auto() { S.c.otsal = 0; S.c.otkab = 0; } },
+      { id: 'h8', g: 'v2', t: 'ВЫКЛ все автоматы ВВ на шкафу', h: 'На памятке напечатано «ТП, потом автоматы», а от руки поменяно: сначала автоматы, потом ТП. Тренажёр примет любой порядок.', w: 'brk_rn', exp: (e) => /^brk_/.test(e.k) && e.v === false, done: () => !['rn', 'mk', 'bpn', 'os1', 'os2', 'kal'].some((x) => S.c['brk_' + x]), auto() { for (const x of ['rn', 'mk', 'bpn', 'os1', 'os2', 'kal']) S.c['brk_' + x] = false; } },
+      { id: 'h9', g: 'v2', t: 'Опустить ТП', w: 'tpdown', exp: lower, done: () => S.tp <= 0, auto() { S.tp = 0; } },
+      { id: 'h10', g: 'nv', t: 'Все тумблеры на пульте, кроме НВЦ — влево', h: 'Фары, габариты, освещение кабины, обогрев зеркал, обесточка, вентилятор, стеклоочиститель…', w: 'gab', exp: (e) => e.k in PULT_OFF && offOk(e.k, e.v), done: () => Object.keys(PULT_OFF).every((k) => S.c[k] === PULT_OFF[k]), auto() { Object.assign(S.c, PULT_OFF); } },
+      { id: 'h11', g: 'nv', t: 'Автоинформатор — выключить', w: 'inf_pwr', exp: ev('inf_pwr', false), done: () => !S.c.inf_pwr, auto() { S.c.inf_pwr = false; S.inf.on = false; } },
+      { id: 'h12', g: 'nv', t: 'СЭКОП — ВЫКЛ (шкаф ВВ)', w: 'nv_sekop', exp: ev('nv_sekop', false), done: () => !S.c.nv_sekop, auto() { S.c.nv_sekop = false; } },
+      { id: 'h13', g: 'nv', t: 'Свет в салоне — ВЫКЛ (шкаф ВВ)', w: 'nv_salon', exp: ev('nv_salon', false), done: () => !S.c.nv_salon, auto() { S.c.nv_salon = false; } },
+      { id: 'h14', g: 'nv', t: 'ТИС — ВЫКЛ (шкаф ВВ)', w: 'nv_tis', exp: ev('nv_tis', false), done: () => !S.c.nv_tis, auto() { S.c.nv_tis = false; } },
+      { id: 'h15', t: 'ВЫКЛ тумблер «НВЦ»', w: 'nvc', exp: ev('nvc', false), done: () => !S.c.nvc, auto() { S.c.nvc = false; S.upr = false; } },
+      { id: 'h16', t: 'ВЫКЛ рубильник АБ — вниз', w: 'ab', exp: ev('ab', false), done: () => !S.c.ab, auto() { S.c.ab = false; S.mon = 'off'; } },
+      { id: 'h17', t: 'ОТКР концевой кран — выпустить воздух', w: 'cock', exp: ev('cock', 'open'), done: () => S.c.cock === 'open', auto() { S.c.cock = 'open'; }, res: 'Воздух выходит — вагон отключён' },
+    ] },
+];
+
+function why(e) {
+  const c = S.c, k = e.k, v = e.v, sec = SEC().id;
+  if (k === 'okrik') return 'Не тот окрик.';
+  if (k === 'rev' && !D.reg) return 'Реверсор не включится: нажми педаль безопасности и поверни ключ управления.';
+  if (k === 'key' && v === true && !c.pedal) return 'Сначала нажми педаль безопасности — иначе управление сразу отключится.';
+  if (k === 'pedal' && v === false && c.key) return 'Ключ повёрнут: отпустишь педаль — упадут башмаки и отключится управление.';
+  if (k === 'brk_rn' && v && ['vkl', 'vvaux', 'nvaux', 'upr', 'avto'].includes(sec)) return 'РН — автомат силовой цепи. Его включают позже, в разделе «ВКЛ ВВ силовой цепи».';
+  if (k === 'rope' && v === 1 && sec === 'vkl') return 'Сначала окрик: «…поднимаю токоприёмник».';
+  if (lower(e) && sec === 'upr' && (c.komp || c.otsal || c.otkab)) return 'Сначала ОТКЛ ВВ потребители — компрессор и отопление!';
+  if (lower(e) && ['vvaux', 'nvaux'].includes(sec)) return 'Токоприёмник опускают перед проверкой цепей управления.';
+  if (k === 'komp' && v && sec === 'vvaux' && c.cock !== 'closed') return 'Сначала закрой концевой кран.';
+  if (k === 'vklupr' && sec === 'vkl' && c.nvc && !S.upr) return 'Под нагрузкой держат не меньше 3 секунд и смотрят вольтметр и амперметр.';
+  if (k === 'pos' && c.pos === -4 && v === -5 && sec === 'upr') return 'На Т4 проверь кнопку «Антиюз».';
+  if (k === 'pos' && c.pos === 4 && v === 5 && sec === 'upr') return 'На Х4 проверь кнопку «Мех. тормоз».';
+  if (k === 'nvc' && v === false && sec === 'otkl') return 'НВЦ выключают после всех остальных тумблеров, автоинформатора, СЭКОП, света и ТИС.';
+  if (k === 'ab' && v === false) return c.nvc ? 'Сначала тумблер НВЦ, потом рубильник АБ.' : 'Рубильник АБ выключают в самом конце.';
+  if (k === 'cock' && v === 'open' && sec !== 'otkl') return 'Открытый концевой кран выпускает воздух из системы.';
+  if ((k === 'avdu1on' || k === 'avdu2on') && sec !== 'vyezd') return 'АВДУ включают перед выездом.';
+  if (k === 'pos' && ['vkl', 'vvaux', 'nvaux'].includes(sec)) return 'Контроллер проверяют в разделе «Цепи управления».';
+  if (isDoor(e) && v === true && sec === 'upr') return 'Двери сейчас не открываем.';
+  return null;
+}
+
+// ---------- ход тренировки ----------
+const run = { mode: 'learn', full: true, sec: 0, i: 0, hits: new Set(), doneIds: new Set(), err: 0, errs: [], rem: [], t0: 0, fin: false, res: [], fb: null, fbn: 0, paused: false };
+const SEC = () => SECTIONS[run.sec];
+function curSteps() {
+  const st = SEC().steps; if (run.i >= st.length) return [];
+  const g = st[run.i].g; if (!g) return [st[run.i]];
+  const out = []; for (let j = run.i; j < st.length && st[j].g === g; j++) out.push(st[j]);
+  return out;
+}
+const rawDone = (s) => (s.done ? !!s.done(D) : run.hits.has(s.id));
+const isDone = (s) => run.doneIds.has(s.id);
+const open = () => curSteps().filter((s) => !isDone(s));
+
+function judge(e) {
+  if (run.mode === 'free' || run.fin) return { ok: true };
+  if (e.k === 'mon' || e.k === 'view') return { ok: true };
+  if (MOM.includes(e.k) && e.v === false) return { ok: true };
+  if (e.k === 'rope' && e.v === 0) return { ok: true };
+  for (const s of curSteps()) {
+    if (isDone(s) || !s.exp) continue;
+    const r = s.exp(e);
+    if (r === true) return { ok: true, step: s };
+    if (typeof r === 'string') return { ok: false, msg: r };
+  }
+  const sec = SEC();
+  if (sec.allow && sec.allow(e)) return { ok: true };
+  if (e.k === 'pedal' && e.v === true && !S.c.key) return { ok: true };
+  if (['inf_up', 'inf_dn', 'inf_ok', 'zvonok', 'upzerk'].includes(e.k)) return { ok: true };
+  return { ok: false, msg: why(e) };
+}
+function act(k, v) {
+  audio();
+  const e = { k, v }, r = judge(e);
+  if (!r.ok) { fail(e, r.msg); render(0); return false; }
+  const wasUp = S.c[k];
+  apply(k, v);
+  if (wasUp !== v && !MOM.includes(k) && k !== 'mon' && k !== 'view') snd('click');
+  if (r.step) { run.hits.add(r.step.id); if (r.step.after) r.step.after(e); }
+  D = derive(); trans(D); progress(); render(0);
+  return true;
+}
+function look(tg) {
+  audio();
+  const d = D, txt = LOOKV[tg] ? LOOKV[tg](d) : tg;
+  if (run.mode !== 'free' && !run.fin) {
+    for (const s of open()) {
+      if (s.look && s.look.tg.includes(tg)) {
+        if (s.look.ok(d)) { run.hits.add(s.id); say('ok', '✓ ' + txt + ' — ' + s.look.say); progress(); render(0); return; }
+        say('warn', txt + ' — ' + s.look.not); return;
+      }
+    }
+  }
+  say('info', txt);
+}
+function say(type, text) { run.fb = { type, text }; run.fbn++; }
+function note(text) { say('info', text); }
+function remark(text) { run.rem.push(text); say('warn', '! ' + text); }
+function fail(e, msg) {
+  run.err++;
+  const now = open()[0];
+  run.errs.push(msg || 'Не по порядку: ' + ctrlName(e.k));
+  say('bad', '✗ ' + (msg || 'Не по порядку.') + (run.mode === 'learn' && now ? ' Сейчас: ' + stepLine(now) + '.' : ''));
+  snd('err');
+  const el = targetEl(e.k); if (el) { el.classList.remove('bad'); void el.getBoundingClientRect(); el.classList.add('bad'); setTimeout(() => el.classList.remove('bad'), 600); }
+}
+const stepLine = (s) => '«' + s.t.replace(/[«»]/g, '"') + '»';
+function ctrlName(k) { const el = $(`[data-k="${k}"]`); return (el && el.getAttribute('aria-label')) || k; }
+
+function progress() {
+  if (run.mode === 'free' || run.fin || run.paused) return;
+  for (let guard = 0; guard < 80; guard++) {
+    const cs = curSteps(); if (!cs.length) break;
+    for (const s of cs) if (!isDone(s) && rawDone(s)) { run.doneIds.add(s.id); if (s.ff) S.ff = false; say('ok', '✓ ' + (s.res || s.t)); }
+    if (cs.every((s) => s.opt || isDone(s))) run.i += cs.length; else break;
+  }
+  if (run.i >= SEC().steps.length && !run.fin) finish();
+}
+function begin() {
+  Object.assign(run, { i: 0, hits: new Set(), doneIds: new Set(), err: 0, errs: [], rem: [], fin: false, t0: S.t, fb: null, paused: false });
+  S.ff = false;
+  const sec = SEC();
+  if (run.mode !== 'free') {
+    if (sec.prep) sec.prep();
+    D = derive(); P = derive();
+    if (sec.intro) { run.paused = true; sheet(`<h3>${run.sec + 1}. ${sec.title}</h3><p>${sec.intro}</p><div class="row2"><button data-sh="go">Начать</button></div>`); }
+  }
+  progress(); render(0);
+}
+function start(idx, full) {
+  run.full = full; run.sec = idx; S = fresh(); moving = false; logs.length = 0; logDirty = true;
+  for (let j = 0; j < idx; j++) { const sc = SECTIONS[j]; if (sc.prep) sc.prep(); for (const st of sc.steps) if (st.auto) st.auto(); }
+  D = derive(); P = derive();
+  run.res = [];
+  begin();
+}
+function finish() {
+  run.fin = true;
+  const sec = SEC(), t = (S.t - run.t0) / 1000, last = run.sec === SECTIONS.length - 1;
+  run.res[run.sec] = { err: run.err, t, errs: run.errs.slice(), rem: run.rem.slice() };
+  const uniq = [...new Set(run.errs)].slice(0, 10), rem = [...new Set(run.rem)];
+  let h = `<h3>${run.err ? 'Раздел пройден' : 'Раздел пройден без ошибок ✓'}</h3><p><b>${run.sec + 1}. ${sec.title}</b><br>Ошибок: ${run.err} · время ${mmss(t)}</p>`;
+  if (uniq.length) h += '<ul>' + uniq.map((x) => '<li>' + x + '</li>').join('') + '</ul>';
+  if (rem.length) h += '<p>Замечания:</p><ul>' + rem.map((x) => '<li>' + x + '</li>').join('') + '</ul>';
+  if (sec.outro) h += `<p>${sec.outro}</p>`;
+  if (run.full && last) {
+    const all = run.res.filter(Boolean), te = all.reduce((a, r) => a + r.err, 0), tt = all.reduce((a, r) => a + r.t, 0);
+    h += `<p><b>Всё по порядку пройдено.</b> Ошибок всего: ${te} · время ${mmss(tt)}</p><div class="row2"><button data-sh="restart">Сначала</button>${run.mode === 'learn' ? '<button class="alt" data-sh="exam">Теперь экзамен</button>' : ''}</div>`;
+  } else {
+    const nx = SECTIONS[run.sec + 1];
+    h += '<div class="row2">' + (nx ? `<button data-sh="next">Дальше: ${nx.short.replace(/^\d+\.\s*/, '')}</button>` : '') + '<button class="alt" data-sh="again">Ещё раз</button></div>';
+  }
+  sheet(h);
+  snd('ok');
+}
+function next() {
+  const nx = run.sec + 1; if (nx >= SECTIONS.length) return;
+  if (run.full) { run.sec = nx; begin(); } else start(nx, false);
+  syncSel();
+}
+
+// ---------- показ приборов ----------
+const LOOKV = {
+  U_AB: (d) => 'Напряжение АБ: ' + fx(d.uAB) + ' В',
+  I_AB: (d) => 'Ток АБ: ' + fx(d.iAB, 0) + ' А' + (d.iAB < -0.5 ? ' (минус — АБ заряжается)' : ''),
+  I_BPN: (d) => 'Ток БПН: ' + fx(d.iBPN, 0) + ' А',
+  U_KS: (d) => 'Киловольтметр КС: ' + fx(d.uKS, 0) + ' В',
+  I_TD: (d) => 'Ток тяговых двигателей: ' + fx(d.iTD, 0) + ' А',
+  SPD: () => 'Скорость: ' + fx(S.speed, 0) + ' км/ч',
+  lamp_ks: (d) => (d.lampKS ? 'Лампа «КС» горит — нет напряжения в силовой цепи' : 'Лампа «КС» не горит'),
+  lamp_bpn: (d) => (d.lampBPN ? 'Лампа «Авария БПН» горит' : 'Лампа «Авария БПН» не горит'),
+  lamp_dal: (d) => (d.lampDal ? 'Дальний свет включён' : 'Дальний свет не горит'),
+  stop: (d) => (d.stop ? 'Стоп-лампы горят — 4 шт., по числу осей' : 'Стоп-лампы не горят'),
+  buzzer: (d) => (d.beep ? 'Пищит' + (d.block ? ': ход заблокирован' : d.beepNo ? ': не включено управление' : ': нет напряжения в силовой цепи') : 'Тишина — не пищит'),
+  nd: () => 'Манометр НД: ' + fx(S.nd) + ' кгс/см²',
+  vd: () => 'Манометр ВД: ' + fx(S.vd) + ' кгс/см²',
+};
+
+// ---------- монитор ----------
+const MON = { v: { uab: 0, iab: 0, ibpn: 0, uks: 0, td: 0, spd: 0 } };
+function dial(par, o) {
+  const G = sv('g', o.look ? { 'data-look': o.look, role: 'button' } : {}, par), fs = o.fs || 0.2;
+  const ang = (v) => -135 + ((v - o.min) / (o.max - o.min)) * 270;
+  sv('circle', { cx: o.x, cy: o.y, r: o.r, class: 'dface' }, G);
+  const n = Math.round((o.max - o.min) / o.minor);
+  for (let i = 0; i <= n; i++) {
+    const v = o.min + i * o.minor, a = (ang(v) * Math.PI) / 180, M = o.labels.some((l) => Math.abs(l - v) < 1e-6);
+    const r1 = o.r * (M ? 0.74 : 0.82), r2 = o.r * 0.92;
+    sv('line', { x1: o.x + r1 * Math.sin(a), y1: o.y - r1 * Math.cos(a), x2: o.x + r2 * Math.sin(a), y2: o.y - r2 * Math.cos(a), class: M ? 'tk M' : 'tk' }, G);
+  }
+  for (const v of o.labels) { const a = (ang(v) * Math.PI) / 180, r3 = o.r * 0.56; sv('text', { x: o.x + r3 * Math.sin(a), y: o.y - r3 * Math.cos(a) + o.r * fs * 0.36, class: 'tl', 'font-size': o.r * fs }, G, String(v).replace('-', '−')); }
+  if (o.title) sv('text', o.under ? { x: o.x, y: o.y + o.r + 10, class: 'tt', 'font-size': 9.5 } : { x: o.x, y: o.y + o.r * 0.5, class: 'tt', 'font-size': o.r * 0.17 }, G, o.title);
+  const nd = sv('path', { d: `M ${o.x - o.r * 0.04} ${o.y} L ${o.x} ${o.y - o.r * 0.86} L ${o.x + o.r * 0.04} ${o.y} Z`, class: 'nd' }, G);
+  sv('circle', { cx: o.x, cy: o.y, r: o.r * 0.08, class: 'hub' }, G);
+  return { set: (v) => nd.setAttribute('transform', `rotate(${ang(clamp(v, o.min, o.max)).toFixed(2)} ${o.x} ${o.y})`) };
+}
+function mbtn(par, x, label, nav, w = 128) {
+  const g = sv('g', { class: 'mbtn', 'data-nav': nav, role: 'button', 'aria-label': label }, par);
+  sv('rect', { x, y: 232, width: w, height: 25, rx: 3 }, g); sv('text', { x: x + w / 2, y: 249 }, g, label);
+  return g;
+}
+function lst(par, y, label, nav) {
+  const g = sv('g', { class: 'mbtn lst', 'data-nav': nav, role: 'button', 'aria-label': label }, par);
+  sv('rect', { x: 40, y, width: 320, height: 34, rx: 4 }, g); sv('text', { x: 56, y: y + 22 }, g, label + '   ›');
+  return g;
+}
+function buildMon() {
+  const s = $('#mon');
+  sv('rect', { x: 0, y: 0, width: 400, height: 262, fill: '#0b1014' }, s);
+  MON.off = sv('g', {}, s); sv('text', { x: 200, y: 134, class: 'dim', 'text-anchor': 'middle', 'font-size': 12 }, MON.off, 'нет питания');
+  MON.boot = sv('g', {}, s); sv('text', { x: 200, y: 118, class: 'ttl' }, MON.boot, 'ЗАГРУЗКА…');
+  sv('rect', { x: 120, y: 134, width: 160, height: 8, rx: 4, fill: '#24313b' }, MON.boot); MON.bootBar = sv('rect', { x: 120, y: 134, width: 0, height: 8, rx: 4, fill: '#4cd97a' }, MON.boot);
+  const M = (MON.main = sv('g', {}, s));
+  MON.bar = sv('rect', { x: 98, y: 4, width: 204, height: 21, rx: 3, fill: '#1c2730' }, M);
+  MON.barT = sv('text', { x: 200, y: 18.5, 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 800, fill: '#111' }, M, '');
+  MON.uab = dial(M, { x: 50, y: 58, r: 38, min: 0, max: 30, labels: [0, 6, 12, 18, 24, 30], minor: 3, title: 'U АБ, В', under: true, look: 'U_AB' });
+  MON.uks = dial(M, { x: 350, y: 58, r: 38, min: 0, max: 1000, labels: [0, 250, 500, 750, 1000], minor: 125, title: 'U КС, В', under: true, look: 'U_KS', fs: 0.17 });
+  MON.td1 = dial(M, { x: 50, y: 160, r: 38, min: -500, max: 500, labels: [-500, -300, -100, 100, 300, 500], minor: 100, title: 'I ТД1, А', under: true, look: 'I_TD', fs: 0.17 });
+  MON.td2 = dial(M, { x: 350, y: 160, r: 38, min: -500, max: 500, labels: [-500, -300, -100, 100, 300, 500], minor: 100, title: 'I ТД2, А', under: true, look: 'I_TD', fs: 0.17 });
+  MON.spd = dial(M, { x: 200, y: 112, r: 82, min: 0, max: 80, labels: [0, 10, 20, 30, 40, 50, 60, 70, 80], minor: 5, look: 'SPD', fs: 0.15 });
+  MON.spdT = sv('text', { x: 200, y: 150, 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 800, class: 'wht' }, M, '0');
+  sv('text', { x: 200, y: 163, 'text-anchor': 'middle', 'font-size': 8.5, 'font-weight': 700, class: 'dim' }, M, 'км/ч');
+  MON.odo = sv('text', { x: 200, y: 182, 'text-anchor': 'middle', 'font-size': 9, 'font-weight': 700, class: 'dim' }, M, '0.00 км');
+  MON.P = sv('g', {}, M); sv('circle', { cx: 120, cy: 214, r: 9, fill: 'none', stroke: '#ff5146', 'stroke-width': 2 }, MON.P); sv('text', { x: 120, y: 218.5, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 900, fill: '#ff5146' }, MON.P, 'P');
+  MON.rev = sv('text', { x: 168, y: 218.5, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 900, class: 'grn' }, M, '');
+  MON.pos = sv('text', { x: 222, y: 219, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 900, class: 'amb' }, M, '');
+  MON.avdu = [sv('text', { x: 268, y: 212, 'text-anchor': 'middle', 'font-size': 8.5, 'font-weight': 800 }, M, 'АВДУ1'), sv('text', { x: 268, y: 223, 'text-anchor': 'middle', 'font-size': 8.5, 'font-weight': 800 }, M, 'АВДУ2')];
+  mbtn(M, 6, 'АРХИВ', 'archive'); mbtn(M, 136, 'ДИАГНОСТИКА', 'diag'); mbtn(M, 266, 'НАСТРОЙКА', 'settings');
+  const G = (MON.diag = sv('g', {}, s));
+  sv('text', { x: 200, y: 26, class: 'ttl' }, G, 'ДИАГНОСТИКА');
+  lst(G, 46, 'Аналоговые сигналы', 'analog'); lst(G, 90, 'Дискретные сигналы', 'discrete'); lst(G, 134, 'Неисправности', 'faults');
+  mbtn(G, 136, 'ГЛАВНАЯ', 'main');
+  const A = (MON.analog = sv('g', {}, s));
+  sv('text', { x: 200, y: 22, class: 'ttl' }, A, 'АНАЛОГОВЫЕ СИГНАЛЫ');
+  [['Напряжение АБ, В', 70], ['Ток АБ, А', 200], ['Ток БПН, А', 330]].forEach(([t, x]) => sv('text', { x, y: 48, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 800, fill: '#d5dde3' }, A, t));
+  MON.au = dial(A, { x: 70, y: 120, r: 56, min: 0, max: 30, labels: [0, 6, 12, 18, 24, 30], minor: 3, look: 'U_AB' });
+  MON.ai = dial(A, { x: 200, y: 120, r: 56, min: -250, max: 250, labels: [-250, -150, -50, 50, 150, 250], minor: 50, look: 'I_AB', fs: 0.17 });
+  MON.ab = dial(A, { x: 330, y: 120, r: 56, min: 0, max: 250, labels: [0, 50, 100, 150, 200, 250], minor: 25, look: 'I_BPN', fs: 0.17 });
+  MON.aT = [70, 200, 330].map((x) => sv('text', { x, y: 202, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, class: 'amb' }, A, ''));
+  mbtn(A, 6, 'НАЗАД', 'diag', 190); mbtn(A, 204, 'ГЛАВНАЯ', 'main', 190);
+  const Q = (MON.discrete = sv('g', {}, s));
+  sv('text', { x: 200, y: 24, class: 'ttl' }, Q, 'ДИСКРЕТНЫЕ СИГНАЛЫ');
+  MON.dq = [['НВЦ', (d) => d.pw], ['Управление', (d) => d.upr], ['Педаль', () => S.c.pedal], ['Ключ', () => S.c.key], ['Вперёд', (d) => d.reg && S.c.rev === 1], ['Назад', (d) => d.reg && S.c.rev === -1],
+    ['Двери закрыты', (d) => d.pw && !d.doorsOpen], ['Стоян. тормоз', () => S.c.park], ['РН', (d) => d.powerOK], ['БПН', (d) => d.bpnOn], ['АВДУ1', () => S.avdu[0]], ['АВДУ2', () => S.avdu[1]]].map(([t, f], i) => {
+    const x = i < 6 ? 40 : 220, y = 48 + (i % 6) * 29;
+    const dot = sv('circle', { cx: x + 8, cy: y + 9, r: 7, fill: '#33414c' }, Q); sv('text', { x: x + 24, y: y + 14, 'font-size': 13, 'font-weight': 700, class: 'wht' }, Q, t);
+    return { dot, f };
+  });
+  mbtn(Q, 6, 'НАЗАД', 'diag', 190); mbtn(Q, 204, 'ГЛАВНАЯ', 'main', 190);
+  const F = (MON.faults = sv('g', {}, s));
+  sv('text', { x: 200, y: 24, class: 'ttl' }, F, 'НЕИСПРАВНОСТИ');
+  MON.fl = [0, 1, 2, 3, 4].map((i) => sv('text', { x: 40, y: 62 + i * 30, 'font-size': 13.5, 'font-weight': 700, class: 'amb' }, F, ''));
+  mbtn(F, 6, 'НАЗАД', 'diag', 190); mbtn(F, 204, 'ГЛАВНАЯ', 'main', 190);
+  const R = (MON.archive = sv('g', {}, s));
+  sv('text', { x: 200, y: 24, class: 'ttl' }, R, 'АРХИВ'); sv('text', { x: 200, y: 120, 'text-anchor': 'middle', 'font-size': 13, class: 'dim' }, R, 'Записей за смену нет');
+  mbtn(R, 136, 'ГЛАВНАЯ', 'main');
+  const N = (MON.settings = sv('g', {}, s));
+  sv('text', { x: 200, y: 24, class: 'ttl' }, N, 'НАСТРОЙКА'); sv('text', { x: 60, y: 80, 'font-size': 13, 'font-weight': 700, class: 'wht' }, N, 'Яркость  ▮▮▮▮▯'); sv('text', { x: 60, y: 110, 'font-size': 13, 'font-weight': 700, class: 'wht' }, N, 'Дата и время — по навигации');
+  mbtn(N, 136, 'ГЛАВНАЯ', 'main');
+}
+const PAGES = ['off', 'boot', 'main', 'diag', 'analog', 'discrete', 'faults', 'archive', 'settings'];
+function renderMon(dt) {
+  const d = D, p = S.mon, c = S.c, v = MON.v, k = dt > 0 ? 1 - Math.exp(-dt / 0.15) : 1;
+  if (MON.page !== p) { for (const x of PAGES) MON[x].setAttribute('display', x === p ? 'inline' : 'none'); MON.page = p; }
+  v.uab += (d.uAB - v.uab) * k; v.iab += (d.iAB - v.iab) * k; v.ibpn += (d.iBPN - v.ibpn) * k; v.uks += (d.uKS - v.uks) * k; v.td += (d.iTD - v.td) * k; v.spd += (S.speed - v.spd) * k;
+  if (p === 'boot') MON.bootBar.setAttribute('width', (160 * clamp((S.t - S.bootT) / 2600, 0, 1)).toFixed(1));
+  if (p === 'main') {
+    MON.uab.set(v.uab); MON.uks.set(v.uks); MON.td1.set(v.td); MON.td2.set(v.td); MON.spd.set(v.spd);
+    const n = new Date(), z = (x) => String(x).padStart(2, '0'), clock = `${z(n.getDate())}-${z(n.getMonth() + 1)}-${String(n.getFullYear()).slice(2)}  ${z(n.getHours())}:${z(n.getMinutes())}`;
+    const msg = !d.pw ? 'НВЦ ОТКЛЮЧЕНЫ' : d.block ? 'ХОД ЗАБЛОКИРОВАН: ДВЕРИ' : !d.upr ? 'УПРАВЛЕНИЕ ОТКЛЮЧЕНО' : c.avtohod ? 'АВТОНОМНЫЙ ХОД' : d.doorsOpen ? 'ДВЕРИ ОТКРЫТЫ' : !d.powerOK && c.obest ? 'НЕТ НАПРЯЖЕНИЯ КС' : '';
+    const bt = msg || clock;
+    if (MON.msg !== bt) { MON.msg = bt; MON.barT.textContent = bt; MON.bar.setAttribute('fill', !msg ? '#dfe6ea' : d.block || msg === 'УПРАВЛЕНИЕ ОТКЛЮЧЕНО' ? '#ff6a5c' : '#ffcf3f'); }
+    MON.P.setAttribute('display', c.park && d.pw ? 'inline' : 'none');
+    MON.pos.textContent = d.reg ? POSN(c.pos) : '';
+    MON.rev.textContent = d.reg ? (c.rev === 1 ? 'ВПЕРЁД' : c.rev === -1 ? 'НАЗАД' : '') : '';
+    MON.spdT.textContent = String(Math.round(v.spd));
+    MON.avdu.forEach((t, i) => t.setAttribute('class', S.avdu[i] ? 'grn' : 'dim'));
+    MON.odo.textContent = S.odo.toFixed(2) + ' км';
+  } else if (p === 'analog') {
+    MON.au.set(v.uab); MON.ai.set(v.iab); MON.ab.set(v.ibpn);
+    MON.aT[0].textContent = fx(v.uab) + ' В'; MON.aT[1].textContent = fx(v.iab, 0) + ' А'; MON.aT[2].textContent = fx(v.ibpn, 0) + ' А';
+  } else if (p === 'discrete') {
+    for (const q of MON.dq) q.dot.setAttribute('fill', q.f(d) ? '#4cd97a' : '#33414c');
+  } else if (p === 'faults') {
+    const f = []; if (d.lampKS) f.push('Нет напряжения КС'); if (d.lampBPN) f.push('Авария БПН'); if (d.pw && !d.upr) f.push('Управление не включено'); if (d.doorsOpen) f.push('Двери открыты'); if (d.pw && S.vd < 6) f.push('Давление ВД ниже 6');
+    if (!f.length) f.push('Неисправностей нет');
+    MON.fl.forEach((t, i) => { t.textContent = f[i] || ''; });
+  }
+}
+
+// ---------- мини-манометры ----------
+function miniGauge(s) {
+  sv('circle', { r: 18, fill: '#f6f5ef', stroke: '#596066', 'stroke-width': 2 }, s);
+  for (let i = 0; i <= 10; i++) { const a = ((-135 + i * 27) * Math.PI) / 180; sv('line', { x1: 12.5 * Math.sin(a), y1: -12.5 * Math.cos(a), x2: 16 * Math.sin(a), y2: -16 * Math.cos(a), stroke: '#333', 'stroke-width': i % 2 ? 0.8 : 1.7 }, s); }
+  const n = sv('line', { x1: 0, y1: 3, x2: 0, y2: -14, stroke: '#d0332a', 'stroke-width': 2.2, 'stroke-linecap': 'round' }, s);
+  sv('circle', { r: 2.6, fill: '#333' }, s);
+  return n;
+}
+
+// ---------- контроллер ----------
+function buildCtrl() {
+  const box = $('#ctrl');
+  for (let p = 7; p >= -8; p--) {
+    const r = document.createElement('div');
+    r.className = 'pos ' + (p > 0 ? 'x' : p < 0 ? (p === -8 ? 't t8' : 't') : 'z');
+    r.dataset.v = p; r.innerHTML = `<span>${POSN(p)}</span><i></i>`;
+    box.appendChild(r);
+  }
+  let drag = false;
+  const rowAt = (y) => { for (const r of box.children) { const b = r.getBoundingClientRect(); if (y >= b.top && y < b.bottom) return +r.dataset.v; } return null; };
+  box.addEventListener('pointerdown', (e) => { audio(); drag = true; try { box.setPointerCapture(e.pointerId); } catch (x) {} const v = rowAt(e.clientY); if (v != null && !moveTo(v)) drag = false; });
+  box.addEventListener('pointermove', (e) => { if (!drag) return; const v = rowAt(e.clientY); if (v != null && v !== S.c.pos && !moveTo(v)) drag = false; });
+  const end = () => { drag = false; };
+  box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+  $('#cUp').addEventListener('click', () => moveTo(S.c.pos + 1));
+  $('#cDn').addEventListener('click', () => moveTo(S.c.pos - 1));
+}
+function moveTo(t) { t = clamp(t, -8, 7); while (S.c.pos !== t) { if (!act('pos', S.c.pos + Math.sign(t - S.c.pos))) return false; } return true; }
+function revTo2(t) { while (S.c.rev !== t) { if (!act('rev', S.c.rev + Math.sign(t - S.c.rev))) return false; } return true; }
+
+// ---------- вагон снаружи и салон ----------
+const CV = {};
+function panto(par, cx, roof, w) {
+  sv('rect', { x: cx - w * 0.55, y: roof - 6, width: w * 1.1, height: 6, rx: 2, fill: '#555b61' }, par);
+  const poly = sv('polygon', { fill: 'none', stroke: '#2f3439', 'stroke-width': 3, 'stroke-linejoin': 'round' }, par);
+  const bar = sv('line', { stroke: '#2f3439', 'stroke-width': 4, 'stroke-linecap': 'round' }, par);
+  return { poly, bar, cx, roof, w };
+}
+function setPanto(p, tp) {
+  const h = (p.roof - 6 - 22) * (0.2 + 0.8 * tp), b = p.roof - 6, top = b - h;
+  p.poly.setAttribute('points', `${p.cx},${b} ${p.cx - p.w / 2},${b - h / 2} ${p.cx},${top} ${p.cx + p.w / 2},${b - h / 2}`);
+  p.bar.setAttribute('x1', p.cx - p.w * 0.62); p.bar.setAttribute('x2', p.cx + p.w * 0.62); p.bar.setAttribute('y1', top); p.bar.setAttribute('y2', top);
+}
+function face(par, rear) {
+  const o = {};
+  o.pan = panto(par, 180, 96, 64);
+  sv('path', { d: 'M70 252 L70 112 Q72 97 90 96 L270 96 Q288 97 290 112 L290 252 Z', fill: '#ece5d3', stroke: '#6b6455', 'stroke-width': 2 }, par);
+  sv('rect', { x: 70, y: 194, width: 220, height: 16, fill: '#c3382d' }, par);
+  sv('text', { x: 180, y: 206, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 800, fill: '#fff' }, par, CAR);
+  o.glass = sv('path', { d: rear ? 'M96 128 L264 128 L262 182 L98 182 Z' : 'M84 124 L276 124 L270 184 L90 184 Z', fill: '#34434e' }, par);
+  sv('rect', { x: 128, y: 101, width: 104, height: 18, rx: 2, fill: '#121416' }, par);
+  o.tis = sv('text', { x: 180, y: 115, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, fill: '#ffb52e' }, par, '40');
+  o.gab = [sv('rect', { x: 76, y: 101, width: 11, height: 7, rx: 2 }, par), sv('rect', { x: 273, y: 101, width: 11, height: 7, rx: 2 }, par)];
+  o.glow = [sv('circle', { cx: 110, cy: 228, r: 24, fill: rear ? '#ff4a3d' : '#fff3b0', opacity: 0 }, par), sv('circle', { cx: 250, cy: 228, r: 24, fill: rear ? '#ff4a3d' : '#fff3b0', opacity: 0 }, par)];
+  o.hl = [sv('circle', { cx: 110, cy: 228, r: 11, stroke: '#4d5257', 'stroke-width': 2 }, par), sv('circle', { cx: 250, cy: 228, r: 11, stroke: '#4d5257', 'stroke-width': 2 }, par)];
+  o.turn = [sv('rect', { x: 74, y: 220, width: 11, height: 11, rx: 2 }, par), sv('rect', { x: 275, y: 220, width: 11, height: 11, rx: 2 }, par)];
+  sv('rect', { x: 72, y: 242, width: 216, height: 10, rx: 3, fill: '#2c3034' }, par);
+  o.sand = [sv('ellipse', { cx: 110, cy: 255, rx: 13, ry: 4, fill: '#b08a52' }, par), sv('ellipse', { cx: 250, cy: 255, rx: 13, ry: 4, fill: '#b08a52' }, par)];
+  return o;
+}
+function buildCar() {
+  const s = $('#car');
+  sv('rect', { x: 0, y: 0, width: 360, height: 270, fill: '#d5dce0' }, s);
+  sv('rect', { x: 0, y: 252, width: 360, height: 18, fill: '#8f969b' }, s);
+  sv('line', { x1: 0, y1: 20, x2: 360, y2: 20, stroke: '#30353a', 'stroke-width': 2 }, s);
+  CV.F = sv('g', {}, s); CV.f = face(CV.F, false);
+  CV.R = sv('g', {}, s); CV.r = face(CV.R, true);
+  const Sd = (CV.S = sv('g', {}, s)), o = (CV.s = {});
+  o.pan = panto(Sd, 112, 96, 26);
+  sv('rect', { x: 12, y: 96, width: 336, height: 150, rx: 10, fill: '#ece5d3', stroke: '#6b6455', 'stroke-width': 2 }, Sd);
+  sv('rect', { x: 12, y: 202, width: 336, height: 14, fill: '#c3382d' }, Sd);
+  sv('text', { x: 318, y: 236, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 800, fill: '#3b3a35' }, Sd, CAR);
+  o.win = [[66, 110], [114, 156], [206, 250], [254, 296]].map(([a, b]) => sv('rect', { x: a, y: 112, width: b - a, height: 56, rx: 3 }, Sd));
+  o.doors = [[22, 58], [162, 198], [302, 338]].map(([a, b]) => {
+    const g = sv('g', {}, Sd);
+    sv('rect', { x: a, y: 108, width: b - a, height: 138, fill: '#1d2328', stroke: '#6b6455' }, g);
+    const L = sv('rect', { x: a + 1, y: 109, width: (b - a) / 2 - 1, height: 136, fill: '#d9d2bf', stroke: '#8a8370' }, g);
+    const R = sv('rect', { x: a + (b - a) / 2, y: 109, width: (b - a) / 2 - 1, height: 136, fill: '#d9d2bf', stroke: '#8a8370' }, g);
+    return { L, R, a, b };
+  });
+  sv('rect', { x: 212, y: 100, width: 76, height: 10, rx: 2, fill: '#121416' }, Sd);
+  o.tis = sv('text', { x: 250, y: 108.5, 'text-anchor': 'middle', 'font-size': 8.5, 'font-weight': 800, fill: '#ffb52e' }, Sd, '40');
+  o.turn = [sv('rect', { x: 15, y: 184, width: 9, height: 7, rx: 2 }, Sd), sv('rect', { x: 336, y: 184, width: 9, height: 7, rx: 2 }, Sd)];
+  for (const [x] of [[52], [212]]) sv('rect', { x, y: 238, width: 96, height: 12, rx: 3, fill: '#3a3f44' }, Sd);
+  for (const x of [72, 128, 232, 288]) sv('circle', { cx: x, cy: 250, r: 9, fill: '#2a2e32' }, Sd);
+  o.sand = [sv('ellipse', { cx: 72, cy: 258, rx: 10, ry: 3.5, fill: '#b08a52' }, Sd), sv('ellipse', { cx: 288, cy: 258, rx: 10, ry: 3.5, fill: '#b08a52' }, Sd)];
+  const L = (CV.L = sv('g', {}, s)), l = (CV.l = {});
+  sv('rect', { x: 0, y: 0, width: 360, height: 270, fill: '#cfc7b4' }, L);
+  sv('rect', { x: 0, y: 0, width: 360, height: 26, fill: '#b5ad9b' }, L);
+  l.lights = [20, 110, 200, 290].map((x) => sv('rect', { x, y: 8, width: 50, height: 9, rx: 3 }, L));
+  sv('rect', { x: 0, y: 246, width: 360, height: 24, fill: '#6c675c' }, L);
+  l.val = [];
+  [[24, 96], [144, 216], [264, 336]].forEach(([a, b], i) => {
+    l['dr' + i] = sv('rect', { x: a, y: 78, width: b - a, height: 168, fill: '#3b4248', stroke: '#8a8370', 'stroke-width': 3 }, L);
+    l['dl' + i] = sv('line', { x1: (a + b) / 2, y1: 80, x2: (a + b) / 2, y2: 244, stroke: '#8a8370', 'stroke-width': 2 }, L);
+    sv('text', { x: (a + b) / 2, y: 38, 'text-anchor': 'middle', 'font-size': 8.5, 'font-weight': 700, fill: '#3b3a35' }, L, 'Сигнал водителю');
+    const g = sv('g', { class: 'js-mom', 'data-k': 'sv' + (i + 1), role: 'button', 'aria-label': 'Сигнал водителю — дверь ' + (i + 1) }, L);
+    sv('circle', { cx: (a + b) / 2, cy: 56, r: 13, fill: '#d0322a', stroke: '#5c140e', 'stroke-width': 2 }, g);
+    sv('circle', { cx: (a + b) / 2, cy: 56, r: 20, fill: 'transparent' }, g);
+    l['ck' + i] = sv('text', { x: (a + b) / 2 + 24, y: 61, 'font-size': 14, 'font-weight': 900, fill: '#17773f' }, L, '');
+    sv('text', { x: (a + b) / 2, y: 160, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 800, fill: '#c8cfd4' }, L, 'Дверь ' + (i + 1));
+  });
+  [110, 230].forEach((x) => {
+    sv('rect', { x: x + 6, y: 150, width: 4, height: 96, fill: '#8a8f93' }, L);
+    sv('rect', { x, y: 118, width: 16, height: 32, rx: 2, fill: '#2d3338' }, L);
+    l.val.push(sv('rect', { x: x + 3, y: 122, width: 10, height: 12, rx: 1 }, L));
+  });
+}
+const BL = () => Math.floor(S.t / 450) % 2 === 0;
+function renderCar() {
+  const d = D, c = S.c, v = S.view;
+  CV.F.setAttribute('display', v === 'front' ? 'inline' : 'none'); CV.R.setAttribute('display', v === 'rear' ? 'inline' : 'none');
+  CV.S.setAttribute('display', v === 'side' ? 'inline' : 'none'); CV.L.setAttribute('display', v === 'salon' ? 'inline' : 'none');
+  const tisOn = d.nv && c.nv_tis, route = S.inf.ok ? ROUTES[S.inf.idx] : '';
+  for (const [o, rear] of [[CV.f, false], [CV.r, true]]) {
+    setPanto(o.pan, S.tp);
+    o.tis.textContent = tisOn ? route || '—' : '';
+    o.gab.forEach((g) => g.setAttribute('fill', d.pw && c.gab ? (rear ? '#ff4a3d' : '#fffbe6') : '#8c8f90'));
+    const lit = rear ? d.stop : d.pw && (c.fary > 0 || c.sfary), dal = !rear && d.pw && (c.fary === 2 || c.sfary);
+    o.hl.forEach((h) => h.setAttribute('fill', lit ? (rear ? '#ff4a3d' : '#fff8d6') : rear ? '#7d3934' : '#b9bec2'));
+    o.glow.forEach((g) => { g.setAttribute('opacity', lit ? (dal ? 0.6 : 0.38) : 0); g.setAttribute('r', dal ? 34 : 22); });
+    const bl = BL();
+    o.turn[0].setAttribute('fill', (rear ? d.blinkR : d.blinkL) && bl ? '#ffb52e' : '#a67a3a');
+    o.turn[1].setAttribute('fill', (rear ? d.blinkL : d.blinkR) && bl ? '#ffb52e' : '#a67a3a');
+    o.glass.setAttribute('fill', d.pw && c.cabl && !rear ? '#5b5a45' : '#34434e');
+    o.sand.forEach((x) => x.setAttribute('display', S.sand ? 'inline' : 'none'));
+  }
+  const o = CV.s;
+  setPanto(o.pan, S.tp);
+  o.win.forEach((w) => w.setAttribute('fill', d.nv && c.nv_salon ? '#fff1b8' : '#34434e'));
+  ['door1', 'door2', 'door3'].forEach((k, i) => { const dr = o.doors[i], w = (dr.b - dr.a) / 2 - 1, op = c[k]; dr.L.setAttribute('width', op ? 5 : w); dr.R.setAttribute('x', op ? dr.b - 6 : dr.a + (dr.b - dr.a) / 2); dr.R.setAttribute('width', op ? 5 : w); });
+  o.tis.textContent = tisOn ? route || '—' : '';
+  const bl = BL();
+  o.turn[0].setAttribute('fill', d.blinkL && bl ? '#ffb52e' : '#a67a3a'); o.turn[1].setAttribute('fill', d.blinkR && bl ? '#ffb52e' : '#a67a3a');
+  o.sand.forEach((x) => x.setAttribute('display', S.sand ? 'inline' : 'none'));
+  const l = CV.l;
+  l.lights.forEach((x) => x.setAttribute('fill', d.nv && c.nv_salon ? '#fff6cc' : '#8c8578'));
+  l.val.forEach((x) => x.setAttribute('fill', d.nv && c.nv_sekop ? '#41d36b' : '#4a5258'));
+  for (let i = 0; i < 3; i++) { l['ck' + i].textContent = S.sv[i] ? '✓' : ''; const op = c['door' + (i + 1)]; l['dr' + i].setAttribute('fill', op ? '#a9c3d1' : '#3b4248'); l['dl' + i].setAttribute('display', op ? 'none' : 'inline'); }
+  const hint = { front: 'Спереди: фары, габариты, указатель маршрута (ТИС), токоприёмник.', side: 'Сбоку: двери, свет в салоне, поворотники, указатель маршрута.', rear: 'Сзади: красные габариты и стоп-сигналы.', salon: 'Салон: над каждой дверью — кнопка «Сигнал водителю». Валидаторы СЭКОП.' }[v];
+  const seen = ['front', 'side', 'rear'].filter((x) => S.seen[x]).length;
+  const t = hint + (SEC().id === 'sil' && run.mode !== 'free' ? ` Осмотрено с фарами и габаритами: ${seen} из 3.` : '');
+  if (CV.hint !== t) { CV.hint = t; $('#carN').textContent = t; }
+}
+
+// ---------- журнал ----------
+const logs = []; let logDirty = true;
+function log(t) { logs.push({ t: S.t, x: t }); if (logs.length > 80) logs.shift(); logDirty = true; }
+function renderLog() {
+  if (!logDirty) return; logDirty = false;
+  const ol = $('#log'); ol.innerHTML = '';
+  for (let i = logs.length - 1; i >= 0; i--) { const li = document.createElement('li'); li.textContent = mmss(logs[i].t / 1000) + ' · ' + logs[i].x; ol.appendChild(li); }
+}
+
+// ---------- вкладки (телефон) и «где это» ----------
+const mobile = () => window.matchMedia('(max-width:999px)').matches;
+let tab = 'mon';
+function setTab(t, keepScroll) {
+  tab = t;
+  $$('.zone').forEach((z) => z.classList.toggle('on', z.dataset.tab === t));
+  $$('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
+  if (!keepScroll && mobile()) { const cab = $('#cab'), dock = $('#dock'), top = cab.getBoundingClientRect().top; if (top < dock.offsetHeight) window.scrollTo({ top: window.scrollY + top - dock.offsetHeight - 6 }); }
+  render(0);
+}
+const carVisible = () => !mobile() || tab === 'car';
+const visible = (el) => !!el && el.getClientRects().length > 0;
+function targetEl(w) {
+  if (!w) return null;
+  if (w === 'okrik') return $('#bOkr');
+  if (w === 'nav_analog') return S.mon === 'diag' ? $('#mon [data-nav="analog"]') : S.mon === 'analog' ? $('#mon') : $('#mon [data-nav="diag"]');
+  if (w === 'nav_main') return $$('#mon [data-nav="main"]').find((x) => x.closest('g[display]') && x.closest('g[display]').getAttribute('display') !== 'none') || $('#mon');
+  if (w === 'mon') return $('#mon');
+  if (w === 'view') return $('#views');
+  if (w === 'rope') return $('.js-rope');
+  if (w === 'pos') return $('#ctrl');
+  if (w === 'rev') return $('#rev');
+  if (w === 'cock') return $('.cock');
+  if (LOOKV[w]) { const all = $$(`[data-look="${w}"]`); return all.find((x) => { const g = x.closest('g[display]'); return !g || g.getAttribute('display') !== 'none'; }) || all[0]; }
+  return $(`[data-k="${w}"]`);
+}
+const tabOf = (el) => { const z = el && el.closest('.zone'); return z ? z.dataset.tab : null; };
+function showWhere(w) {
+  const s = open()[0]; w = w || (s && s.w); const el = targetEl(w); if (!el) return;
+  if (w && /^sv\d$/.test(w) && S.view !== 'salon') act('view', 'salon');
+  const tb = tabOf(el); if (tb && mobile() && tb !== tab) setTab(tb, true);
+  requestAnimationFrame(() => {
+    const r = el.getBoundingClientRect(), dock = $('#dock').getBoundingClientRect().bottom, bottom = window.innerHeight - (mobile() ? 70 : 10);
+    if (r.top < dock + 6 || r.bottom > bottom) window.scrollTo({ top: window.scrollY + r.top - dock - Math.max(12, (bottom - dock - r.height) / 2), behavior: 'smooth' });
+    el.classList.remove('pulse'); void el.getBoundingClientRect(); el.classList.add('pulse'); setTimeout(() => el.classList.remove('pulse'), 3400);
+  });
+}
+
+// ---------- отрисовка ----------
+const EL = {};
+let sig = '', nextEls = [];
+function renderCard() {
+  const sec = SEC(), free = run.mode === 'free', cs = free || run.fin ? [] : curSteps(), op = cs.filter((s) => !isDone(s));
+  const key = [run.mode, run.sec, run.i, run.err, run.fin, run.paused, cs.map((s) => s.id + (isDone(s) ? 1 : 0)).join(','), run.fbn].join('|');
+  if (key === sig) return; sig = key;
+  EL.secT.textContent = free ? 'Свободный режим' : `${run.sec + 1}. ${sec.title}${sec.partial ? ' (неполный)' : ''}`;
+  const n = sec.steps.length;
+  EL.prog.textContent = free ? '' : run.fin ? 'готово' : cs.length > 1 ? `${run.i + 1}–${run.i + cs.length}/${n}` : `${Math.min(run.i + 1, n)}/${n}`;
+  EL.errc.textContent = free ? '' : '✗ ' + run.err; EL.errc.classList.toggle('has', run.err > 0); EL.errc.hidden = free;
+  EL.bShow.hidden = run.mode !== 'learn' || run.fin; EL.bRe.hidden = free;
+  let t = '', h = '';
+  if (free) { t = 'Ничего не проверяется — включай что хочешь и смотри, что происходит.'; h = 'Журнал событий — внизу страницы.'; }
+  else if (run.fin) t = 'Раздел пройден.';
+  else if (run.mode === 'exam') { t = cs.length > 1 ? `Сделай всё по списку раздела: готово ${cs.filter(isDone).length} из ${cs.filter((s) => !s.opt).length}` : `Шаг ${run.i + 1}. Что дальше по памятке?`; h = cs.length > 1 && sec.h ? sec.h : ''; }
+  else if (cs.length > 1) { t = 'Сделай всё по списку — порядок любой'; h = sec.h || ''; }
+  else if (cs[0]) { t = cs[0].t + (cs[0].badge ? ` <span class="badge">${cs[0].badge}</span>` : ''); h = cs[0].h || ''; }
+  EL.stepT.innerHTML = t; EL.stepH.textContent = h; EL.stepH.hidden = !h;
+  EL.chk.innerHTML = '';
+  if (cs.length > 1 && run.mode === 'learn') {
+    const need = cs.filter((s) => !s.opt), got = need.filter(isDone).length;
+    if (cs.length > 4) { const b = document.createElement('button'); b.className = 'd'; b.disabled = true; b.textContent = `✓ готово ${got} из ${need.length}`; EL.chk.appendChild(b); }
+    for (const s of cs) { if (cs.length > 4 && isDone(s)) continue; const b = document.createElement('button'); b.className = (isDone(s) ? 'd' : '') + (s.opt ? ' o' : ''); b.textContent = (isDone(s) ? '✓ ' : '○ ') + s.t; b.dataset.w = s.w; EL.chk.appendChild(b); }
+  }
+  EL.chk.hidden = !EL.chk.children.length;
+  EL.bFF.hidden = !op.some((s) => s.ff);
+  const fb = run.fb; EL.fb.className = 'fb' + (fb ? ' ' + fb.type : ''); EL.fb.textContent = fb ? fb.text : '';
+  nextEls.forEach((x) => x.classList.remove('next')); nextEls = [];
+  $$('#tabs button').forEach((b) => b.classList.remove('dot'));
+  if (run.mode === 'learn' && !run.fin && !run.paused) for (const s of op) {
+    const el = targetEl(s.w); if (!el) continue;
+    if (!el.closest('#mon') && !el.closest('#strip') && !el.closest('#car')) { el.classList.add('next'); nextEls.push(el); }
+    const tb = tabOf(el); if (tb) { const b = $(`#tabs button[data-tab="${tb}"]`); if (b) b.classList.add('dot'); }
+  }
+}
+function render(dt) {
+  if (!D) D = derive();
+  const d = D, c = S.c;
+  for (const el of EL.rot) { const k = el.dataset.k, n = +el.dataset.n || 2, v = c[k]; el.style.setProperty('--a', (n === 2 ? (v ? 45 : -45) : [-45, 0, 45][v]) + 'deg'); }
+  for (const el of EL.tog) { const on = !!c[el.dataset.k]; el.classList.toggle('on', on); el.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+  for (const el of EL.mom) el.classList.toggle('pressed', !!c[el.dataset.k]);
+  EL.rev.forEach((b) => b.classList.toggle('on', +b.dataset.v === c.rev));
+  EL.cock.forEach((b) => b.classList.toggle('on', b.dataset.v === c.cock));
+  EL.cockH.setAttribute('transform', `rotate(${c.cock === 'open' ? 90 : c.cock === 'half' ? 45 : 0} 60 34)`);
+  const L = (el, on) => el.classList.toggle('on', !!on);
+  L(EL.lKS, d.lampKS); L(EL.lBPN, d.lampBPN); L(EL.lDAL, d.lampDal); L(EL.lBZ, d.beep && Math.floor(S.t / 260) % 2 === 0);
+  EL.lS.forEach((x) => L(x, d.stop));
+  L(EL.lGab, d.pw && c.gab); L(EL.lOs1, d.heat.s1); L(EL.lOs2, d.heat.s2); L(EL.lOk1, d.heat.k1 && c.otkab === 1); L(EL.lOk2, d.heat.k2);
+  L(EL.lD1, d.pw && c.door1); L(EL.lD2, d.pw && c.door2); L(EL.lD3, d.pw && c.door3);
+  EL.avar.classList.toggle('lit', d.pw && c.avar && BL());
+  EL.mND.setAttribute('transform', `rotate(${(-135 + clamp(S.nd, 0, 10) * 27).toFixed(1)})`);
+  EL.mVD.setAttribute('transform', `rotate(${(-135 + clamp(S.vd, 0, 10) * 27).toFixed(1)})`);
+  EL.tND.textContent = 'НД ' + fx(S.nd); EL.tVD.textContent = 'ВД ' + fx(S.vd);
+  const sn = { bell: d.bell, air: S.t - S.airT < 1000, mk: d.mkRun, shoes: d.shoes, sand: c.sand && d.pw };
+  EL.snd.forEach((x) => x.classList.toggle('on', !!sn[x.dataset.s]));
+  EL.tMK.textContent = d.mkRun && SEC().id === 'vvaux' ? ' ' + mmss(S.mkSim) : '';
+  EL.tKey.textContent = c.key ? 'повёрнут' : 'вынут';
+  EL.tPed.textContent = c.pedal ? 'нажата' : 'отпущена — нажми';
+  EL.tTP.textContent = S.tp >= 1 ? 'ТП у провода' : S.tp <= 0 ? 'ТП опущен' : S.tpLower ? 'ТП опускается' : 'ТП поднимается';
+  EL.bTP.style.width = (S.tp * 100).toFixed(0) + '%'; EL.ropeP.style.width = (c.rope === 1 ? S.tp * 100 : 0).toFixed(0) + '%';
+  EL.ctrlRows.forEach((r) => r.classList.toggle('cur', +r.dataset.v === c.pos));
+  const inf = S.inf; let a = '—', b = '';
+  if (d.nv && inf.on) {
+    if (S.t - inf.t < 2800) { a = 'ЗАГРУЗКА…'; b = '▮'.repeat(1 + Math.floor((S.t - inf.t) / 400)); }
+    else if (S.mic.st === 3) { a = 'МИКРОФОН'; b = 'ГОВОРИТЕ ' + '▮'.repeat(1 + (Math.floor(S.t / 150) % 6)); }
+    else if (S.mic.st === 1) { a = 'МИКРОФОН'; b = 'ПОДОЖДИТЕ…'; }
+    else if (S.mic.st === 2) { a = 'МИКРОФОН ГОТОВ'; b = 'ЗАЖМИТЕ И ГОВОРИТЕ'; }
+    else { a = 'МАРШРУТ ' + ROUTES[inf.idx]; b = inf.ok ? 'ГОТОВ' : '▲ ▼ ВЫБОР, ОК'; }
+  }
+  if (EL.infA.textContent !== a) EL.infA.textContent = a; if (EL.infB.textContent !== b) EL.infB.textContent = b;
+  EL.infS.classList.toggle('on', d.nv && inf.on);
+  EL.tMic.textContent = S.mic.st === 4 ? 'работает ✓' : S.mic.st === 2 ? 'зажми и скажи' : S.mic.st === 3 ? 'говори…' : 'нажать';
+  renderMon(dt); renderCar(); renderCard(); renderLog();
+}
+
+// ---------- окна: окрик, вступление, итоги ----------
+function sheet(html) { $('#sbox').innerHTML = html; $('#sheet').hidden = false; const b = $('#sbox button'); if (b) b.focus({ preventScroll: true }); }
+function closeSheet() { $('#sheet').hidden = true; }
+function okrikSheet() {
+  const ids = ['tp', 'go', 'down', 'doors'];
+  sheet('<h3>Окрик</h3><p>Что крикнуть?</p><div class="opts">' + ids.map((i) => `<button data-okr="${i}">«${OKR[i]}»</button>`).join('') + '</div><div class="row2"><button class="alt" data-sh="close">Отмена</button></div>');
+}
+
+// ---------- режимы и разделы ----------
+function setMode(m) {
+  run.mode = m;
+  $$('#modes button').forEach((b) => b.classList.toggle('on', b.dataset.mode === m));
+  try { localStorage.setItem('vkl_mode', m); } catch (e) {}
+  if (m !== 'free') start(run.full ? 0 : run.sec, run.full); else { run.fin = false; run.paused = false; closeSheet(); sig = ''; render(0); }
+}
+function syncSel() { $('#selSec').value = run.full ? 'all' : String(run.sec); }
+
+// ---------- обработчики ----------
+const held = new Map();
+function bind() {
+  document.addEventListener('pointerdown', (e) => {
+    const b = e.target.closest('.js-mom, .js-rope'); if (!b) return;
+    if (e.button !== undefined && e.button > 0) return;
+    e.preventDefault(); audio();
+    const k = b.dataset.k, v = b.classList.contains('js-rope') ? 1 : true;
+    if (act(k, v)) { held.set(e.pointerId, k); try { b.setPointerCapture(e.pointerId); } catch (x) {} }
+  });
+  const up = (e) => { const k = held.get(e.pointerId); if (k == null) return; held.delete(e.pointerId); act(k, k === 'rope' ? 0 : false); };
+  document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+  document.addEventListener('keydown', (e) => {
+    const b = e.target.closest && e.target.closest('.js-mom, .js-rope');
+    if (b && (e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); act(b.dataset.k, b.classList.contains('js-rope') ? 1 : true); }
+    const r = e.target.closest && e.target.closest('.js-rot');
+    if (r && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); const k = r.dataset.k, n = +r.dataset.n || 2; if (n === 2) act(k, e.key === 'ArrowRight'); else { const nv = clamp(S.c[k] + (e.key === 'ArrowRight' ? 1 : -1), 0, 2); if (nv !== S.c[k]) act(k, nv); } }
+    if (e.key === 'Escape' && !$('#sheet').hidden && !run.paused) closeSheet();
+  });
+  document.addEventListener('keyup', (e) => {
+    const b = e.target.closest && e.target.closest('.js-mom, .js-rope');
+    if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); act(b.dataset.k, b.classList.contains('js-rope') ? 0 : false); }
+  });
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+    let b;
+    if ((b = t.closest('.js-tog'))) { act(b.dataset.k, !S.c[b.dataset.k]); return; }
+    if ((b = t.closest('.js-rot'))) {
+      const k = b.dataset.k, n = +b.dataset.n || 2;
+      if (n === 2) act(k, !S.c[k]);
+      else { const r = b.getBoundingClientRect(), dir = e.detail === 0 ? 1 : e.clientX < r.left + r.width / 2 ? -1 : 1; let nv = S.c[k] + dir; if (e.detail === 0 && nv > 2) nv = 0; nv = clamp(nv, 0, 2); if (nv !== S.c[k]) act(k, nv); }
+      return;
+    }
+    if ((b = t.closest('.js-set'))) { const k = b.dataset.k, v = b.dataset.v; if (k === 'rev') revTo2(+v); else if (k === 'rope') act('rope', -1); else act(k, v); return; }
+    if ((b = t.closest('[data-look]'))) { look(b.dataset.look); return; }
+    if ((b = t.closest('[data-nav]'))) { act('mon', b.dataset.nav); return; }
+    if ((b = t.closest('#views button'))) { $$('#views button').forEach((x) => x.classList.toggle('on', x === b)); act('view', b.dataset.view); return; }
+    if ((b = t.closest('#tabs button'))) { setTab(b.dataset.tab); return; }
+    if ((b = t.closest('#modes button'))) { setMode(b.dataset.mode); return; }
+    if ((b = t.closest('#chk button'))) { showWhere(b.dataset.w); return; }
+    if ((b = t.closest('[data-okr]'))) { closeSheet(); act('okrik', b.dataset.okr); return; }
+    if ((b = t.closest('[data-sh]'))) {
+      const a = b.dataset.sh; closeSheet();
+      if (a === 'go') { run.paused = false; run.t0 = S.t; sig = ''; progress(); render(0); }
+      else if (a === 'next') next();
+      else if (a === 'again') start(run.full ? 0 : run.sec, run.full);
+      else if (a === 'restart') start(0, true);
+      else if (a === 'exam') setMode('exam');
+      return;
+    }
+    if (t === $('#sheet') && !run.paused && !run.fin) closeSheet();
+  });
+  $('#bOkr').addEventListener('click', okrikSheet);
+  $('#bShow').addEventListener('click', () => showWhere());
+  $('#bRe').addEventListener('click', () => start(run.full ? 0 : run.sec, run.full));
+  $('#bFF').addEventListener('click', () => { S.ff = true; });
+  $('#bSnd').addEventListener('click', () => { setSound(!AU.on); if (AU.on) audio(); });
+  $('#selSec').addEventListener('change', (e) => { const v = e.target.value; if (run.mode === 'free') setMode('learn'); if (v === 'all') start(0, true); else start(+v, false); });
+  window.addEventListener('blur', () => { for (const [id, k] of held) act(k, k === 'rope' ? 0 : false); held.clear(); });
+}
+
+function init() {
+  buildMon(); buildCtrl(); buildCar();
+  EL.mND = miniGauge($('#mND')); EL.mVD = miniGauge($('#mVD'));
+  for (const id of ['secT', 'prog', 'errc', 'bShow', 'bRe', 'stepT', 'stepH', 'chk', 'bFF', 'fb', 'lKS', 'lBPN', 'lDAL', 'lBZ', 'lGab', 'lOs1', 'lOs2', 'lOk1', 'lOk2', 'lD1', 'lD2', 'lD3', 'tND', 'tVD', 'tMK', 'tKey', 'tPed', 'tTP', 'bTP', 'ropeP', 'infS', 'tMic']) EL[id] = document.getElementById(id);
+  EL.lS = ['lS1', 'lS2', 'lS3', 'lS4'].map((x) => document.getElementById(x));
+  EL.rot = $$('.js-rot'); EL.tog = $$('.js-tog'); EL.mom = $$('.pb.js-mom, .pedal.js-mom'); EL.rev = $$('#rev button'); EL.cock = $$('.cock .seg button');
+  EL.cockH = $('#cockH'); EL.snd = $$('#snd span[data-s]'); EL.ctrlRows = $$('#ctrl .pos'); EL.avar = $('[data-k="avar"]');
+  EL.infA = EL.infS.children[0]; EL.infB = EL.infS.children[1];
+  const sel = $('#selSec');
+  sel.appendChild(new Option('Всё по порядку — 8 разделов', 'all'));
+  SECTIONS.forEach((s, i) => sel.appendChild(new Option(s.short, String(i))));
+  let m = 'learn', snd0 = true;
+  try { m = localStorage.getItem('vkl_mode') || 'learn'; snd0 = localStorage.getItem('vkl_snd') !== '0'; } catch (e) {}
+  if (!['learn', 'exam', 'free'].includes(m)) m = 'learn';
+  setSound(snd0);
+  bind();
+  run.mode = m === 'free' ? 'learn' : m;
+  $$('#modes button').forEach((b) => b.classList.toggle('on', b.dataset.mode === run.mode));
+  start(0, true); syncSel();
+  let last = performance.now();
+  const frame = (now) => {
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    phys(dt); D = derive(); trans(D); sounds(D); progress(); render(dt);
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+  window.__vkl = { get S() { return S; }, get D() { return D; }, run, SECTIONS, act, look, start, setMode, open: () => open().map((s) => s.id), cur: () => curSteps().map((s) => ({ id: s.id, w: s.w, look: !!s.look, done: isDone(s) })), targetEl, setTab, get tab() { return tab; } };
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+</body>
+</html>
