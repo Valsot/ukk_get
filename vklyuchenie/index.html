@@ -508,6 +508,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <li>После проверки АК-11Б концевой кран закрывают обратно — иначе воздух так и будет уходить.</li>
       <li>При отключении «ВВ автоматы» и «ТП» на памятке поменяны местами от руки — тренажёр принимает любой порядок.</li>
       <li>Кнопку «Авар. пуск компр.» тренажёр считает кнопкой без фиксации: МК работает, пока её держишь.</li>
+      <li>Звуки компрессора, воздуха, дверей, контакторов и гул БПН — записи с вагона ЛМ-68М, те же, что в тренажёре ЛМ-68М. На 1741 они могут звучать иначе.</li>
       <li>Пульт нарисован по фото из памятки; на разных вагонах вид монитора и расположение кнопок отличаются. Время закачки воздуха ускорено.</li>
     </ul>
   </div>
@@ -609,13 +610,13 @@ function apply(k, v) {
     case 'vklupr': if (v && c.ab && c.nvc && (!c.key || c.pedal) && !S.upr) { S.upr = true; log('Цепь управления включена'); } break;
     case 'key': if (v && !c.pedal) S.upr = false; log(v ? 'Ключ управления повёрнут' : 'Ключ управления выключен'); break;
     case 'pedal': if (!v && c.key && S.upr) { S.upr = false; log('Педаль отпущена — управление отключилось'); } break;
-    case 'avdu1on': case 'avdu2on': { const i = +k[4] - 1; if (v && c.ab && c.nvc && S.upr && !S.avdu[i]) { S.avdu[i] = true; snd('clack'); log('АВДУ-' + (i + 1) + ' включён — щелчок на крыше'); } else if (v && !S.avdu[i]) note('АВДУ не включается: нужна включённая цепь управления'); break; }
-    case 'avdu1off': case 'avdu2off': { const i = +k[4] - 1; if (v && S.avdu[i]) { S.avdu[i] = false; snd('clack'); log('АВДУ-' + (i + 1) + ' отключён'); } break; }
+    case 'avdu1on': case 'avdu2on': { const i = +k[4] - 1; if (v && c.ab && c.nvc && S.upr && !S.avdu[i]) { S.avdu[i] = true; snd('konOn'); log('АВДУ-' + (i + 1) + ' включён — щелчок на крыше'); } else if (v && !S.avdu[i]) note('АВДУ не включается: нужна включённая цепь управления'); break; }
+    case 'avdu1off': case 'avdu2off': { const i = +k[4] - 1; if (v && S.avdu[i]) { S.avdu[i] = false; snd('konOff'); log('АВДУ-' + (i + 1) + ' отключён'); } break; }
     case 'door1': case 'door2': case 'door3':
       if (!c.ab || !c.nvc || c.dooroff) { c[k] = old; note('Двери не работают: ' + (c.dooroff ? 'включено «Отключение дверей».' : 'нет питания НВЦ.')); }
-      else { if (v) S.fl['o' + k[4]] = true; snd('door'); log('Дверь ' + k[4] + (v ? ' открыта' : ' закрыта')); }
+      else { if (v) S.fl['o' + k[4]] = true; snd(v ? 'doorOpen' : 'doorClose'); log('Дверь ' + k[4] + (v ? ' открыта' : ' закрыта')); }
       break;
-    case 'doorsclose': if (v && c.ab && c.nvc && !c.dooroff && (c.door1 || c.door2 || c.door3)) { c.door1 = c.door2 = c.door3 = false; snd('door'); log('Двери закрыты'); } break;
+    case 'doorsclose': if (v && c.ab && c.nvc && !c.dooroff && (c.door1 || c.door2 || c.door3)) { c.door1 = c.door2 = c.door3 = false; snd('doorClose'); log('Двери закрыты'); } break;
     case 'rope': if (v === -1 && S.tp > 0) S.tpLower = true; break;
     case 'tpdown': if (v) { if (c.ab && c.nvc) { if (S.tp > 0) S.tpLower = true; } else note('Кнопка без НВЦ не работает — опусти верёвкой.'); } break;
     case 'inf_pwr': if (v) { if (c.ab) S.inf = { on: true, t: S.t, idx: 0, ok: false }; else { c[k] = false; note('Нет питания: рубильник АБ выключен.'); } } else { S.inf.on = false; S.mic.st = 0; } break;
@@ -625,6 +626,7 @@ function apply(k, v) {
     case 'sv1': case 'sv2': case 'sv3': if (v) { if (c.ab && c.nvc) { S.sv[+k[2] - 1] = true; snd('ding'); log('Сигнал водителю — дверь ' + k[2]); } else note('Нет питания НВЦ.'); } break;
     case 'sand': if (v && c.ab && c.nvc) S.sand = true; break;
     case 'pos': if (v > 0 && old <= 0) S.jerkT = S.t; if (v <= 0 && old > 0) S.jerkEnd = S.t; break;
+    case 'cock': if (v === 'open' && old !== 'open' && S.vd > 1) { snd('airOut'); S.airT = S.t; log('Пшшш — воздух выходит через концевой кран'); } break;
   }
   if (v === true) S.fl[k] = true;
   if (k === 'povor') { if (v === 0) S.fl.povL = true; if (v === 2) S.fl.povR = true; }
@@ -667,7 +669,7 @@ function phys(dt) {
 function trans(d) {
   if (!P) { P = d; return; }
   if (d.shoes !== P.shoes) { log(d.shoes ? 'Башмаки упали' : 'Башмаки поднялись'); snd(d.shoes ? 'thud' : 'clack'); }
-  if (d.stop !== P.stop && d.pw && P.pw && S.vd > 1.5) { snd('air'); S.airT = S.t; log(d.stop ? 'Пшшш — тормоз наложен, стоп-лампы горят' : 'Пшшш — вагон оттормаживается, стоп-лампы погасли'); }
+  if (d.stop !== P.stop && d.pw && P.pw && S.vd > 1.5) { snd(d.stop ? 'airIn' : 'airOut'); S.airT = S.t; log(d.stop ? 'Пшшш — тормоз наложен, стоп-лампы горят' : 'Пшшш — вагон оттормаживается, стоп-лампы погасли'); }
   if (d.mkRun !== P.mkRun) {
     if (d.mkRun && !S.c.avpusk && S.c.komp && P.pw && S.vd > 1) { log('ВД ' + fx(S.vd) + ' — АК-11Б включил МК'); if (S.c.cock === 'half') S.akStart = true; }
     else if (!d.mkRun && S.vd >= 7.9 && S.c.komp) log('ВД 8 — АК-11Б отключил МК');
@@ -675,7 +677,8 @@ function trans(d) {
   }
   if (d.pw && P.pw && d.lampBPN !== P.lampBPN) log(d.lampBPN ? 'Загорелась лампа «Авария БПН»' : 'Лампа «Авария БПН» погасла');
   if (d.pw && P.pw && d.lampKS !== P.lampKS) log(d.lampKS ? 'Загорелась лампа «КС»' : 'Лампа «КС» погасла');
-  if (d.hv !== P.hv) log(d.hv ? 'Токоприёмник прижат к проводу' : 'Токоприёмник отошёл от провода');
+  if (d.hv !== P.hv) { log(d.hv ? 'Токоприёмник прижат к проводу' : 'Токоприёмник отошёл от провода'); if (d.hv) snd('wire'); }
+  if (d.trac !== P.trac) snd(d.trac ? 'konOn' : 'konOff');
   if (S.tp === 0 && P.tp0 === false) log('Токоприёмник опущен');
   d.tp0 = S.tp === 0;
   if (d.block && !P.block) log('Двери открыты — ход заблокирован, писк');
@@ -689,34 +692,44 @@ function trans(d) {
 }
 
 // ---------- звук ----------
-const AU = { ctx: null, on: true, g: null, sg: null, noise: null, mk: null, sand: null, nb: 0, nl: 0, buf: {}, cmp: { on: false, t: 0, last: -9e9, loop: null } };
-// Компрессор — запись из депо, та же, что в тренажёре ЛМ-68М: пуск, петля работы, останов
+const AU = { ctx: null, on: true, g: null, sg: null, noise: null, mk: null, sand: null, nb: 0, nl: 0, buf: {}, lv: {}, last: {}, cur: {}, cmp: { on: false, t: 0, last: -9e9 } };
+// Записи из депо — те же, что в тренажёре ЛМ-68М: компрессор (пуск, работа, останов), воздух, двери, контакторы, гул БПН
+const SAMPLES = ['comp_start', 'comp_loop', 'comp_stop', 'air', 'door_open', 'door_close', 'kon_on', 'kon_off', 'bpn'];
+const LOOPLEN = { comp_loop: 8.98, bpn: 11.6 };            // длина петли, с (от 0,1 с записи)
 function loadSamples() {
-  for (const n of ['comp_start', 'comp_loop', 'comp_stop']) {
+  for (const n of SAMPLES) {
     fetch('snd/' + n + '.mp3').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
       .then((a) => new Promise((res, rej) => AU.ctx.decodeAudioData(a, res, rej))).then((b) => { AU.buf[n] = b; }).catch(() => {});
   }
 }
-function sample(n, vol) {
-  const x = AU.on && AU.ctx, b = AU.buf[n]; if (!x || !b) return;
-  const s = x.createBufferSource(), g = x.createGain();
+// разовый звук из записи; false — записи нет (не загрузилась), тогда играет синтез.
+// gap — не чаще раза в gap мс; choke — новый звук глушит недоигранный прежний (воздух: клапан переключился снова)
+function sample(n, vol, gap, choke) {
+  const x = AU.on && AU.ctx, b = AU.buf[n]; if (!x || !b) return false;
+  const now = x.currentTime * 1000; if (gap && now - (AU.last[n] || -9e9) < gap) return true; AU.last[n] = now;
+  const s = x.createBufferSource(), g = x.createGain(), p = AU.cur[n];
+  if (choke && p) { try { p.g.gain.setTargetAtTime(0, x.currentTime, 0.04); p.s.stop(x.currentTime + 0.25); } catch (e) {} }
   s.buffer = b; s.playbackRate.value = 0.96 + Math.random() * 0.08; g.gain.value = vol;
   s.connect(g); g.connect(AU.sg); s.start();
+  if (choke) { AU.cur[n] = { s, g }; s.onended = () => { if (AU.cur[n] && AU.cur[n].s === s) AU.cur[n] = null; }; }
+  return true;
 }
-function compLoop(gain) {
-  const x = AU.ctx; let L = AU.cmp.loop;
-  if (!x || !AU.on || gain < 0.002) {
-    if (L) { if (L.tg !== 0) { L.tg = 0; L.g.gain.setTargetAtTime(0, x.currentTime, 0.12); } if (!AU.on || ++L.idle > 40) { try { L.s.stop(); } catch (e) {} AU.cmp.loop = null; } }
+// петля из записи (компрессор, БПН): громкость плавно идёт к gain, при 0 петля затихает и останавливается
+function loop(id, n, gain, tc) {
+  const x = AU.ctx; let L = AU.lv[id];
+  if (!x || !AU.on || gain < 0.002 || !AU.buf[n]) {
+    if (L) { if (L.tg !== 0) { L.tg = 0; L.g.gain.setTargetAtTime(0, x.currentTime, 0.12); } if (!AU.on || ++L.idle > 40) { try { L.s.stop(); } catch (e) {} delete AU.lv[id]; } }
     return;
   }
   if (!L) {
     const s = x.createBufferSource(), g = x.createGain();
-    s.buffer = AU.buf.comp_loop; s.loop = true; s.loopStart = 0.1; s.loopEnd = 0.1 + 8.98; g.gain.value = 0;
-    s.connect(g); g.connect(AU.sg); s.start(0, 0.1 + Math.random() * 7);
-    L = AU.cmp.loop = { s, g, idle: 0, tg: -1 };
+    s.buffer = AU.buf[n]; s.loop = true; s.loopStart = 0.1; s.loopEnd = 0.1 + LOOPLEN[n]; g.gain.value = 0;
+    s.connect(g); g.connect(AU.sg); s.start(0, 0.1 + Math.random() * LOOPLEN[n] * 0.8);
+    L = AU.lv[id] = { s, g, idle: 0, tg: -1 };
   }
-  L.idle = 0; if (L.tg !== gain) { L.tg = gain; L.g.gain.setTargetAtTime(gain, x.currentTime, 0.12); }
+  L.idle = 0; if (L.tg !== gain) { L.tg = gain; L.g.gain.setTargetAtTime(gain, x.currentTime, tc || 0.12); }
 }
+const loopsOff = () => { for (const id in AU.lv) loop(id, '', 0); };
 function audio() {
   if (!AU.on) return null;
   if (!AU.ctx) {
@@ -747,16 +760,20 @@ function hiss(dur, f, q, vol, at) {
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   s.connect(fl); fl.connect(g); g.connect(AU.g); s.start(t); s.stop(t + dur + 0.05);
 }
+// событие → [запись, громкость, не чаще чем раз в N мс, глушить прежний]
+const REC = { airOut: ['air', 0.85, 150, true], airIn: ['air', 0.6, 150, true], doorOpen: ['door_open', 0.8, 250], doorClose: ['door_close', 0.8, 250],
+  konOn: ['kon_on', 0.75, 60], konOff: ['kon_off', 0.75, 60], wire: ['kon_on', 0.5, 300] };
 function snd(n) {
   const x = AU.on && AU.ctx; if (!x) return;
+  const r = REC[n]; if (r && sample(r[0], r[1], r[2], r[3])) return;
   const t = x.currentTime;
   if (n === 'click') tone(2000, 0.025, 'square', 0.04);
   else if (n === 'thud') { tone(62, 0.28, 'sine', 0.5); hiss(0.14, 260, 1, 0.3); }
-  else if (n === 'clack') { tone(150, 0.07, 'square', 0.1); hiss(0.05, 1800, 2, 0.1); }
-  else if (n === 'air') hiss(1.0, 3600, 0.6, 0.32);
+  else if (n === 'clack' || n === 'konOn' || n === 'konOff') { tone(150, 0.07, 'square', 0.1); hiss(0.05, 1800, 2, 0.1); }
+  else if (n === 'airOut' || n === 'airIn') hiss(1.0, 3600, 0.6, 0.32);
   else if (n === 'err') { tone(230, 0.15, 'sawtooth', 0.1); tone(175, 0.2, 'sawtooth', 0.09, t + 0.12); }
   else if (n === 'ding') { tone(1568, 0.6, 'sine', 0.18); tone(2093, 0.45, 'sine', 0.08); }
-  else if (n === 'door') { hiss(0.6, 700, 1.2, 0.16); tone(95, 0.5, 'sawtooth', 0.04); }
+  else if (n === 'doorOpen' || n === 'doorClose') { hiss(0.6, 700, 1.2, 0.16); tone(95, 0.5, 'sawtooth', 0.04); }
   else if (n === 'ok') { tone(988, 0.06, 'sine', 0.08); tone(1319, 0.08, 'sine', 0.07, t + 0.05); }
 }
 function loopNode(on, key, make) {
@@ -765,7 +782,7 @@ function loopNode(on, key, make) {
   if ((!on || !x) && AU[key]) { const n = AU[key]; AU[key] = null; try { n.g.gain.setTargetAtTime(0.0001, x ? x.currentTime : 0, 0.05); setTimeout(() => n.stop(), 200); } catch (e) {} }
 }
 function sounds(d) {
-  const x = AU.on && AU.ctx; if (!x) { loopNode(false, 'mk'); loopNode(false, 'sand'); compLoop(0); return; }
+  const x = AU.on && AU.ctx; if (!x) { loopNode(false, 'mk'); loopNode(false, 'sand'); loopsOff(); return; }
   const now = S.t;
   if (d.beep && now >= AU.nb) {
     if (d.block) { tone(3100, 0.08, 'square', 0.06); AU.nb = now + 200; }
@@ -780,7 +797,7 @@ function sounds(d) {
   if (AU.buf.comp_start && AU.buf.comp_loop && AU.buf.comp_stop) {
     loopNode(false, 'mk');
     if (d.mkRun !== C.on) { C.on = d.mkRun; C.t = now; if (now - C.last > 400) { sample(d.mkRun ? 'comp_start' : 'comp_stop', 0.7); C.last = now; } }
-    compLoop(d.mkRun && now - C.t > 1900 ? 0.55 : 0);
+    loop('comp', 'comp_loop', d.mkRun && now - C.t > 1900 ? 0.55 : 0);
   } else loopNode(d.mkRun, 'mk', (c) => {
     const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
     o.type = 'sawtooth'; o.frequency.value = 47; f.type = 'lowpass'; f.frequency.value = 380; g.gain.value = 0.0001;
@@ -788,6 +805,7 @@ function sounds(d) {
     o.connect(f); f.connect(g); g.connect(AU.g); o.start();
     return { g, stop: () => o.stop() };
   });
+  loop('bpn', 'bpn', d.bpnOn ? (S.speed > 1 ? 0.3 : 0.5) : 0, 0.25);   // гул БПН, пока преобразователь работает
   loopNode(S.c.sand && d.pw, 'sand', (c) => {
     const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
     s.buffer = AU.noise; s.loop = true; f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 0.8; g.gain.value = 0.0001;
@@ -798,7 +816,7 @@ function sounds(d) {
 }
 function setSound(on) {
   AU.on = on;
-  if (!on) { loopNode(false, 'mk'); loopNode(false, 'sand'); compLoop(0); }
+  if (!on) { loopNode(false, 'mk'); loopNode(false, 'sand'); loopsOff(); }
   $('#bSnd').textContent = on ? '🔊 Звук' : '🔇 Без звука';
   try { localStorage.setItem('vkl_snd', on ? '1' : '0'); } catch (e) {}
 }
@@ -1487,7 +1505,7 @@ function render(dt) {
   EL.mND.setAttribute('transform', `rotate(${(-135 + clamp(S.nd, 0, 10) * 27).toFixed(1)})`);
   EL.mVD.setAttribute('transform', `rotate(${(-135 + clamp(S.vd, 0, 10) * 27).toFixed(1)})`);
   EL.tND.textContent = 'НД ' + fx(S.nd); EL.tVD.textContent = 'ВД ' + fx(S.vd);
-  const sn = { bell: d.bell, air: S.t - S.airT < 1000, mk: d.mkRun, shoes: d.shoes, sand: c.sand && d.pw };
+  const sn = { bell: d.bell, air: S.t - S.airT < 1600, mk: d.mkRun, shoes: d.shoes, sand: c.sand && d.pw };
   EL.snd.forEach((x) => x.classList.toggle('on', !!sn[x.dataset.s]));
   EL.tMK.textContent = d.mkRun && SEC().id === 'vvaux' ? ' ' + mmss(S.mkSim) : '';
   EL.tKey.textContent = c.key ? 'повёрнут' : 'вынут';
