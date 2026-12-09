@@ -332,6 +332,24 @@ body[data-car="1741"] [data-only="1742"],body[data-car="1742"] [data-only="1741"
   .rrow.r3 .joyc{grid-column:1 / -1}
   .doors.d6{grid-template-columns:repeat(3,1fr)}
 }
+/* 1742: пульт по фото */
+.lamp.o{--lc:#ff8a1c}
+.lblock.l42{grid-template-columns:repeat(2,minmax(0,96px));justify-content:center}
+.pb.mush{width:58px;height:58px;--c1:#ffeae5;--c2:#d6a49b;color:#5b2a24;border-color:#c8ccce;font-size:13px}
+.pb.sm{width:34px;height:34px;font-size:12px}
+.rrow.r5{grid-template-columns:repeat(5,1fr)}
+.doors.dd{grid-template-columns:repeat(4,1fr)}
+.doors.dd .cab2{grid-column:span 2}
+.cab2 .pair{display:flex;gap:8px}
+.gg{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.sekop{width:66px;height:22px;border-radius:4px;background:#0d1b2a;border:2px solid #23282c;color:#5f7a8f;font:700 9px/18px var(--f-mono);text-align:center;overflow:hidden;white-space:nowrap}
+.sekop.on{color:#bfe3ff}
+.infs.iskra{background:#1b2fa8;border-color:#1a1f6b;color:#7f8fd8}
+.infs.iskra.on{color:#fff;text-shadow:none}
+.inf+.doors{margin-top:12px}
+@media (max-width:1279px) and (min-width:1000px){.rrow.r5{grid-template-columns:repeat(5,1fr)}}
+@media (max-width:560px){.rrow.r5{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 4px}.rrow.r5 .lab{font-size:9.5px}}
+.rrow.r5 .pn{white-space:normal;line-height:1.15}
 </style>
 </head>
 <body data-car="1741">
@@ -366,13 +384,12 @@ body[data-car="1741"] [data-only="1742"],body[data-car="1742"] [data-only="1741"
     <button class="sl" data-only="1741" data-look="stop" aria-label="Стоп-лампы"><span class="ls"><i class="lamp g" id="lS1"></i><i class="lamp g" id="lS2"></i><i class="lamp g" id="lS3"></i><i class="lamp g" id="lS4"></i></span><b>Стоп</b></button>
     <button class="sl" data-only="1741" data-look="lamp_dal" aria-label="Лампа Дальний свет"><i class="lamp b" id="lDAL"></i><b>Дальн.</b></button>
     <button class="sl" data-only="1741" data-look="buzzer" aria-label="Зуммер"><i class="lamp y" id="lBZ"></i><b>Писк</b></button>
-    <button class="sl" data-only="1742" data-look="lamp_bpn" aria-label="Лампы БПН и Заряд АБ"><span class="ls"><i class="lamp r" id="q_lBPN"></i><i class="lamp r" id="q_lZAR"></i></span><b>БПН · Заряд АБ</b></button>
-    <button class="sl" data-only="1742" data-look="lamp_ku" aria-label="Лампа KU"><i class="lamp g" id="q_lKU"></i><b>KU</b></button>
-    <button class="sl" data-only="1742" data-look="lamp_mech" aria-label="Лампы Мех. тормоз 1–4"><span class="ls"><i class="lamp r" id="q_lM1"></i><i class="lamp r" id="q_lM2"></i><i class="lamp r" id="q_lM3"></i><i class="lamp r" id="q_lM4"></i></span><b>Мех. т.</b></button>
-    <button class="sl" data-only="1742" data-look="stop" aria-label="Лампа Стоп-сигнал"><i class="lamp r" id="q_lSTP"></i><b>Стоп</b></button>
-    <button class="sl" data-only="1742" data-look="lamp_p6" aria-label="Лампа Давление меньше 6"><i class="lamp r" id="q_lP6"></i><b>Давл.&lt;6</b></button>
-    <button class="sl" data-only="1742" data-look="lamp_up" aria-label="Лампа УП"><i class="lamp g" id="q_lUP"></i><b>УП</b></button>
-    <button class="sl" data-only="1742" data-look="buzzer" aria-label="Зуммер"><i class="lamp y" id="q_lBZ"></i><b>Писк</b></button>
+    <button class="sl" data-only="1742" data-look="lamp_ks" aria-label="Лампа КС"><i class="lamp o" data-lamp="ks"></i><b>КС</b></button>
+    <button class="sl" data-only="1742" data-look="lamp_dal" aria-label="Лампа Дальний свет"><i class="lamp g" data-lamp="dal"></i><b>Дальн.</b></button>
+    <button class="sl" data-only="1742" data-look="lamp_up" aria-label="Лампа УП"><i class="lamp y" data-lamp="up"></i><b>УП</b></button>
+    <button class="sl" data-only="1742" data-look="lamp_bpn" aria-label="Лампа БПН авария"><i class="lamp r" data-lamp="bpn"></i><b>БПН авария</b></button>
+    <button class="sl" data-only="1742" data-look="stop" aria-label="Лампа Стоп"><i class="lamp r" data-lamp="stop"></i><b>Стоп</b></button>
+    <button class="sl" data-only="1742" data-look="buzzer" aria-label="Зуммер"><i class="lamp y" data-lamp="bz"></i><b>Писк</b></button>
     <button class="mano" data-look="nd" aria-label="Манометр низкого давления"><svg viewBox="-20 -20 40 40" id="mND"></svg><b id="tND">НД 0,0</b></button>
     <button class="mano" data-look="vd" aria-label="Манометр высокого давления"><svg viewBox="-20 -20 40 40" id="mVD"></svg><b id="tVD">ВД 0,0</b></button>
     <span class="snd" id="snd"><span data-s="bell">🔔 звонок</span><span data-s="air">💨 пшшш</span><span data-s="mk">⚙ МК<i id="tMK"></i></span><span data-s="shoes">⬇ башмаки</span><span data-s="sand">∴ песок</span></span>
@@ -383,10 +400,10 @@ body[data-car="1741"] [data-only="1742"],body[data-car="1742"] [data-only="1741"
 <main class="cab pad" id="cab">
 
   <section class="zone on" data-tab="mon" id="z-mon">
-    <h2 class="zt">Монитор и левый блок</h2>
+    <h2 class="zt"><span data-only="1741">Монитор и левый блок</span><span data-only="1742">Монитор, аварийка и ключ</span></h2>
     <div class="panel">
       <div class="monw">
-        <div class="lblock">
+        <div class="lblock" data-only="1741">
           <div class="cell"><span class="lab">АВДУ-1</span><button class="pb gr js-mom" data-k="avdu1on">ВКЛ</button></div>
           <div class="cell"><span class="lab">АВДУ-2</span><button class="pb gr js-mom" data-k="avdu2on">ВКЛ</button></div>
           <div class="cell"><span class="lab">Вкл. упр.</span><button class="pb wt js-mom" data-k="vklupr">ВКЛ</button></div>
@@ -394,9 +411,38 @@ body[data-car="1741"] [data-only="1742"],body[data-car="1742"] [data-only="1741"
           <div class="cell"><span class="lab">АВДУ-2</span><button class="pb rd js-mom" data-k="avdu2off">ОТКЛ</button></div>
           <div class="cell"><span class="lab">Ключ упр.</span><button class="keysw js-tog" data-k="key" aria-label="Ключ управления"></button><span class="pn" id="tKey">вынут</span></div>
         </div>
+        <div class="lblock l42" data-only="1742">
+          <div class="cell"><span class="lab">Аварийный сигнал</span><button class="pb rd js-tog mush" data-k="avar" aria-label="Аварийная сигнализация">▲</button></div>
+          <div class="cell"><span class="lab">Ключ</span><button class="keysw js-tog" data-k="key" aria-label="Ключ управления"></button><span class="pn" id="q_tKey">вынут</span></div>
+        </div>
         <div class="screen"><svg id="mon" data-only="1741" viewBox="0 0 400 262" role="img" aria-label="Монитор ЭПРО"></svg><svg id="monC" data-only="1742" viewBox="0 0 400 300" role="img" aria-label="Монитор Чергос"></svg></div>
       </div>
     </div>
+   <div data-only="1742">
+    <h2 class="zt">Основной пульт — справа от монитора</h2>
+    <div class="panel">
+      <div class="lamps5">
+        <div class="cell"><span class="lab">КС</span><i class="lamp o L" data-lamp="ks"></i></div>
+        <div class="cell"><span class="lab">Дальн. свет</span><i class="lamp g L" data-lamp="dal"></i></div>
+        <div class="cell"><span class="lab">УП</span><i class="lamp y L" data-lamp="up"></i></div>
+        <div class="cell"><span class="lab">БПН авария</span><i class="lamp r L" data-lamp="bpn"></i></div>
+        <div class="cell"><span class="lab">Стоп</span><i class="lamp r L" data-lamp="stop"></i></div>
+      </div>
+      <div class="rrow r5">
+        <div class="cell"><span class="lab">Сигн. фарами</span><button class="pb gr js-mom" data-k="sfary" aria-label="Сигн. фарами">✷</button></div>
+        <div class="cell"><span class="lab">Стрелка</span><button class="rot js-rot" data-k="strelka" data-n="3" data-min="-1" aria-label="Стрелка"></button><span class="pn">без тока · 0 · с током</span></div>
+        <div class="cell"><span class="lab">Мех&shy;тормоз</span><button class="pb rd js-mom" data-k="mech" aria-label="Мехтормоз">МТ</button></div>
+        <div class="cell"><span class="lab">Растор&shy;мажи&shy;вание</span><button class="pb gr js-mom" data-k="antiyuz" aria-label="Растормаживание (оттормаживание при юзе)">Р</button></div>
+        <div class="cell"><span class="lab">без таблички («кк»)</span><button class="pb rd js-mom" data-k="nolab" aria-label="Красная кнопка без таблички">?</button></div>
+      </div>
+      <div class="rrow r5">
+        <div class="cell"><span class="lab">Фары</span><button class="rot js-rot" data-k="faryd" aria-label="Фары"></button><span class="pn">ближ. · дальн.</span></div>
+        <div class="cell"><span class="lab">УП</span><button class="rot js-rot" data-k="povor" data-n="3" aria-label="УП"></button><span class="pn">⇐ · 0 · ⇒</span></div>
+        <div class="cell"><span class="lab">Рельс. тормоз</span><button class="pb mush js-mom" data-k="rtbtn" aria-label="Рельсовый тормоз">РТ</button></div>
+        <div class="cell"><span class="lab">Звонок</span><button class="pb mush js-mom" data-k="zvonok" aria-label="Звонок">🔔</button></div>
+      </div>
+    </div>
+   </div>
   </section>
 
   <section class="zone" data-tab="pult" id="z-pult">
@@ -458,46 +504,84 @@ body[data-car="1741"] [data-only="1742"],body[data-car="1742"] [data-only="1741"
    </div>
 
    <div data-only="1742">
-    <h2 class="zt">Пульт Чергос: тумблеры <small>— расположение условное</small></h2>
+    <h2 class="zt">Слева от контроллера</h2>
     <div class="panel">
-      <div class="lamps5 l6">
-        <div class="cell"><span class="lab">Габ. огни</span><i class="lamp w" id="q_lGab"></i></div>
-        <div class="cell"><span class="lab">Отопл. салона</span><i class="lamp y" id="q_lOs"></i></div>
-        <div class="cell"><span class="lab">Калорифер 1</span><i class="lamp y" id="q_lK1"></i></div>
-        <div class="cell"><span class="lab">Калорифер 2</span><i class="lamp y" id="q_lK2"></i></div>
-        <div class="cell"><span class="lab">Трансляция</span><i class="lamp g" id="q_lTr"></i></div>
-        <div class="cell"><span class="lab">Подсв. пульта</span><i class="lamp w" id="q_lPl"></i></div>
+      <div class="rrow r5">
+        <div class="cell"><span class="lab">Автоном. ход</span><button class="rot js-rot" data-k="avtohod" aria-label="Автоном. ход"></button><span class="pn">0 · ВКЛ</span></div>
+        <div class="cell"><span class="lab">ВКЛ управл.</span><button class="pb gr js-mom" data-k="vklupr" aria-label="ВКЛ управл.">ВКЛ</button></div>
+        <div class="cell"><span class="lab">ФАРЫ</span><button class="rot js-rot" data-k="fary" aria-label="ФАРЫ"></button><span class="pn">0 · ВКЛ</span></div>
+        <div class="cell"><span class="lab">ВКЛ АВДУ1</span><button class="pb gr js-mom" data-k="avdu1on" aria-label="ВКЛ АВДУ1">ВКЛ</button></div>
+        <div class="cell"><span class="lab">ВКЛ АВДУ2</span><button class="pb gr js-mom" data-k="avdu2on" aria-label="ВКЛ АВДУ2">ВКЛ</button></div>
       </div>
-      <div class="rrow">
+      <div class="rrow r5">
+        <div class="cell"><span class="lab">Задний пост</span><button class="rot js-rot" data-k="zpost" aria-label="Задний пост"></button><span class="pn">0 · ВКЛ</span></div>
+        <div class="cell"><span class="lab">Реверсор</span><button class="rot js-rot" data-k="rev" data-n="3" data-min="-1" aria-label="Реверсор"></button><span class="pn">назад · 0 · вперёд</span></div>
+        <div class="cell"><span class="lab">ВЫКЛ управл.</span><button class="pb rd js-mom" data-k="vyklupr" aria-label="ВЫКЛ управл.">ВЫКЛ</button></div>
+        <div class="cell"><span class="lab">ВЫКЛ АВДУ1</span><button class="pb rd js-mom" data-k="avdu1off" aria-label="ВЫКЛ АВДУ1">ВЫКЛ</button></div>
+        <div class="cell"><span class="lab">ВЫКЛ АВДУ2</span><button class="pb rd js-mom" data-k="avdu2off" aria-label="ВЫКЛ АВДУ2">ВЫКЛ</button></div>
+      </div>
+      <div class="gg">
+        <span class="lab">«Говорящий город» — пульт водителя</span>
+        <div class="inf">
+          <div class="infs" id="q_ggS"><span></span><span></span></div>
+          <div class="infb">
+            <div class="cell"><span class="lab">◀</span><button class="pb k js-mom" data-k="gg_dir" aria-label="Говорящий город: кнопка ◀">◀</button></div>
+            <div class="cell"><span class="lab">▲</span><button class="pb k js-mom" data-k="gg_up" aria-label="Говорящий город: кнопка ▲">▲</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="zt">У окна слева</h2>
+    <div class="panel">
+      <div class="lamps5">
+        <div class="cell"><span class="lab">Габ огни</span><i class="lamp g L" data-lamp="gab"></i></div>
+        <div class="cell"><span class="lab">Отопл. салона 1</span><i class="lamp g L" data-lamp="os1"></i></div>
+        <div class="cell"><span class="lab">1+2</span><i class="lamp g L" data-lamp="os2"></i></div>
+        <div class="cell"><span class="lab">Отопл. кабины</span><i class="lamp g L" data-lamp="ok1"></i></div>
+        <div class="cell"><span class="lab">без таблички</span><i class="lamp g L" data-lamp="ok2"></i></div>
+      </div>
+      <div class="rrow r5">
         <div class="cell"><span class="lab">НВЦ</span><button class="rot js-rot" data-k="nvc" aria-label="НВЦ"></button><span class="pn">0 · ВКЛ</span></div>
         <div class="cell"><span class="lab">Компрессор</span><button class="rot js-rot" data-k="komp" aria-label="Компрессор"></button><span class="pn">0 · ВКЛ</span></div>
-        <div class="cell"><span class="lab">⇑ Реверсор ⇓</span><div class="rev"><button data-k="rev" data-v="1" class="js-set">ВПЕРЁД</button><button data-k="rev" data-v="0" class="js-set">0</button><button data-k="rev" data-v="-1" class="js-set">НАЗАД</button></div></div>
-        <div class="cell"><span class="lab">Движ. при обесточке</span><button class="rot js-rot" data-k="avtohod" aria-label="Движение при обесточке"></button><span class="pn">0 · ВКЛ</span></div>
-        <div class="cell"><span class="lab">Задний пост</span><button class="rot js-rot" data-k="zpost" aria-label="Задний пост"></button><span class="pn">1 ч · 11 ч</span></div>
         <div class="cell"><span class="lab">Отопление салона</span><button class="rot js-rot" data-k="otsal" data-n="3" aria-label="Отопление салона"></button><span class="pn">0 · 1 · 1+2</span></div>
-        <div class="cell"><span class="lab">Обогр. зеркал</span><button class="rot js-rot" data-k="zerk" aria-label="Обогрев зеркал"></button><span class="pn">0 · ВКЛ</span></div>
+        <div class="cell"><span class="lab">Отопление кабины</span><button class="rot js-rot" data-k="otkab" data-n="3" aria-label="Отопление кабины"></button><span class="pn">0 · обдув · полное</span></div>
+        <div class="cell"><span class="lab">Обогр. зеркал</span><button class="rot js-rot" data-k="zerk" aria-label="Обогр. зеркал"></button><span class="pn">0 · ВКЛ</span></div>
       </div>
-      <div class="rrow">
-        <div class="cell"><span class="lab">Калорифер 1</span><button class="rot js-rot" data-k="kal1" aria-label="Калорифер кабины 1"></button><span class="pn">0 · ВКЛ</span></div>
-        <div class="cell"><span class="lab">Калорифер 2</span><button class="rot js-rot" data-k="kal2" aria-label="Калорифер кабины 2"></button><span class="pn">0 · ВКЛ</span></div>
-        <div class="cell"><span class="lab">Вентилятор кабины</span><button class="rot js-rot" data-k="vent" aria-label="Вентилятор кабины"></button><span class="pn">0 · ВКЛ</span></div>
-        <div class="cell"><span class="lab">Осв. кабины</span><button class="rot js-rot" data-k="cabl" aria-label="Освещение кабины"></button><span class="pn">0 · ВКЛ</span></div>
-        <div class="cell"><span class="lab">Осв. пульта</span><button class="rot js-rot" data-k="pultl" aria-label="Освещение пульта"></button><span class="pn">0 · ВКЛ</span></div>
-        <div class="cell"><span class="lab">Трансляция</span><button class="rot js-rot" data-k="transl" aria-label="Трансляция"></button><span class="pn">0 · ВКЛ</span></div>
-        <div class="cell"><span class="lab">Маршр. указатель</span><button class="rot js-rot" data-k="mu" aria-label="Подсвет маршрутных указателей"></button><span class="pn">0 · ВКЛ</span></div>
+      <div class="rrow r5">
+        <div class="cell"><span class="lab">Авария МТ</span><button class="rot js-rot" data-k="avmt" aria-label="Авария МТ"></button><span class="pn">0 · ВКЛ</span></div>
+        <div class="cell"><span class="lab">Блокировка</span><button class="rot js-rot" data-k="blokh" aria-label="Блокировка"></button><span class="pn">хода · дв. при V&gt;0</span></div>
+        <div class="cell"><span class="lab">Осв. кабины</span><button class="rot js-rot" data-k="cabl" aria-label="Осв. кабины"></button><span class="pn">0 · ВКЛ</span></div>
+        <div class="cell"><span class="lab">Откл. сигн. напр. КС</span><button class="rot js-rot" data-k="otklks" aria-label="Откл. сигн. напр. КС"></button><span class="pn">0 · ВКЛ</span></div>
+        <div class="cell"><span class="lab">Пульт СЭКОП</span><div class="sekop"><span id="q_sek"></span></div><button class="pb rd js-tog sm" data-k="nv_sekop" aria-label="Пульт СЭКОП — питание">⏻</button></div>
       </div>
-      <div class="rrow">
-        <div class="cell"><span class="lab">Габаритные огни</span><button class="rot js-rot" data-k="gab" aria-label="Габаритные огни"></button><span class="pn">0 · ВКЛ</span></div>
-        <div class="cell"><span class="lab">Фары</span><button class="rot js-rot" data-k="fary" aria-label="Фары"></button><span class="pn">0 · ближн.</span></div>
-        <div class="cell"><span class="lab">Сигнал фарами</span><button class="pb wt js-mom" data-k="sfary" aria-label="Сигнал фарами">✷</button></div>
-        <div class="cell"><span class="lab">Указатели поворота</span><button class="rot js-rot" data-k="povor" data-n="3" aria-label="Указатели поворота"></button><span class="pn">◀ · 0 · ▶</span></div>
-        <div class="cell"><span class="lab">Аварийный сигнал</span><button class="pb rd js-tog" data-k="avar" aria-label="Аварийная сигнализация">▲</button></div>
-        <div class="cell"><span class="lab">Аншлаг «В парк»</span><button class="rot js-rot" data-k="anshl" aria-label="Подсвет аншлага В парк"></button><span class="pn">0 · ВКЛ</span></div>
-        <div class="cell"><span class="lab">Звонок</span><button class="pb yl js-mom" data-k="zvonok" aria-label="Звонок">🔔</button></div>
+    </div>
+
+    <h2 class="zt">Справа: двери, информатор, давление</h2>
+    <div class="panel">
+      <div class="inf">
+        <div class="infs iskra" id="q_infS"><span>—</span><span></span></div>
+        <div class="infb">
+          <div class="cell"><span class="lab">ИСКРА-02</span><button class="pb bl js-tog" data-k="inf_pwr" aria-label="Речевой информатор ИСКРА-02 — питание">⏻</button></div>
+          <div class="cell"><span class="lab">+</span><button class="pb k js-mom" data-k="inf_up" aria-label="ИСКРА-02: вверх">▲</button></div>
+          <div class="cell"><span class="lab">−</span><button class="pb k js-mom" data-k="inf_dn" aria-label="ИСКРА-02: вниз">▼</button></div>
+          <div class="cell"><span class="lab">▶</span><button class="pb gr js-mom" data-k="inf_play" aria-label="ИСКРА-02: объявить">▶</button></div>
+          <div class="cell"><span class="lab">ВЫБОР</span><button class="pb k js-mom" data-k="inf_ok" aria-label="ИСКРА-02: выбор">ВЫБ</button></div>
+        </div>
+        <div class="mic"><span class="lab">Микрофон</span><button class="pb k js-mom" data-k="mic" aria-label="Микрофон на шнуре">🎤</button><span class="pn" id="q_tMic">нажать</span></div>
+      </div>
+      <div class="doors d4 dd">
+        <div class="cell"><span class="lab">Дверь 1</span><i class="lamp y L" data-lamp="d1"></i><button class="pb gr js-tog" data-k="door1" aria-label="Дверь 1">1</button></div>
+        <div class="cell"><span class="lab">Дверь 2</span><i class="lamp y L" data-lamp="d2"></i><button class="pb gr js-tog" data-k="door2" aria-label="Дверь 2">2</button></div>
+        <div class="cell"><span class="lab">Дверь 3</span><i class="lamp y L" data-lamp="d3"></i><button class="pb gr js-tog" data-k="door3" aria-label="Дверь 3">3</button></div>
+        <div class="cell"><span class="lab">Дверь 4</span><i class="lamp y L" data-lamp="d4"></i><button class="pb gr js-tog" data-k="door4" aria-label="Дверь 4">4</button></div>
+        <div class="cell"><span class="lab">Разрешение</span><i class="lamp g L" data-lamp="razr"></i><button class="pb gr js-tog" data-k="razr" aria-label="Разрешение открывания дверей пассажирами">Р</button></div>
+        <div class="cell"><span class="lab">1…4 Двери</span><i class="lamp" style="visibility:hidden"></i><button class="pb gr js-mom" data-k="doorsall" aria-label="Двери 1–4 все сразу">1–4</button></div>
+        <div class="cell cab2"><span class="lab">Кабина</span><i class="lamp y L" data-lamp="cab"></i><span class="pair"><button class="pb gr js-mom" data-k="cabopen" aria-label="Дверь кабины — открыть">◁▷</button><button class="pb rd js-mom" data-k="cabclose" aria-label="Дверь кабины — закрыть">▷◁</button></span></div>
       </div>
       <div class="rrow r3">
-        <div class="cell"><span class="lab">Стекло&shy;очиститель</span><button class="rot js-rot" data-k="wiper" data-n="3" aria-label="Стеклоочиститель"></button><span class="pn">0 · тихо · быстро</span></div>
-        <div class="cell"><span class="lab">Стекло&shy;омыватель</span><button class="pb bl js-mom" data-k="washer" aria-label="Стеклоомыватель">≋</button></div>
+        <div class="cell"><span class="lab">Стеклоочист.</span><button class="rot js-rot" data-k="wiper" data-n="3" aria-label="Стеклоочист."></button><span class="pn">0 · тихо · быстро</span></div>
+        <div class="cell"><span class="lab">Омыватель</span><button class="pb gr js-mom" data-k="washer" aria-label="Омыватель">≋</button></div>
         <div class="cell joyc"><span class="lab">Положение зеркал</span>
           <div class="joyw">
             <div class="cell"><button class="rot js-rot sm" data-k="jzsel" aria-label="Выбор зеркала: левое или правое"></button><span class="pn">Л · П</span></div>
@@ -508,38 +592,26 @@ body[data-car="1741"] [data-only="1742"],body[data-car="1742"] [data-only="1741"
       </div>
     </div>
 
-    <h2 class="zt">Двери</h2>
+    <h2 class="zt">Не нашёл на фото <small>— где они на 1742?</small></h2>
     <div class="panel">
-      <div class="doors d6">
-        <div class="cell"><span class="lab">Дверь 1</span><i class="lamp y L" id="q_lD1"></i><button class="pb gr js-tog" data-k="door1" aria-label="Дверь 1">1</button></div>
-        <div class="cell"><span class="lab">Дверь 2</span><i class="lamp y L" id="q_lD2"></i><button class="pb gr js-tog" data-k="door2" aria-label="Дверь 2">2</button></div>
-        <div class="cell"><span class="lab">Дверь 3</span><i class="lamp y L" id="q_lD3"></i><button class="pb gr js-tog" data-k="door3" aria-label="Дверь 3">3</button></div>
-        <div class="cell"><span class="lab">Дверь 4</span><i class="lamp y L" id="q_lD4"></i><button class="pb gr js-tog" data-k="door4" aria-label="Дверь 4">4</button></div>
-        <div class="cell"><span class="lab">Закрыть все</span><i class="lamp" style="visibility:hidden"></i><button class="pb rd js-mom" data-k="doorsclose" aria-label="Закрыть все двери">✕</button></div>
-        <div class="cell"><span class="lab">Разрешение</span><i class="lamp g L" id="q_lRz"></i><button class="pb gr js-tog" data-k="razr" aria-label="Разрешение открывания дверей пассажирами">Р</button></div>
-      </div>
-    </div>
-
-    <h2 class="zt">«Говорящий город»</h2>
-    <div class="panel">
-      <div class="inf">
-        <div class="infs" id="q_ggS"><span>—</span><span></span></div>
-        <div class="infb">
-          <div class="cell"><span class="lab">▲</span><button class="pb k js-mom" data-k="gg_up" aria-label="Говорящий город: маршрут вверх">▲</button></div>
-          <div class="cell"><span class="lab">▼</span><button class="pb k js-mom" data-k="gg_dn" aria-label="Говорящий город: маршрут вниз">▼</button></div>
-          <div class="cell"><span class="lab">Напр.</span><button class="pb k js-mom" data-k="gg_dir" aria-label="Говорящий город: направление">⇄</button></div>
-          <div class="cell"><span class="lab">ОК</span><button class="pb gr js-mom" data-k="gg_ok" aria-label="Говорящий город: подтвердить">ОК</button></div>
-        </div>
+      <div class="lgrid">
+        <div class="cell"><span class="lab">Габаритные огни</span><button class="rot js-rot" data-k="gab" aria-label="Габаритные огни"></button><span class="pn">0 · ВКЛ</span></div>
+        <div class="cell"><span class="lab">Освещение пульта</span><button class="rot js-rot" data-k="pultl" aria-label="Освещение пульта"></button><span class="pn">0 · ВКЛ</span></div>
+        <div class="cell"><span class="lab">Подсвет маршр. указателей</span><button class="rot js-rot" data-k="mu" aria-label="Подсвет маршр. указателей"></button><span class="pn">0 · ВКЛ</span></div>
+        <div class="cell"><span class="lab">Аншлаг «В парк»</span><button class="rot js-rot" data-k="anshl" aria-label="Аншлаг «В парк»"></button><span class="pn">0 · ВКЛ</span></div>
+        <div class="cell"><span class="lab">Вентилятор кабины</span><button class="rot js-rot" data-k="vent" aria-label="Вентилятор кабины"></button><span class="pn">0 · ВКЛ</span></div>
+        <div class="cell"><span class="lab">Оттормаж. РТ</span><button class="pb gr js-mom" data-k="rtoff" aria-label="Оттормаживание РТ">ОТ</button></div>
       </div>
     </div>
    </div>
 
-    <h2 class="zt"><span data-only="1741">Автоинформатор и микрофон</span><span data-only="1742">Информатор ТИС и микрофон</span></h2>
+   <div data-only="1741">
+    <h2 class="zt">Автоинформатор и микрофон</h2>
     <div class="panel">
       <div class="inf">
         <div class="infs" id="infS"><span>—</span><span></span></div>
         <div class="infb">
-          <div class="cell"><span class="lab"><span data-only="1741">Пит.</span><span data-only="1742">SD-карта</span></span><button class="pb k js-tog" data-k="inf_pwr" aria-label="Питание автоинформатора или SD-карта"><span data-only="1741">⏻</span><span data-only="1742">SD</span></button></div>
+          <div class="cell"><span class="lab">Пит.</span><button class="pb k js-tog" data-k="inf_pwr" aria-label="Питание автоинформатора">⏻</button></div>
           <div class="cell"><span class="lab">▲</span><button class="pb k js-mom" data-k="inf_up" aria-label="Маршрут вверх">▲</button></div>
           <div class="cell"><span class="lab">▼</span><button class="pb k js-mom" data-k="inf_dn" aria-label="Маршрут вниз">▼</button></div>
           <div class="cell"><span class="lab">ОК</span><button class="pb gr js-mom" data-k="inf_ok" aria-label="ОК">ОК</button></div>
@@ -547,6 +619,7 @@ body[data-car="1741"] [data-only="1742"],body[data-car="1742"] [data-only="1741"
         <div class="mic"><span class="lab">Микрофон</span><button class="pb k js-mom" data-k="mic" aria-label="Микрофон">🎤</button><span class="pn" id="tMic">нажать</span></div>
       </div>
     </div>
+   </div>
   </section>
 
   <section class="zone" data-tab="ctl" id="z-ctl">
@@ -560,10 +633,6 @@ body[data-car="1741"] [data-only="1742"],body[data-car="1742"] [data-only="1741"
       <div class="c2">
         <div class="panel">
           <div class="prow" data-only="1742">
-            <div class="cell"><span class="lab">Оттормаж. при юзе</span><button class="pb wt js-mom" data-k="antiyuz" aria-label="Оттормаживание при юзе">ЮЗ</button></div>
-            <div class="cell"><span class="lab">Мех. тормоз</span><button class="pb yl js-mom" data-k="mech" aria-label="Механический тормоз">МТ</button></div>
-            <div class="cell"><span class="lab">РТ</span><button class="pb rd js-mom" data-k="rtbtn" aria-label="Рельсовый тормоз">РТ</button></div>
-            <div class="cell"><span class="lab">Оттормаж. РТ</span><button class="pb gr js-mom" data-k="rtoff" aria-label="Оттормаживание РТ">ОТ</button></div>
             <div class="cell"><span class="lab">Тормозной кран</span><button class="rot js-rot" data-k="park" aria-label="Тормозной кран — стояночный тормоз"></button><span class="pn" id="q_tPark">заторможено</span></div>
           </div>
           <div class="prow" data-only="1741">
@@ -613,7 +682,7 @@ body[data-car="1741"] [data-only="1742"],body[data-car="1742"] [data-only="1741"
         </div>
         <div class="nvt">
           <div class="cell"><span class="lab">Свет в салоне</span><button class="rot js-rot" data-k="nv_salon" aria-label="Свет в салоне"></button><span class="pn">0 · ВКЛ</span></div>
-          <div class="cell"><span class="lab">СЭКОП</span><button class="rot js-rot" data-k="nv_sekop" aria-label="СЭКОП"></button><span class="pn">0 · ВКЛ</span></div>
+          <div class="cell" data-only="1741"><span class="lab">СЭКОП</span><button class="rot js-rot" data-k="nv_sekop" aria-label="СЭКОП"></button><span class="pn">0 · ВКЛ</span></div>
           <div class="cell" data-only="1741"><span class="lab">ТИС</span><button class="rot js-rot" data-k="nv_tis" aria-label="ТИС"></button><span class="pn">0 · ВКЛ</span></div>
         </div>
       </div>
@@ -648,11 +717,10 @@ body[data-car="1741"] [data-only="1742"],body[data-car="1742"] [data-only="1741"
     <h3>Откуда что и что додумано (1742)</h3>
     <ul>
       <li>Порядок — «Типовая приёмка трамвайного вагона», только пункты для 71-134А «Соло» (ЛМ-99АВН). Пропущенные пункты названы в итогах раздела.</li>
-      <li>Что горит и что на экране — по памятке «Приёмка вагона ЛМ-99 (чергос)»: РТ и наружный звонок после НВЦ, зуммер без напряжения на ТП, зелёная «KU», «АХ», «ВПР»/«НАЗ», разряд АБ на экране с минусом.</li>
-      <li>Монитор нарисован по фото экранов 1742. Пульт нарисован условно — фото пульта пока нет.</li>
-      <li>«На „0“ — выбег („В0“)», удерживающий тормоз у стоящего вагона, кнопка «РТ» с фиксацией до «Оттормаживания РТ» — допущения тренажёра.</li>
-      <li>Пункты «1а. Вкл. РН» и «1б. Провер. Звонок вод.» дописаны в памятке от руки — тренажёр их спрашивает.</li>
-      <li>Пункт про верёвку возврата каретки — только для токоприёмника ТПБ-00.00. Время закачки воздуха ускорено.</li>
+      <li>Пульт и монитор нарисованы по фото кабины 1742. Тумблеры, которых на фото не нашлось (габариты, освещение пульта, подсвет маршрутных указателей, аншлаг, вентилятор, «Оттормаживание РТ»), — в группе «Не нашёл на фото».</li>
+      <li>Что горит — по памятке «Приёмка вагона ЛМ-99 (чергос)»: РТ и наружный звонок после НВЦ, зуммер без напряжения на ТП, «АХ», «ВПР»/«НАЗ», разряд АБ на экране с минусом. «КС» тренажёр зажигает, когда на ТП есть напряжение (в памятке это зелёная «KU»).</li>
+      <li>Догадки тренажёра: «Растормаживание» — это «оттормаживание при юзе»; трансляция идёт через «ИСКРА-02»; у «Говорящего города» ▲ — маршрут, ◀ — направление; лампа без таблички у окна — «отопление кабины: полное»; «В0» — выбег; кнопка «Рельс. тормоз» держит РТ до «Оттормаживания РТ».</li>
+      <li>Токоприёмник — Белова: пункты «на крюке» и «верёвка возврата каретки» (для ТПБ-00.00) оставлены. Время закачки воздуха ускорено.</li>
     </ul>
   </div>
   <p class="notes"><a href="#1741" data-car-link="1741">Вагон 1741 (ЭПРО)</a> · <a href="#1742" data-car-link="1742">Вагон 1742 (Чергос)</a></p>
@@ -688,7 +756,7 @@ const OKRS = {
 };
 const OKR = () => OKRS[CAR];
 const MOM = ['avpusk', 'antiyuz', 'mech', 'zvonok', 'sand', 'sfary', 'washer', 'tpdown', 'mic', 'avdu1on', 'avdu1off', 'avdu2on', 'avdu2off', 'vklupr', 'doorsclose', 'inf_up', 'inf_dn', 'inf_ok', 'sv1', 'sv2', 'sv3', 'sv4',
-  'rtbtn', 'rtoff', 'jz_u', 'jz_d', 'jz_l', 'jz_r', 'gg_up', 'gg_dn', 'gg_dir', 'gg_ok'];
+  'rtbtn', 'rtoff', 'jz_u', 'jz_d', 'jz_l', 'jz_r', 'gg_up', 'gg_dn', 'gg_dir', 'gg_ok', 'vyklupr', 'doorsall', 'cabopen', 'cabclose', 'inf_play', 'nolab'];
 const ROT3 = { otsal: 0, otkab: 0, fary: 0, povor: 1, upzerk: 1, wiper: 0 };          // трёхпозиционные и их «выключено»
 const C0 = { ab: false, nvc: false, key: false, pedal: false, park: false, rev: 0, pos: 0,
   brk_rn: false, brk_mk: false, brk_bpn: false, brk_os1: false, brk_os2: false, brk_kal: false,
@@ -697,7 +765,8 @@ const C0 = { ab: false, nvc: false, key: false, pedal: false, park: false, rev: 
   fary: 0, povor: 1, avar: false, wiper: false, vent: false, door1: false, door2: false, door3: false, door4: false, cock: 'open', inf_pwr: false, rope: 0 };
 for (const k of MOM) C0[k] = false;
 // 1742: тормозной кран «заторможено», фары двухпозиционные, стеклоочиститель 0 · тихо · быстро, свои тумблеры
-const C0_42 = { park: true, fary: false, wiper: 0, kal1: false, kal2: false, transl: false, pultl: false, mu: false, anshl: false, razr: false, jzsel: false };
+const C0_42 = { park: true, fary: false, faryd: false, wiper: 0, kal1: false, kal2: false, transl: false, pultl: false, mu: false, anshl: false, razr: false, jzsel: false,
+  strelka: 0, avmt: false, blokh: false, otklks: false, cabdoor: false };
 
 // ---------- состояние вагона ----------
 function fresh() {
@@ -743,11 +812,25 @@ function derive41() {
 }
 
 const infReady = () => S.c.ab && S.inf.on && S.t - S.inf.t > 2800;
-const micReady = () => (C42() ? S.c.ab && S.c.nvc && S.c.transl : infReady());
+const micReady = () => infReady();
+function ggSet() { if (S.gg.idx > 0 && S.gg.dir > 0) { S.gg.ok = true; if (!S.fl.gg) log('«Говорящий город»: маршрут ' + ROUTES[S.gg.idx] + ', направление ' + (S.gg.dir === 1 ? 'прямое' : 'обратное')); S.fl.gg = true; } }
 const jzAll = () => ['L', 'R'].every((m) => ['u', 'd', 'l', 'r'].every((x) => S.jz[m][x]));
+function infLines(d) {
+  const inf = S.inf, c42 = C42(); let a = '—', b = '';
+  if (d.nv && inf.on) {
+    if (S.t - inf.t < 2800) { a = c42 ? 'ИСКРА-02: ЧТЕНИЕ SD' : 'ЗАГРУЗКА…'; b = '▮'.repeat(1 + Math.floor((S.t - inf.t) / 400)); }
+    else if (S.mic.st === 3) { a = 'МИКРОФОН'; b = 'ГОВОРИТЕ ' + '▮'.repeat(1 + (Math.floor(S.t / 150) % 6)); }
+    else if (S.mic.st === 1) { a = 'МИКРОФОН'; b = 'ПОДОЖДИТЕ…'; }
+    else if (S.mic.st === 2) { a = 'МИКРОФОН ГОТОВ'; b = 'ЗАЖМИТЕ И ГОВОРИТЕ'; }
+    else if (c42) { a = 'МАРШРУТ № ' + ROUTES[inf.idx]; b = inf.ok ? (S.inf.say && S.t - S.inf.say < 2500 ? '▶ ОСТАНОВКА' : 'ГОТОВ') : '▲ ▼, ВЫБОР'; }
+    else { a = 'МАРШРУТ ' + ROUTES[inf.idx]; b = inf.ok ? 'ГОТОВ' : '▲ ▼ ВЫБОР, ОК'; }
+  }
+  return [a, b];
+}
+const micLab = () => (S.mic.st === 4 ? 'работает ✓' : S.mic.st === 2 ? 'зажми и скажи' : S.mic.st === 3 ? 'говори…' : 'нажать');
 function micPress(v) {
   const m = S.mic;
-  if (!micReady()) { if (v) note(C42() ? 'Микрофон работает при включённом переключателе «Трансляция».' : 'Микрофон работает через автоинформатор — сначала включи его и дождись загрузки.'); return; }
+  if (!micReady()) { if (v) note(C42() ? 'Микрофон работает через речевой информатор «ИСКРА-02» — включи его и дождись загрузки.' : 'Микрофон работает через автоинформатор — сначала включи его и дождись загрузки.'); return; }
   if (v) { if (m.st === 0 || m.st === 4) { m.st = 1; m.t = S.t; } else if (m.st === 2) { m.st = 3; m.dn = S.t; } }
   else if (m.st === 3) {
     if (S.t - m.dn >= 1500) { m.st = 4; S.fl.micOk = true; log('🎤 Микрофон работает — в салоне слышно'); }
@@ -783,8 +866,26 @@ function apply(k, v) {
     case 'jz_u': case 'jz_d': case 'jz_l': case 'jz_r':
       if (v) { if (c.ab && c.nvc) { const m = c.jzsel ? 'R' : 'L'; S.jz[m][k[3]] = true; log('Зеркало ' + (m === 'L' ? 'левое' : 'правое') + ' — ' + { u: 'вверх', d: 'вниз', l: 'влево', r: 'вправо' }[k[3]]); if (jzAll()) S.fl.jz = true; } else note('Нет питания НВЦ.'); }
       break;
-    case 'gg_up': case 'gg_dn': if (v && c.ab && c.nvc) { S.gg.idx = (S.gg.idx + (k === 'gg_up' ? 1 : ROUTES.length - 1)) % ROUTES.length; S.gg.ok = false; } break;
-    case 'gg_dir': if (v && c.ab && c.nvc) { S.gg.dir = S.gg.dir === 1 ? 2 : 1; S.gg.ok = false; } break;
+    case 'gg_up': case 'gg_dn': if (v && c.ab && c.nvc) { S.gg.idx = (S.gg.idx + (k === 'gg_up' ? 1 : ROUTES.length - 1)) % ROUTES.length; S.gg.ok = false; if (C42()) ggSet(); } break;
+    case 'gg_dir': if (v && c.ab && c.nvc) { S.gg.dir = S.gg.dir === 1 ? 2 : 1; S.gg.ok = false; if (C42()) ggSet(); } break;
+    case 'vyklupr': if (v && S.upr) { S.upr = false; log('«ВЫКЛ. управл.» — цепь управления отключена'); } break;
+    case 'doorsall':
+      if (v) {
+        if (!c.ab || !c.nvc || c.dooroff) note('Двери не работают: нет питания НВЦ.');
+        else if (c.door1 || c.door2 || c.door3 || c.door4) { c.door1 = c.door2 = c.door3 = c.door4 = false; snd('doorClose'); log('«1…4 Двери» — двери закрыты'); }
+        else { let n = 0; for (let i = 0; i < 4; i++) if (!S.dblk[i]) { c['door' + (i + 1)] = true; S.fl['o' + (i + 1)] = true; n++; } if (n) { snd('doorOpen'); log('«1…4 Двери» — двери открыты'); } }
+      }
+      break;
+    case 'cabopen': case 'cabclose':
+      if (v) { if (!c.ab || !c.nvc) note('Нет питания НВЦ.'); else if (!!c.cabdoor !== (k === 'cabopen')) { c.cabdoor = k === 'cabopen'; snd(c.cabdoor ? 'doorOpen' : 'doorClose'); log('Дверь кабины ' + (c.cabdoor ? 'открыта' : 'закрыта')); } }
+      break;
+    case 'inf_play': if (v && infReady() && S.inf.ok) { S.inf.say = S.t; log('«ИСКРА-02»: объявление остановки'); } break;
+    case 'nolab': if (v) note('Красная кнопка без таблички («кк» от руки): что она делает, тренажёр пока не знает.'); break;
+    case 'strelka': log('Стрелка: ' + (v === -1 ? 'перевод без тока' : v === 1 ? 'перевод с током' : '0')); break;
+    case 'avmt': log('«Авария МТ» — ' + (v ? 'ВКЛ' : '0')); break;
+    case 'blokh': log('Блокировка: ' + (v ? 'дверей при V>0' : 'хода')); break;
+    case 'otklks': log(v ? 'Сигнализация напряжения КС отключена' : 'Сигнализация напряжения КС включена'); break;
+    case 'faryd': log('Фары: ' + (v ? 'дальний свет' : 'ближний свет')); break;
     case 'gg_ok': if (v && c.ab && c.nvc) { if (S.gg.idx > 0 && S.gg.dir > 0) { S.gg.ok = true; S.fl.gg = true; log('«Говорящий город»: маршрут ' + ROUTES[S.gg.idx] + ', направление ' + (S.gg.dir === 1 ? 'прямое' : 'обратное')); } else note('Выбери маршрут кнопками ▲ ▼ и направление кнопкой ⇄.'); } break;
     case 'rope': if (v === -1 && S.tp > 0) S.tpLower = true; break;
     case 'tpdown': if (v) { if (c.ab && c.nvc) { if (S.tp > 0) S.tpLower = true; } else note('Кнопка без НВЦ не работает — опусти верёвкой.'); } break;
@@ -849,10 +950,9 @@ function trans(d) {
     else log(d.mkRun ? 'МК работает' : 'МК остановился');
   }
   if (c42) {
-    if (d.lampBPN !== P.lampBPN) log(d.lampBPN ? 'Горят красные «БПН» и «Заряд АБ»' : 'Лампы «БПН» и «Заряд АБ» погасли');
-    if (d.lampKU !== P.lampKU) log(d.lampKU ? 'Загорелась зелёная «KU» — на токоприёмнике напряжение' : 'Лампа «KU» погасла');
-    if (d.lampP6 !== P.lampP6 && d.upr && P.upr) log(d.lampP6 ? 'Загорелась «Давление < 6»' : 'Лампа «Давление < 6» погасла');
-    if (d.mechL !== P.mechL && d.upr && P.upr) log(d.mechL ? 'Загорелись «Мех. тормоз 1–4»' : 'Лампы «Мех. тормоз 1–4» погасли');
+    if (d.lampBPN !== P.lampBPN) log(d.lampBPN ? 'Горит «БПН авария»' : 'Лампа «БПН авария» погасла');
+    if (d.lampKU !== P.lampKU) log(d.lampKU ? 'Загорелась «КС» — на токоприёмнике напряжение' : 'Лампа «КС» погасла');
+    if (d.mechL !== P.mechL && d.upr && P.upr) log(d.mechL ? 'Монитор: тормоза ①–④ красные' : 'Монитор: тормоза ①–④ погасли');
   } else {
     if (d.pw && P.pw && d.lampBPN !== P.lampBPN) log(d.lampBPN ? 'Загорелась лампа «Авария БПН»' : 'Лампа «Авария БПН» погасла');
     if (d.pw && P.pw && d.lampKS !== P.lampKS) log(d.lampKS ? 'Загорелась лампа «КС»' : 'Лампа «КС» погасла');
@@ -1209,15 +1309,15 @@ function derive42() {
   const mechL = pw && upr && (c.park || (cmd && c.pos !== 0));
   const shoes = pw && (!upr || c.pos === -8 || S.rtL);                 // рельсовый тормоз
   const bell = (pw && !upr) || (reg && c.rev === -1) || (pw && c.zvonok);
-  const buzz = pw && upr && !hv;                                       // зуммер: на ТП нет напряжения
+  const buzz = pw && upr && !hv && !c.otklks;                          // зуммер: на ТП нет напряжения («Откл. сигн. напр. КС» глушит)
   const mkRun = pw && hv && c.brk_mk && (c.avpusk || (c.komp && S.ak));
   let load = 0;
   if (nv) load += 4.2;
   if (pw) {
     load += 2.4; if (upr) load += 1.8; if (shoes) load += 112;
-    if (c.fary) load += 9; if (c.sfary) load += 6; if (c.gab) load += 2.2; if (c.cabl) load += 1.5; if (c.pultl) load += 0.6; if (c.mu) load += 1.6; if (c.anshl) load += 0.8;
+    if (c.fary) load += c.faryd ? 13 : 9; if (c.sfary) load += 6; if (c.gab) load += 2.2; if (c.cabl) load += 1.5; if (c.pultl) load += 0.6; if (c.mu) load += 1.6; if (c.anshl) load += 0.8;
     if (c.zerk) load += 4; if (c.wiper) load += c.wiper === 2 ? 4 : 3; if (c.washer) load += 2; if (c.vent) load += 3; if (c.avar || c.povor !== 1) load += 1.5;
-    if (c.transl) load += 0.8; if (bell) load += 1.2; if (c.sand) load += 3; if (c.kal1 || c.kal2) load += 1.2; if (c.razr) load += 0.3;
+    if (bell) load += 1.2; if (c.sand) load += 3; if (c.otkab) load += 1.2; if (c.razr) load += 0.3;
   }
   if (nv) { if (c.nv_salon) load += 9; if (c.nv_sekop) load += 2.4; if (S.inf.on) load += 1.2; }
   if (ax) load += 225;
@@ -1225,10 +1325,10 @@ function derive42() {
   const sag = shoes ? Math.min(0.5, ((S.t - S.loadT) / 1000) * 0.04) : 0;
   const uAB = !nv ? 0 : bpnOn ? 28.2 - 0.003 * load : 25.2 - 0.04 * Math.min(load, 130) - 0.02 * Math.max(0, load - 130) - sag;
   const iAB = !nv ? 0 : bpnOn ? -chg : load;                           // внутри: разряд с плюсом; на экране Чергоса — наоборот
-  const heat = { s1: pw && hv && c.otsal >= 1 && c.brk_os1, s2: pw && hv && c.otsal === 2 && c.brk_os2, k1: pw && hv && c.kal1 && c.brk_kal, k2: pw && hv && c.kal2 && c.brk_kal };
+  const heat = { s1: pw && hv && c.otsal >= 1 && c.brk_os1, s2: pw && hv && c.otsal === 2 && c.brk_os2, k1: pw && c.otkab >= 1, k2: pw && hv && c.otkab === 2 && c.brk_kal };
   return { nv, pw, hv, powerOK, bpnOn, upr, shoes, doorsOpen, reg, trac, block, ax, cmd, stop, mechL, bell, beep: buzz || block, beepNo: false, beepOb: buzz, mkRun, load,
     uAB, iAB, iBPN: bpnOn ? load + chg : 0, uKS: hv ? 550 : 0, uPT: powerOK, iTD: trac ? (ax ? 115 : 40 + 30 * c.pos) : 0, heat,
-    lampKS: false, lampBPN: nv && !bpnOn, lampZar: nv && !bpnOn, lampKU: pw && hv, lampP6: pw && upr && S.vd < 6, lampDal: pw && c.sfary,
+    lampKS: false, lampBPN: nv && !bpnOn, lampZar: nv && !bpnOn, lampKU: pw && hv, lampP6: pw && upr && S.vd < 6, lampDal: pw && (c.sfary || (c.fary && c.faryd)),
     blinkL: pw && (c.avar || c.povor === 0), blinkR: pw && (c.avar || c.povor === 2) };
 }
 const posTxt42 = () => (S.c.pos === 0 ? 'В0' : POSN(S.c.pos));
@@ -1242,12 +1342,12 @@ const LOOKV42 = {
   U_PT: (d) => 'Напряжение ПТАД: ' + (d.uPT ? '516 и 528 В' : '0 В — РН не включён или ТП опущен'),
   I_TD: (d) => 'Ток ПТАД 1 и 2: ' + fx(d.iTD, 0) + ' А',
   SPD: () => 'Скорость: ' + fx(S.speed, 0) + ' км/ч',
-  lamp_bpn: (d) => (d.lampBPN ? 'Горят красные «БПН» и «Заряд АБ» — БПН не работает' : '«БПН» и «Заряд АБ» не горят — БПН работает'),
-  lamp_ku: (d) => (d.lampKU ? 'Зелёная «KU» горит — на токоприёмнике есть напряжение' : '«KU» не горит — на токоприёмнике нет напряжения'),
-  lamp_p6: (d) => (d.lampP6 ? '«Давление < 6» горит — давление ниже 6 кгс/см²' : '«Давление < 6» не горит'),
-  lamp_mech: (d) => (d.mechL ? '«Мех. тормоз 1–4» горят — тормоза тележек наложены' : '«Мех. тормоз 1–4» не горят'),
-  stop: (d) => (d.stop ? '«Стоп-сигнал» горит — тормоз включён' : '«Стоп-сигнал» не горит'),
-  lamp_up: (d) => (d.blinkL || d.blinkR ? 'Зелёная «УП» мигает — работают указатели поворота' : '«УП» не горит'),
+  lamp_bpn: (d) => (d.lampBPN ? 'Горит «БПН авария» — БПН не работает' : '«БПН авария» не горит — БПН работает'),
+  lamp_ks: (d) => (d.lampKU ? '«КС» горит — на токоприёмнике есть напряжение' : '«КС» не горит — на токоприёмнике нет напряжения'),
+  lamp_dal: (d) => (d.lampDal ? '«Дальн. свет» горит' : '«Дальн. свет» не горит'),
+  lamp_mech: (d) => (d.mechL ? 'Тормоза ①–④ на мониторе красные — тормоза тележек наложены' : 'Тормоза ①–④ на мониторе не горят'),
+  stop: (d) => (d.stop ? '«Стоп» горит — тормоз включён' : '«Стоп» не горит'),
+  lamp_up: (d) => (d.blinkL || d.blinkR ? '«УП» мигает — работают указатели поворота' : '«УП» не горит'),
   buzzer: (d) => (d.beep ? (d.block ? 'Пищит: двери открыты — ход заблокирован' : 'Пищит зуммер: на токоприёмнике нет напряжения') : 'Тишина — не пищит'),
   nd: () => 'Манометр НД: ' + fx(S.nd) + ' кгс/см²',
   vd: () => 'Манометр ВД: ' + fx(S.vd) + ' кгс/см²',
@@ -1261,11 +1361,13 @@ const LOOKV42 = {
 const Q = (id, no, t, h, x) => Object.assign({ id, no, t, h: h || '', chk: true }, x || {});
 const TC = (p) => ({ id: 'ut' + p, no: 4, t: 'Контроллер — Т' + p, h: p === 1 ? 'На мониторе — номер позиции («Т1», «Т2»…), горит «Стоп-сигнал».' : '', w: 'pos', exp: posIs(-p) });
 const XC = (p) => ({ id: 'ux' + p, no: 7, t: 'Контроллер — Х' + p, h: p === 1 ? 'На мониторе — «Х1», «Х2»… «Стоп-сигнал» гаснет. ТП опущен — вагон не едет.' : '', w: 'pos', exp: posIs(p) });
-const NV42 = ['otsal', 'zerk', 'gab', 'cabl', 'pultl', 'mu', 'avar', 'transl', 'kal1', 'kal2', 'anshl', 'vent', 'fary', 'povor', 'sfary', 'zvonok', 'inf_pwr', 'inf_up', 'inf_dn', 'inf_ok', 'mic',
-  'door1', 'door2', 'door3', 'door4', 'doorsclose', 'razr', 'wiper', 'washer', 'jz_u', 'jz_d', 'jz_l', 'jz_r', 'jzsel', 'gg_up', 'gg_dn', 'gg_dir', 'gg_ok', 'nv_sekop', 'nv_salon', 'zpost'];
+const NV42 = ['otsal', 'otkab', 'zerk', 'gab', 'cabl', 'pultl', 'mu', 'avar', 'anshl', 'vent', 'fary', 'faryd', 'povor', 'sfary', 'zvonok', 'inf_pwr', 'inf_up', 'inf_dn', 'inf_ok', 'inf_play', 'mic',
+  'door1', 'door2', 'door3', 'door4', 'doorsall', 'doorsclose', 'razr', 'cabopen', 'cabclose', 'wiper', 'washer', 'jz_u', 'jz_d', 'jz_l', 'jz_r', 'jzsel', 'gg_up', 'gg_dn', 'gg_dir', 'gg_ok', 'nv_sekop', 'nv_salon', 'zpost',
+  'strelka', 'avmt', 'blokh', 'otklks', 'nolab'];
 const offish = (e) => NV42.includes(e.k) && offOk(e.k, e.v);
-const LIGHTS42 = NV42.filter((k) => !['otsal', 'kal1', 'kal2', 'door1', 'door2', 'door3', 'door4'].includes(k));
-const allowV42 = (e) => { const s = open()[0]; return !!(s && s.ks && s.ks.includes(e.k)) || offish(e) || /^brk_(os|kal)/.test(e.k); };
+const HARM42 = ['strelka', 'avmt', 'blokh', 'otklks', 'nolab', 'faryd', 'inf_play', 'cabopen', 'cabclose', 'jzsel', 'gg_up', 'gg_dir'];
+const LIGHTS42 = NV42.filter((k) => !['otsal', 'otkab', 'door1', 'door2', 'door3', 'door4', 'doorsall'].includes(k));
+const allowV42 = (e) => { const s = open()[0]; return !!(s && s.ks && s.ks.includes(e.k)) || offish(e) || HARM42.includes(e.k) || /^brk_(os|kal)/.test(e.k); };
 const allowC42 = (e) => LIGHTS42.includes(e.k) || offish(e) || (isDoor(e) && e.v === false);
 const allowP42 = (e) => allowC42(e) || /^sv\d$/.test(e.k);
 const NVS = (id, no, t, ks, done, auto, h) => ({ id, no, t, ks, w: ks[0], done, auto, h: h || '' });
@@ -1297,7 +1399,7 @@ const SECTIONS_1742 = [
     outro: 'П. 10 «Кондиционер» — только у 71-152 и 71-153.',
     steps: [
       Q('l0', 0, 'Нет запрещающих плакатов и рабочих, на путь не подано напряжение', 'Рабочих нет под вагоном, в салоне и на крыше.'),
-      Q('l1', 1, 'Токоприёмник опущен, на крюке', '«На крюке» — для ТПЛ и ТПБ-00.00.'),
+      Q('l1', 1, 'Токоприёмник опущен, на крюке', '«На крюке» — для ТПЛ и ТПБ-00.00; у 1742 токоприёмник Белова.'),
       Q('l2', 2, 'Рама токоприёмника без перекосов'),
       Q('l3', 3, 'Шунты токоприёмника', 'Наличие, без повреждений, износ по сечению не более 25%.'),
       Q('l4', 4, 'Наличие усов'),
@@ -1305,7 +1407,7 @@ const SECTIONS_1742 = [
       Q('l6', 6, 'Каретка токоприёмника', 'Без перекосов, не завалена.'),
       Q('l7', 7, 'Кареточные пружины'),
       Q('l8', 8, 'Верёвка токоприёмника', 'Для ТПЛ, ТПБ-00.00, СБК-3М.'),
-      Q('l9', 9, 'Верёвка привода возврата каретки', 'Только у токоприёмника ТПБ-00.00.', { badge: 'для ТПБ-00.00' }),
+      Q('l9', 9, 'Верёвка привода возврата каретки', 'Для ТПБ-00.00 — у 1742 токоприёмник Белова.'),
       Q('l11', 11, 'Софитные огни и маршрутный указатель — соответствуют'),
       Q('l12', 12, 'Лобовое стекло — целое и чистое'),
       Q('l13', 13, 'Стеклоочиститель и стеклоомыватель'),
@@ -1389,7 +1491,7 @@ const SECTIONS_1742 = [
       Q('b6', 6, 'Скребок (зимой)'),
       Q('b7', 7, 'Веник (зимой)'),
       Q('b8', 8, 'Верёвка токоприёмника', 'Без потёртостей, узлов, надрывов; износ по сечению не более 25%. Для ТПЛ, ТПБ-00.00, СБК-3М.'),
-      Q('b9', 9, 'Верёвка привода возврата каретки', 'Только у токоприёмника ТПБ-00.00.', { badge: 'для ТПБ-00.00' }),
+      Q('b9', 9, 'Верёвка привода возврата каретки', 'Для ТПБ-00.00 — у 1742 токоприёмник Белова.'),
       Q('b10', 10, 'Кресло водителя — регулируется'),
       Q('b11', 11, 'Контроллер водителя — без механических заеданий'),
       Q('b12', 12, 'Высоковольтные автоматы — без механических заеданий', 'Проверять в диэлектрических перчатках!'),
@@ -1406,57 +1508,57 @@ const SECTIONS_1742 = [
   { id: 'v42', no: '4.', title: 'Включение вагона 71-134А «Соло»', short: '4. Включение вагона', allow: allowV42,
     outro: 'П. 3 «Кнопка „Диагностика“» — только у вагонов с ЭПРО, у Чергоса её нет.',
     steps: [
-      { id: 'k1', no: 1, t: 'Включить разъединитель АБ', h: 'Шкаф ВВ, рукоятка вверх. На пульте загораются красные «БПН» и «Заряд АБ», монитор начинает загрузку.', w: 'ab', exp: ev('ab', true), done: () => S.c.ab, auto() { S.c.ab = true; S.mon = 'main'; }, res: 'АБ подключена: горят «БПН» и «Заряд АБ», монитор загружается' },
+      { id: 'k1', no: 1, t: 'Включить разъединитель АБ', h: 'Шкаф ВВ, рукоятка вверх. Загорается «БПН авария», монитор начинает загрузку.', w: 'ab', exp: ev('ab', true), done: () => S.c.ab, auto() { S.c.ab = true; S.mon = 'main'; }, res: 'АБ подключена: горит «БПН авария», монитор загружается' },
       { id: 'k2', no: 2, wait: true, t: 'Дождаться загрузки главного монитора', h: 'Пингвины, потом синий экран «ЧЕРГОС», потом главный экран.', w: 'mon', done: () => S.mon !== 'off' && S.mon !== 'boot', res: 'Монитор загрузился' },
       { id: 'k4', no: 4, t: 'Напряжение на клеммах АБ — не меньше 22 В', h: 'Нажми на маленький прибор с батарейкой под спидометром — напряжение бортовой сети. (П. 3 «Диагностика» — только у ЭПРО.)', w: 'U_AB', look: { tg: ['U_AB'], ok: (d) => d.uAB >= 22 && !S.c.nvc, say: 'норма, не меньше 22 В', not: 'нужно не меньше 22 В' } },
       { id: 'k5', no: 5, t: 'Включить НВЦ', h: 'Сразу срабатывает рельсовый тормоз (РТ) и звенит наружный звонок — РТ нагружает АБ.', w: 'nvc', exp: ev('nvc', true), done: () => S.c.nvc, auto() { S.c.nvc = true; S.loadT = S.t - 6000; }, res: 'Сработал РТ, звенит наружный звонок — АБ под нагрузкой' },
       { id: 'k6a', no: 6, g: 'load', t: 'Под нагрузкой: напряжение — не меньше 18 В', gh: 'Прибор с батарейкой и строка «Ток АКБ, А» внизу слева. У Чергоса разряд — с минусом: около −120 А.', w: 'U_AB', look: { tg: ['U_AB'], ok: (d) => d.shoes && d.uAB >= 18, say: 'норма, не меньше 18 В', not: 'под нагрузкой нужно не меньше 18 В' } },
       { id: 'k6b', no: 6, g: 'load', t: 'Под нагрузкой: ток разряда 80–150 А', w: 'I_AB', look: { tg: ['I_AB'], ok: (d) => d.shoes && d.iAB >= 80 && d.iAB <= 150, say: 'норма, разряд 80–150 А', not: 'нужен разряд 80–150 А' } },
-      { id: 'k7', no: 7, t: 'Нажать «Включение управления»', h: 'РТ и звонок отключаются. Пищит зуммер — на токоприёмнике нет напряжения. Загораются красные «Мех. тормоз 1–4», «Стоп-сигнал», «Давление < 6».', w: 'vklupr', exp: ev('vklupr', true), done: () => S.upr, auto() { S.upr = true; }, res: 'РТ и звонок отключились, пищит зуммер' },
+      { id: 'k7', no: 7, t: 'Нажать «Включение управления»', h: 'Зелёная «ВКЛ управл.» — слева от контроллера. РТ и звонок отключаются. Пищит зуммер — на токоприёмнике нет напряжения. Горит «Стоп», на мониторе красные тормоза ①–④.', w: 'vklupr', exp: ev('vklupr', true), done: () => S.upr, auto() { S.upr = true; }, res: 'РТ и звонок отключились, пищит зуммер' },
       { id: 'k8', no: 8, t: 'Окрик: «Вагон № 1742, путь № 3, поднимаю токоприёмник»', h: 'Кнопка «📢 Окрик» — в строке ламп.', w: 'okrik', exp: ev('okrik', 'tp'), res: 'Окрик подан' },
-      { id: 'k9', no: 9, t: 'Поднять токоприёмник — плавно, без резкого отпускания верёвки', h: 'Держи «▲ Поднять», пока полоз не прижмётся к проводу. Загорается зелёная «KU», зуммер замолкает.', w: 'rope', exp: ev('rope', 1), done: () => S.tp >= 1, auto() { S.tp = 1; }, res: 'ТП у провода: зелёная «KU», зуммер замолчал' },
+      { id: 'k9', no: 9, t: 'Поднять токоприёмник — плавно, без резкого отпускания верёвки', h: 'Держи «▲ Поднять», пока полоз не прижмётся к проводу. Загорается «КС», зуммер замолкает.', w: 'rope', exp: ev('rope', 1), done: () => S.tp >= 1, auto() { S.tp = 1; }, res: 'ТП у провода: загорелась «КС», зуммер замолчал' },
       { id: 'k10a', no: 10, g: 'brk', t: 'Автомат «БПН»', gh: 'Высоковольтные автоматы — на шкафу ВВ, в диэлектрических перчатках. РН пока не трогаем — его включают при подготовке к пуску.', w: 'brk_bpn', exp: ev('brk_bpn', true), done: () => S.c.brk_bpn, auto() { S.c.brk_bpn = true; S.bpnT = S.t - 90000; } },
       { id: 'k10b', no: 10, g: 'brk', t: 'Автомат «МК»', w: 'brk_mk', exp: ev('brk_mk', true), done: () => S.c.brk_mk, auto() { S.c.brk_mk = true; } },
       { id: 'k10c', no: 10, g: 'brk', t: 'Автомат «Отопл. 1»', w: 'brk_os1', exp: ev('brk_os1', true), done: () => S.c.brk_os1, auto() { S.c.brk_os1 = true; } },
       { id: 'k10d', no: 10, g: 'brk', t: 'Автомат «Калорифер»', w: 'brk_kal', exp: ev('brk_kal', true), done: () => S.c.brk_kal, auto() { S.c.brk_kal = true; } },
       { id: 'k10e', no: 10, g: 'brk', opt: true, t: 'Автомат «Отопл. 2» — по сезону', w: 'brk_os2', exp: ev('brk_os2', true), done: () => S.c.brk_os2, auto() {} },
-      { id: 'k11a', no: 11, g: 'bpn', t: 'Лампа «БПН» погасла', gh: 'Вместе с ней гаснет «Заряд АБ». БПН делает из 550 В 26–30 В; ток заряда не регламентирован. «Ток АКБ» теперь с плюсом — АБ заряжается.', w: 'lamp_bpn', look: { tg: ['lamp_bpn'], ok: (d) => !d.lampBPN, say: 'БПН работает', not: 'лампа горит' } },
+      { id: 'k11a', no: 11, g: 'bpn', t: 'Лампа «БПН авария» погасла', gh: 'БПН делает из 550 В 26–30 В; ток заряда не регламентирован. «Ток АКБ» на мониторе теперь с плюсом — АБ заряжается.', w: 'lamp_bpn', look: { tg: ['lamp_bpn'], ok: (d) => !d.lampBPN, say: 'БПН работает', not: 'лампа горит' } },
       { id: 'k11b', no: 11, g: 'bpn', t: 'Напряжение — 26–30 В', w: 'U_AB', look: { tg: ['U_AB'], ok: (d) => d.bpnOn && d.uAB >= 26 && d.uAB <= 30, say: 'норма, 26–30 В', not: 'нужно 26–30 В' } },
       { id: 'k12', no: 12, t: 'Включить мотор-компрессор — тумблер «Компрессор»', h: 'Концевой кран пока открыт — воздух уходит через него.', w: 'komp', exp: ev('komp', true), done: () => S.c.komp, auto() { S.c.komp = true; }, res: 'МК заработал' },
       { id: 'k13', no: 13, t: 'Закрыть концевой кран — поперёк трубы', w: 'cock', exp: ev('cock', 'closed'), done: () => S.c.cock === 'closed', auto() { S.c.cock = 'closed'; } },
-      { id: 'k14', no: 14, wait: true, ff: true, t: 'Компрессор качает до 8 кгс/см², при 6 гаснет «Давление < 6»', h: 'Смотри манометры в строке ламп. Время ускорено.', w: 'vd', done: () => S.vd >= 7.95 && !S.ak, auto() { S.vd = 8; S.nd = 3; S.ak = false; S.mkSim = 232; }, res: 'ВД 8 — регулятор отключил МК' },
+      { id: 'k14', no: 14, wait: true, ff: true, t: 'Компрессор качает до 8 кгс/см² — по манометрам', h: 'Манометры «Давление: низкое · высокое» — справа, в тренажёре они ещё и в строке ламп. По типовой при 6 гаснет лампа «Давление < 6» — на пульте 1742 её не видно. Время ускорено.', w: 'vd', done: () => S.vd >= 7.95 && !S.ak, auto() { S.vd = 8; S.nd = 3; S.ak = false; S.mkSim = 232; }, res: 'ВД 8 — регулятор отключил МК' },
       { id: 'k15a', no: 15, t: 'Проверка регулятора давления: приоткрыть концевой кран', w: 'cock', exp: ev('cock', 'half'), done: () => S.c.cock === 'half' || S.akStart },
       { id: 'k15b', no: 15, wait: true, ff: true, t: 'Давление падает — при 6 кгс/см² МК должен включиться сам', w: 'vd', done: () => S.akStart, auto() { S.akStart = true; }, res: 'МК включился сам — регулятор работает' },
       { id: 'k15c', no: 15, badge: 'по смыслу', t: 'Закрыть концевой кран', h: 'Регулятор работает — кран закрываем, МК докачает до 8.', w: 'cock', exp: ev('cock', 'closed'), done: () => S.c.cock === 'closed', auto() { S.c.cock = 'closed'; S.vd = 8; S.nd = 3; S.ak = false; } },
-      NVS('k16', 16, 'Проверка отопления салона', ['otsal'], () => !!S.fl.salHeat, () => { S.c.otsal = 1; S.fl.salHeat = true; }, 'Переключатель на пульте. Работает от 550 В — нужны ТП у провода и автомат «Отопл. 1».'),
+      NVS('k16', 16, 'Проверка отопления салона', ['otsal'], () => !!S.fl.salHeat, () => { S.c.otsal = 1; S.fl.salHeat = true; }, 'Переключатель «Отопление салона» — у окна слева, лампы над ним. Работает от 550 В — нужны ТП у провода и автомат «Отопл. 1».'),
       NVS('k17', 17, 'Проверка обогрева зеркал', ['zerk'], () => !!S.fl.zerk, () => { S.fl.zerk = true; }),
-      NVS('k18', 18, 'Включить габаритные огни', ['gab'], () => S.c.gab, () => { S.c.gab = true; S.fl.gab = true; }),
+      NVS('k18', 18, 'Включить габаритные огни', ['gab'], () => S.c.gab, () => { S.c.gab = true; S.fl.gab = true; }, 'Лампа «Габ огни» — у окна слева, а тумблер на фото пульта не нашёл — в тренажёре он в группе «Не нашёл на фото».'),
       NVS('k19', 19, 'Проверка освещения кабины', ['cabl'], () => !!S.fl.cabl, () => { S.fl.cabl = true; }),
-      NVS('k20', 20, 'Проверка освещения пульта', ['pultl'], () => !!S.fl.pultl, () => { S.fl.pultl = true; }),
-      NVS('k21', 21, 'Проверка подсвета маршрутных указателей', ['mu'], () => !!S.fl.mu, () => { S.c.mu = true; S.fl.mu = true; }),
-      NVS('k22', 22, 'Включить аварийную сигнализацию', ['avar'], () => !!S.fl.avar, () => { S.fl.avar = true; }, 'На пульте мигает зелёная «УП».'),
-      NVS('k23', 23, 'Включить трансляцию', ['transl'], () => S.c.transl, () => { S.c.transl = true; }),
-      NVS('k24', 24, 'Проверка калориферов кабины 1 и 2', ['kal1', 'kal2'], () => S.fl.kal1Heat && S.fl.kal2Heat, () => { S.fl.kal1Heat = S.fl.kal2Heat = true; }, 'Нужны ТП у провода и автомат «Калорифер».'),
-      NVS('k25', 25, 'Проверка подсвета аншлага «В парк»', ['anshl'], () => !!S.fl.anshl, () => { S.fl.anshl = true; }),
-      NVS('k26', 26, 'Проверка вентилятора кабины', ['vent'], () => !!S.fl.vent, () => { S.fl.vent = true; }),
-      NVS('k27', 27, 'Включить фары', ['fary'], () => !!S.c.fary, () => { S.c.fary = true; S.fl.fary = true; }, 'Ближний свет. Дальний проверяют кнопкой «Сигнал фарами».'),
+      NVS('k20', 20, 'Проверка освещения пульта', ['pultl'], () => !!S.fl.pultl, () => { S.fl.pultl = true; }, 'Тумблер на фото пульта 1742 не нашёл — в тренажёре он в группе «Не нашёл на фото».'),
+      NVS('k21', 21, 'Проверка подсвета маршрутных указателей', ['mu'], () => !!S.fl.mu, () => { S.c.mu = true; S.fl.mu = true; }, 'Тумблер на фото пульта 1742 не нашёл — в тренажёре он в группе «Не нашёл на фото».'),
+      NVS('k22', 22, 'Включить аварийную сигнализацию', ['avar'], () => !!S.fl.avar, () => { S.fl.avar = true; }, 'Красная кнопка с треугольником — слева от монитора. Мигает «УП».'),
+      Object.assign(NVS('k23', 23, 'Включить трансляцию', ['inf_pwr'], () => S.inf.on, () => { S.c.inf_pwr = true; S.inf = { on: true, t: S.t - 9000, idx: 0, ok: false }; }, 'Отдельного тумблера на 1742 не видно: трансляция идёт через речевой информатор «ИСКРА-02» справа — кнопка ⏻ и микрофон на шнуре.'), { badge: 'на 1742 — ИСКРА-02' }),
+      NVS('k24', 24, 'Проверка калориферов кабины 1 и 2', ['otkab'], () => S.fl.kabSel && S.fl.kalHeat, () => { S.fl.kabSel = S.fl.kalHeat = true; }, 'На 1742 — переключатель «Отопление кабины» у окна слева: «обдув», потом «полное». Полное работает от 550 В — нужен автомат «Калорифер».'),
+      NVS('k25', 25, 'Проверка подсвета аншлага «В парк»', ['anshl'], () => !!S.fl.anshl, () => { S.fl.anshl = true; }, 'Тумблер на фото пульта 1742 не нашёл — в тренажёре он в группе «Не нашёл на фото».'),
+      NVS('k26', 26, 'Проверка вентилятора кабины', ['vent'], () => !!S.fl.vent, () => { S.fl.vent = true; }, 'Тумблер на фото пульта 1742 не нашёл — в тренажёре он в группе «Не нашёл на фото».'),
+      NVS('k27', 27, 'Включить фары', ['fary', 'faryd'], () => !!S.c.fary, () => { S.c.fary = true; S.fl.fary = true; }, 'Переключатель «ФАРЫ» — слева от контроллера. «Ближ. · дальн.» — на основном пульте.'),
       NVS('k28', 28, 'Включить указатели поворота — оба', ['povor'], () => S.fl.povL && S.fl.povR, () => { S.fl.povL = S.fl.povR = true; }),
-      NVS('k29', 29, 'Проверка сигнала фарами', ['sfary'], () => !!S.fl.sfary, () => { S.fl.sfary = true; }, 'Дальний свет — пока держишь кнопку.'),
+      NVS('k29', 29, 'Проверка сигнала фарами', ['sfary'], () => !!S.fl.sfary, () => { S.fl.sfary = true; }, 'Зелёная «Сигн. фарами» на основном пульте: дальний, пока держишь, — горит «Дальн. свет».'),
       NVS('k30', 30, 'Звонок', ['zvonok'], () => !!S.fl.zvonok, () => { S.fl.zvonok = true; }),
-      NVS('k31', 31, 'Работа ТИС: SD-карта в информатор, выбрать маршрут', ['inf_pwr', 'inf_up', 'inf_dn', 'inf_ok'], () => !!S.fl.inf, () => { S.c.inf_pwr = true; S.inf = { on: true, t: S.t - 9000, idx: 6, ok: true }; S.fl.inf = true; },
-        'Вставь SD-карту, дождись «МАРШРУТ № …», выбери ▲ ▼ и подтверди ОК — маршрут появится на указателях.'),
-      NVS('k32', 32, 'Работа трансляции: зажать «Микрофон» и сказать', ['mic', 'transl'], () => !!S.fl.micOk, () => { S.fl.micOk = true; S.mic.st = 4; }),
-      NVS('k33', 33, 'Работа дверей и их сигнализации — открыть и закрыть все 4', ['door1', 'door2', 'door3', 'door4', 'doorsclose', 'razr'],
+      NVS('k31', 31, 'Работа ТИС: выбрать маршрут на информаторе', ['inf_pwr', 'inf_up', 'inf_dn', 'inf_ok', 'inf_play'], () => !!S.fl.inf, () => { S.c.inf_pwr = true; S.inf = { on: true, t: S.t - 9000, idx: 6, ok: true }; S.fl.inf = true; },
+        '«ИСКРА-02»: ▲ ▼ — маршрут, «ВЫБОР» — подтвердить, маршрут появится на указателях. ▶ — объявить остановку.'),
+      NVS('k32', 32, 'Работа трансляции: зажать микрофон и сказать', ['mic'], () => !!S.fl.micOk, () => { S.fl.micOk = true; S.mic.st = 4; }, 'Микрофон на шнуре у «ИСКРА-02»: нажать, дождаться «микрофон готов», зажать и говорить.'),
+      NVS('k33', 33, 'Работа дверей и их сигнализации — открыть и закрыть все 4', ['door1', 'door2', 'door3', 'door4', 'doorsall', 'doorsclose', 'razr', 'cabopen', 'cabclose'],
         () => S.fl.o1 && S.fl.o2 && S.fl.o3 && S.fl.o4 && !(S.c.door1 || S.c.door2 || S.c.door3 || S.c.door4), () => { S.fl.o1 = S.fl.o2 = S.fl.o3 = S.fl.o4 = true; }),
       NVS('k34', 34, 'Работа стеклоочистителя — тихо и быстро', ['wiper'], () => S.fl.wip1 && S.fl.wip2, () => { S.fl.wip1 = S.fl.wip2 = true; }),
       NVS('k35', 35, 'Работа стеклоомывателя', ['washer'], () => !!S.fl.washer, () => { S.fl.washer = true; }),
       NVS('k36', 36, 'Джойстик «Положение зеркал»: левое и правое — вверх, вниз, влево, вправо', ['jz_u', 'jz_d', 'jz_l', 'jz_r', 'jzsel'], () => jzAll(),
         () => { for (const m of ['L', 'R']) for (const x of ['u', 'd', 'l', 'r']) S.jz[m][x] = true; S.fl.jz = true; }, 'Переключатель «Л · П» выбирает зеркало.'),
-      NVS('k37', 37, '«Говорящий город»: настроить маршрут и направление', ['gg_up', 'gg_dn', 'gg_dir', 'gg_ok'], () => !!S.fl.gg, () => { S.gg = { idx: 6, dir: 1, ok: true }; S.fl.gg = true; }, 'Маршрут — ▲ ▼, направление — ⇄, подтвердить — ОК.'),
-      NVS('k38', 38, 'Работа СЭКОП', ['nv_sekop'], () => !!S.fl.nv_sekop, () => { S.c.nv_sekop = true; S.fl.nv_sekop = true; }, 'Тумблер «СЭКОП» на шкафу — в салоне загораются валидаторы.'),
+      NVS('k37', 37, '«Говорящий город»: настроить маршрут и направление', ['gg_up', 'gg_dir'], () => !!S.fl.gg, () => { S.gg = { idx: 6, dir: 1, ok: true }; S.fl.gg = true; }, 'Пульт водителя «Говорящий город» — над панелью слева, две кнопки: ▲ — маршрут, ◀ — направление (что какая кнопка делает — догадка тренажёра).'),
+      NVS('k38', 38, 'Работа СЭКОП', ['nv_sekop'], () => !!S.fl.nv_sekop, () => { S.c.nv_sekop = true; S.fl.nv_sekop = true; }, 'Пульт СЭКОП с клавиатурой — у окна слева, красная кнопка ⏻. В салоне загораются валидаторы.'),
       { id: 'k39a', no: 39, g: 'vv', t: 'ОТКЛ «Компрессор»', gh: 'Сначала выключить высоковольтных потребителей — и только потом опускать ТП.', w: 'komp', exp: ev('komp', false), done: () => !S.c.komp, auto() { S.c.komp = false; } },
       { id: 'k39b', no: 39, g: 'vv', t: 'Отопление салона — «0»', w: 'otsal', exp: (e) => e.k === 'otsal' && e.v < S.c.otsal, done: () => S.c.otsal === 0, auto() { S.c.otsal = 0; } },
-      { id: 'k39c', no: 39, g: 'vv', t: 'Калориферы 1 и 2 — ОТКЛ', w: 'kal1', exp: (e) => (e.k === 'kal1' || e.k === 'kal2') && e.v === false, done: () => !S.c.kal1 && !S.c.kal2, auto() { S.c.kal1 = S.c.kal2 = false; } },
+      { id: 'k39c', no: 39, g: 'vv', t: 'Отопление кабины — «0»', w: 'otkab', exp: (e) => e.k === 'otkab' && e.v < S.c.otkab, done: () => S.c.otkab === 0, auto() { S.c.otkab = 0; } },
       { id: 'k40', no: 40, t: 'Опустить токоприёмник — верёвкой', w: 'rope', exp: lower, done: () => S.tp <= 0, auto() { S.tp = 0; S.tpLower = false; }, res: 'Токоприёмник опущен' },
     ] },
   { id: 'c42', no: '5.', title: 'Проверка цепей управления', short: '5. Цепи управления', allow: allowC42,
@@ -1469,26 +1571,26 @@ const SECTIONS_1742 = [
       { id: 'u3d', no: 3, t: 'Реверсор — «0»', w: 'rev', exp: revTo(0) },
       { id: 'u3e', no: 3, t: 'Реверсор — «вперёд»', w: 'rev', exp: revTo(1), auto() { S.c.rev = 1; } },
       TC(1), TC(2), TC(3), TC(4), TC(5), TC(6), TC(7),
-      { id: 'u5', no: 5, t: 'Кнопка «Оттормаживание при юзе» — вагон оттормаживается', h: 'Нажми, пока контроллер на тормозной позиции: «Стоп-сигнал» гаснет.', w: 'antiyuz', exp: (e) => e.k === 'antiyuz' && e.v === true && S.c.pos < 0 && S.c.pos > -8 },
+      { id: 'u5', no: 5, t: 'Кнопка «Оттормаживание при юзе» — вагон оттормаживается', h: 'На пульте 1742, похоже, это зелёная «Растормаживание» рядом с «Мехтормоз». Нажми, пока контроллер на тормозной позиции: «Стоп» гаснет.', w: 'antiyuz', exp: (e) => e.k === 'antiyuz' && e.v === true && S.c.pos < 0 && S.c.pos > -8 },
       { id: 'u6', no: 6, t: 'Контроллер на «Т8» — срабатывает рельсовый тормоз', w: 'pos', exp: posIs(-8), res: 'На Т8 сработал РТ' },
       { id: 'u7z', no: 7, t: 'Контроллер — на «0»', h: 'Дальше — ходовые позиции.', w: 'pos', exp: toward(0), done: () => S.c.pos === 0 },
       XC(1), XC(2), XC(3), XC(4), XC(5), XC(6), XC(7),
-      { id: 'u8', no: 8, t: 'Кнопка «Мех. тормоз» — вагон затормаживается', h: 'Нажми, пока контроллер на ходовой позиции: загорается «Стоп-сигнал».', w: 'mech', exp: (e) => e.k === 'mech' && e.v === true && S.c.pos > 0 },
+      { id: 'u8', no: 8, t: 'Кнопка «Мех. тормоз» — вагон затормаживается', h: 'Красная «Мехтормоз» на основном пульте. Нажми, пока контроллер на ходовой позиции: загорается «Стоп».', w: 'mech', exp: (e) => e.k === 'mech' && e.v === true && S.c.pos > 0 },
       { id: 'u9', no: 9, t: 'Контроллер на «0»', w: 'pos', exp: toward(0), done: () => S.c.pos === 0, auto() { S.c.pos = 0; } },
-      { id: 'u10', no: 10, t: 'Рельсовый тормоз от кнопки на пульте — «РТ»', h: 'РТ срабатывает и держится.', w: 'rtbtn', exp: ev('rtbtn', true), done: () => S.rtL, auto() { S.rtL = true; }, res: 'Сработал РТ' },
-      { id: 'u11', no: 11, t: 'Кнопка «Оттормаживание РТ»', w: 'rtoff', exp: ev('rtoff', true), auto() { S.rtL = false; }, res: 'РТ отключился' },
+      { id: 'u10', no: 10, t: 'Рельсовый тормоз от кнопки на пульте', h: 'Большая кнопка «Рельс. тормоз» на основном пульте. РТ срабатывает и держится.', w: 'rtbtn', exp: ev('rtbtn', true), done: () => S.rtL, auto() { S.rtL = true; }, res: 'Сработал РТ' },
+      { id: 'u11', no: 11, t: 'Кнопка «Оттормаживание РТ»', h: 'Кнопки с такой табличкой на фото пульта 1742 нет — в тренажёре она в группе «Не нашёл на фото».', w: 'rtoff', exp: ev('rtoff', true), auto() { S.rtL = false; }, res: 'РТ отключился' },
       { id: 'u12', no: 12, t: 'РТ от педали безопасности: отпустить педаль', h: 'Управление отключается — срабатывает РТ, звенит звонок.', w: 'pedal', exp: ev('pedal', false), res: 'РТ сработал от педали, звенит звонок' },
       { id: 'u13a', no: 13, t: 'Снова нажать педаль', w: 'pedal', exp: ev('pedal', true), done: () => S.c.pedal, auto() { S.c.pedal = true; } },
       { id: 'u13', no: 13, t: 'Кнопка «Включение управления»', w: 'vklupr', exp: ev('vklupr', true), done: () => S.upr, auto() { S.upr = true; }, res: 'Управление включено, РТ отключился' },
       { id: 'u14', no: 14, t: 'Педаль песочницы', h: 'Нажать и отпустить — проверяют по звуку.', w: 'sand', exp: ev('sand', true), auto() { S.sand = true; }, res: 'Песок сыплется' },
-      { id: 'u15a', no: 15, t: 'Стояночный тормоз: тормозной кран — «расторможено»', h: 'Лампы «Мех. тормоз 1–4» гаснут.', w: 'park', exp: ev('park', false) },
-      { id: 'u15b', no: 15, t: 'Тормозной кран — «заторможено»', h: 'Лампы «Мех. тормоз 1–4» загораются. Так и оставить: на автономном ходу вагон должен стоять.', w: 'park', exp: ev('park', true), done: () => S.c.park, auto() { S.c.park = true; } },
-      { id: 'u16a', no: 16, g: 'av1', t: 'ВКЛ АВДУ-1', gh: 'Зелёные кнопки слева от монитора. На мониторе гаснет надпись «АВДУ».', w: 'avdu1on', exp: ev('avdu1on', true), done: () => S.avdu[0], auto() { S.avdu[0] = true; } },
+      { id: 'u15a', no: 15, t: 'Стояночный тормоз: тормозной кран — «расторможено»', h: 'На мониторе тормоза ①–④ гаснут.', w: 'park', exp: ev('park', false) },
+      { id: 'u15b', no: 15, t: 'Тормозной кран — «заторможено»', h: 'На мониторе тормоза ①–④ снова красные. Так и оставить: на автономном ходу вагон должен стоять.', w: 'park', exp: ev('park', true), done: () => S.c.park, auto() { S.c.park = true; } },
+      { id: 'u16a', no: 16, g: 'av1', t: 'ВКЛ АВДУ-1', gh: 'Зелёные «ВКЛ АВДУ1» и «ВКЛ АВДУ2» — слева от контроллера. На мониторе гаснет надпись «АВДУ».', w: 'avdu1on', exp: ev('avdu1on', true), done: () => S.avdu[0], auto() { S.avdu[0] = true; } },
       { id: 'u16b', no: 16, g: 'av1', t: 'ВКЛ АВДУ-2', w: 'avdu2on', exp: ev('avdu2on', true), done: () => S.avdu[1], auto() { S.avdu[1] = true; } },
       { id: 'u16c', no: 16, t: 'Надпись «АВДУ» на мониторе погасла', h: 'Окно сообщений внизу монитора; в таблице слева — точки у «АВДУ».', w: 'scr_avdu', look: { tg: ['scr_avdu'], ok: () => S.avdu[0] && S.avdu[1], say: 'АВДУ включены', not: 'надпись ещё горит' } },
-      { id: 'u16d', no: 16, g: 'av0', t: 'ОТКЛ АВДУ-1', gh: 'Красные кнопки. Надпись «АВДУ» появляется снова.', w: 'avdu1off', exp: ev('avdu1off', true), done: () => !S.avdu[0], auto() { S.avdu[0] = false; } },
+      { id: 'u16d', no: 16, g: 'av0', t: 'ОТКЛ АВДУ-1', gh: 'Красные «ВЫКЛ АВДУ1» и «ВЫКЛ АВДУ2». Надпись «АВДУ» появляется снова.', w: 'avdu1off', exp: ev('avdu1off', true), done: () => !S.avdu[0], auto() { S.avdu[0] = false; } },
       { id: 'u16e', no: 16, g: 'av0', t: 'ОТКЛ АВДУ-2', w: 'avdu2off', exp: ev('avdu2off', true), done: () => !S.avdu[1], auto() { S.avdu[1] = false; } },
-      { id: 'u18', no: 18, t: 'Автономный ход: включить «Движение при обесточке»', h: 'П. 17 — проверка автономного хода. На мониторе появляется «АХ». Тормозной кран — «заторможено».', w: 'avtohod', exp: ev('avtohod', true), done: () => S.c.avtohod, auto() { S.c.avtohod = true; } },
+      { id: 'u18', no: 18, t: 'Автономный ход: включить «Движение при обесточке»', h: 'П. 17 — проверка автономного хода. На 1742 это переключатель «Автоном. ход» слева от контроллера. На мониторе появляется «АХ». Тормозной кран — «заторможено».', w: 'avtohod', exp: ev('avtohod', true), done: () => S.c.avtohod, auto() { S.c.avtohod = true; } },
       { id: 'u19', no: 19, t: 'Контроллер на «Х1»', h: 'Реверсор — «вперёд». На стояночном тормозе вагон не едет, но ток идёт.', w: 'pos', exp: posIs(1), auto() { S.c.pos = 1; } },
       { id: 'u20', no: 20, t: 'Контроль по амперметрам групп ТАД — есть ток', h: 'Левые приборы монитора — ток ПТАД. Разряд АБ — около 230 А.', w: 'I_TD', look: { tg: ['I_TD', 'I_AB'], ok: (d) => d.trac && d.iTD > 50, say: 'ток есть', not: 'тока нет' } },
       { id: 'u21', no: 21, t: 'Контроллер на «0»', w: 'pos', exp: toward(0), done: () => S.c.pos === 0, auto() { S.c.pos = 0; } },
@@ -1531,7 +1633,7 @@ const SECTIONS_1742 = [
     outro: '✎ От руки в памятке: «1а. Вкл. РН» и «1б. Провер. Звонок вод.».',
     steps: [
       { id: 'p1a', no: 1, t: 'Окрик: «Вагон № 1742, путь № 3, поднимаю токоприёмник»', h: 'П. 1 — поднять токоприёмник с окриком, если был опущен.', w: 'okrik', exp: ev('okrik', 'tp'), res: 'Окрик подан' },
-      { id: 'p1b', no: 1, t: 'Поднять токоприёмник — плавно', w: 'rope', exp: ev('rope', 1), done: () => S.tp >= 1, auto() { S.tp = 1; }, res: 'ТП у провода: «KU», зуммер замолчал' },
+      { id: 'p1b', no: 1, t: 'Поднять токоприёмник — плавно', w: 'rope', exp: ev('rope', 1), done: () => S.tp >= 1, auto() { S.tp = 1; }, res: 'ТП у провода: «КС», зуммер замолчал' },
       { id: 'p1v', no: '1а', badge: 'от руки', t: 'Включить автомат «РН»', h: 'Дописано в памятке от руки. РН — реле напряжения: после него на ПТАД (левые приборы монитора) появляется напряжение.', w: 'brk_rn', exp: ev('brk_rn', true), done: () => S.c.brk_rn, auto() { S.c.brk_rn = true; } },
       { id: 'p1g1', no: '1б', g: 'sv', badge: 'от руки', t: 'Звонок водителю — дверь 1', gh: 'Дописано в памятке от руки, перенесено из осмотра салона (п. 27). Вагон → «Салон», нажми кнопку у каждой двери — в кабине звенит.', w: 'sv1', done: () => S.sv[0], auto() { S.sv[0] = true; } },
       { id: 'p1g2', no: '1б', g: 'sv', t: 'Звонок водителю — дверь 2', w: 'sv2', done: () => S.sv[1], auto() { S.sv[1] = true; } },
@@ -1544,7 +1646,7 @@ const SECTIONS_1742 = [
       { id: 'p5', no: 5, t: 'Включить реверсор — «вперёд»', h: 'На мониторе — «ВПР».', w: 'rev', exp: revTo(1), done: () => S.c.rev === 1, auto() { S.c.rev = 1; } },
       Q('p6', 6, 'Убедиться, что на пути нет людей и предметов', 'Вагон → «Спереди».', { w: 'view' }),
       { id: 'p7', no: 7, t: 'Подать предупредительный звонок', w: 'zvonok', exp: ev('zvonok', true) },
-      { id: 'p8', no: 8, t: 'Снять вагон со стояночного тормоза — тормозной кран «расторможено»', h: 'Лампы «Мех. тормоз 1–4» гаснут.', w: 'park', exp: ev('park', false), done: () => !S.c.park, auto() { S.c.park = false; } },
+      { id: 'p8', no: 8, t: 'Снять вагон со стояночного тормоза — тормозной кран «расторможено»', h: 'На мониторе тормоза ①–④ гаснут.', w: 'park', exp: ev('park', false), done: () => !S.c.park, auto() { S.c.park = false; } },
       { id: 'p9', no: 9, t: 'Контроллер на «Х1» — вагон трогается', w: 'pos', exp: posIs(1), done: () => run.hits.has('p9') && S.speed > 0.5, auto() { S.c.pos = 1; S.speed = 4; }, res: 'Вагон тронулся' },
     ] },
 ];
@@ -1559,7 +1661,7 @@ function why42(e) {
   if (k === 'brk_rn' && v && sec !== 'pusk42') return 'РН включают при подготовке к пуску — пункт «1а», дописан от руки.';
   if (k === 'rope' && v === 1 && sec === 'v42' && !run.hits.has('k8')) return 'Сначала окрик: «…поднимаю токоприёмник».';
   if (k === 'rope' && v === 1 && sec === 'pusk42' && !run.hits.has('p1a')) return 'Сначала окрик: «…поднимаю токоприёмник».';
-  if (lower(e) && sec === 'v42') return c.komp || c.otsal || c.kal1 || c.kal2 ? 'Сначала выключи высоковольтных потребителей — компрессор, отопление, калориферы!' : 'Токоприёмник опускают в конце включения — п. 40.';
+  if (lower(e) && sec === 'v42') return c.komp || c.otsal || c.otkab === 2 ? 'Сначала выключи высоковольтных потребителей — компрессор, отопление салона и кабины!' : 'Токоприёмник опускают в конце включения — п. 40.';
   if (k === 'ab' && v === false) return 'Разъединитель АБ сейчас не выключают.';
   if (k === 'nvc' && v === false) return 'НВЦ сейчас не выключают.';
   if (k === 'cock' && v === 'open') return 'Открытый концевой кран выпускает воздух из системы.';
@@ -1848,23 +1950,27 @@ function renderMonC(dt) {
 // ---------- пульт 1742: лампы и табло ----------
 function init42() {
   const q = (EL.q = {});
-  for (const id of ['lBPN', 'lZAR', 'lKU', 'lSTP', 'lP6', 'lUP', 'lBZ', 'lGab', 'lOs', 'lK1', 'lK2', 'lTr', 'lPl', 'lD1', 'lD2', 'lD3', 'lD4', 'lRz', 'jzT', 'ggS', 'tPark']) q[id] = document.getElementById('q_' + id);
-  q.lM = [1, 2, 3, 4].map((i) => document.getElementById('q_lM' + i));
-  q.ggA = q.ggS.children[0]; q.ggB = q.ggS.children[1];
+  for (const id of ['tKey', 'jzT', 'ggS', 'tPark', 'infS', 'tMic', 'sek']) q[id] = document.getElementById('q_' + id);
+  q.lamps = $$('[data-lamp]').map((el) => [el, el.dataset.lamp]);
+  q.ggA = q.ggS.children[0]; q.ggB = q.ggS.children[1]; q.infA = q.infS.children[0]; q.infB = q.infS.children[1];
 }
 function render42(d, c, L) {
-  const q = EL.q;
-  L(q.lBPN, d.lampBPN); L(q.lZAR, d.lampZar); L(q.lKU, d.lampKU); q.lM.forEach((x) => L(x, d.mechL)); L(q.lSTP, d.stop); L(q.lP6, d.lampP6);
-  L(q.lUP, (d.blinkL || d.blinkR) && BL()); L(q.lBZ, d.beep && Math.floor(S.t / 260) % 2 === 0);
-  L(q.lGab, d.pw && c.gab); L(q.lOs, d.heat.s1); L(q.lK1, d.heat.k1); L(q.lK2, d.heat.k2); L(q.lTr, d.pw && c.transl); L(q.lPl, d.pw && c.pultl); L(q.lRz, d.pw && c.razr);
-  for (let i = 1; i <= 4; i++) L(q['lD' + i], d.pw && c['door' + i]);
+  const q = EL.q, bl = BL();
+  const LV = { ks: d.lampKU, dal: d.lampDal, up: (d.blinkL || d.blinkR) && bl, bpn: d.lampBPN, stop: d.stop, bz: d.beep && Math.floor(S.t / 260) % 2 === 0,
+    gab: d.pw && c.gab, os1: d.heat.s1, os2: d.heat.s2, ok1: d.heat.k1 && c.otkab === 1, ok2: d.heat.k2,
+    d1: d.pw && c.door1, d2: d.pw && c.door2, d3: d.pw && c.door3, d4: d.pw && c.door4, razr: d.pw && c.razr, cab: d.pw && c.cabdoor };
+  for (const [el, k] of q.lamps) L(el, LV[k]);
+  setT(q.tKey, c.key ? 'повёрнут' : 'вынут');
   const ar = { u: '↑', d: '↓', l: '←', r: '→' };
   const jt = ['L', 'R'].map((m) => `<b>${m === 'L' ? 'Л' : 'П'}${(m === 'R') === !!c.jzsel ? '◂' : ''}</b>` + ['u', 'd', 'l', 'r'].map((x) => `<i${S.jz[m][x] ? ' class="ok"' : ''}>${ar[x]}</i>`).join('')).join(' ');
   if (q.jzT._h !== jt) { q.jzT._h = jt; q.jzT.innerHTML = jt; }
   const g = S.gg, on = d.pw;
-  setT(q.ggA, on ? 'МАРШРУТ ' + (g.idx ? ROUTES[g.idx] : '—') : '—');
-  setT(q.ggB, on ? 'НАПРАВЛ. ' + (g.dir ? (g.dir === 1 ? 'ПРЯМОЕ' : 'ОБРАТНОЕ') : '—') + (g.ok ? ' ✓' : '') : '');
+  setT(q.ggA, on ? 'МАРШРУТ ' + (g.idx ? ROUTES[g.idx] : '—') : '');
+  setT(q.ggB, on ? 'НАПРАВЛ. ' + (g.dir ? (g.dir === 1 ? 'ПРЯМОЕ' : 'ОБРАТНОЕ') : '—') : '');
   q.ggS.classList.toggle('on', on);
+  const [a, b] = infLines(d); setT(q.infA, a); setT(q.infB, b); q.infS.classList.toggle('on', d.nv && S.inf.on); setT(q.tMic, micLab());
+  setT(q.sek, d.nv && c.nv_sekop ? (new Date().toTimeString().slice(0, 5) + '  1742') : '');
+  q.sek.parentNode.classList.toggle('on', d.nv && c.nv_sekop);
   setT(q.tPark, c.park ? 'заторможено' : 'расторможено');
 }
 let SECTIONS = SECTIONS_1741;
@@ -2273,7 +2379,7 @@ function renderCar() {
     o.tis.textContent = tisOn ? route || '—' : '';
     if (c42) o.tisBg.setAttribute('fill', muLit ? '#2a2412' : '#121416');
     o.gab.forEach((g) => g.setAttribute('fill', d.pw && c.gab ? (rear ? '#ff4a3d' : '#fffbe6') : '#8c8f90'));
-    const lit = rear ? d.stop : d.pw && (c.fary > 0 || c.sfary), dal = !rear && d.pw && (c.fary === 2 || c.sfary);
+    const lit = rear ? d.stop : d.pw && (c.fary > 0 || c.sfary), dal = !rear && d.pw && (c.fary === 2 || c.sfary || (c42 && c.fary && c.faryd));
     o.hl.forEach((h) => h.setAttribute('fill', lit ? (rear ? '#ff4a3d' : '#fff8d6') : rear ? '#7d3934' : '#b9bec2'));
     o.glow.forEach((g) => { g.setAttribute('opacity', lit ? (dal ? 0.6 : 0.38) : 0); g.setAttribute('r', dal ? 34 : 22); });
     const bl = BL();
@@ -2407,7 +2513,7 @@ function renderCard() {
 function render(dt) {
   if (!D) D = derive();
   const d = D, c = S.c;
-  for (const el of EL.rot) { const k = el.dataset.k, n = +el.dataset.n || 2, v = c[k]; el.style.setProperty('--a', (n === 2 ? (v ? 45 : -45) : [-45, 0, 45][+v || 0]) + 'deg'); }
+  for (const el of EL.rot) { const k = el.dataset.k, n = +el.dataset.n || 2, v = c[k]; el.style.setProperty('--a', (n === 2 ? (v ? 45 : -45) : [-45, 0, 45][(+v || 0) - (+el.dataset.min || 0)]) + 'deg'); }
   for (const el of EL.tog) { const on = !!c[el.dataset.k]; el.classList.toggle('on', on); el.setAttribute('aria-pressed', on ? 'true' : 'false'); }
   for (const el of EL.mom) el.classList.toggle('pressed', !!c[el.dataset.k]);
   EL.rev.forEach((b) => b.classList.toggle('on', +b.dataset.v === c.rev));
@@ -2433,17 +2539,12 @@ function render(dt) {
   EL.tTP.textContent = S.tp >= 1 ? 'ТП у провода' : S.tp <= 0 ? 'ТП опущен' : S.tpLower ? 'ТП опускается' : 'ТП поднимается';
   EL.bTP.style.width = (S.tp * 100).toFixed(0) + '%'; EL.ropeP.style.width = (c.rope === 1 ? S.tp * 100 : 0).toFixed(0) + '%';
   EL.ctrlRows.forEach((r) => r.classList.toggle('cur', +r.dataset.v === c.pos));
-  const inf = S.inf; let a = '—', b = '';
-  if (d.nv && inf.on) {
-    if (S.t - inf.t < 2800) { a = 'ЗАГРУЗКА…'; b = '▮'.repeat(1 + Math.floor((S.t - inf.t) / 400)); }
-    else if (S.mic.st === 3) { a = 'МИКРОФОН'; b = 'ГОВОРИТЕ ' + '▮'.repeat(1 + (Math.floor(S.t / 150) % 6)); }
-    else if (S.mic.st === 1) { a = 'МИКРОФОН'; b = 'ПОДОЖДИТЕ…'; }
-    else if (S.mic.st === 2) { a = 'МИКРОФОН ГОТОВ'; b = 'ЗАЖМИТЕ И ГОВОРИТЕ'; }
-    else { a = 'МАРШРУТ ' + ROUTES[inf.idx]; b = inf.ok ? 'ГОТОВ' : '▲ ▼ ВЫБОР, ОК'; }
+  if (!C42()) {
+    const [a, b] = infLines(d);
+    if (EL.infA.textContent !== a) EL.infA.textContent = a; if (EL.infB.textContent !== b) EL.infB.textContent = b;
+    EL.infS.classList.toggle('on', d.nv && S.inf.on);
+    EL.tMic.textContent = micLab();
   }
-  if (EL.infA.textContent !== a) EL.infA.textContent = a; if (EL.infB.textContent !== b) EL.infB.textContent = b;
-  EL.infS.classList.toggle('on', d.nv && inf.on);
-  EL.tMic.textContent = S.mic.st === 4 ? 'работает ✓' : S.mic.st === 2 ? 'зажми и скажи' : S.mic.st === 3 ? 'говори…' : 'нажать';
   if (C42()) renderMonC(dt); else renderMon(dt);
   renderCar(); renderCard(); renderLog();
 }
@@ -2481,7 +2582,7 @@ function bind() {
     const b = e.target.closest && e.target.closest('.js-mom, .js-rope');
     if (b && (e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); act(b.dataset.k, b.classList.contains('js-rope') ? 1 : true); }
     const r = e.target.closest && e.target.closest('.js-rot');
-    if (r && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); const k = r.dataset.k, n = +r.dataset.n || 2; if (n === 2) act(k, e.key === 'ArrowRight'); else { const nv = clamp(S.c[k] + (e.key === 'ArrowRight' ? 1 : -1), 0, 2); if (nv !== S.c[k]) act(k, nv); } }
+    if (r && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); const k = r.dataset.k, n = +r.dataset.n || 2, mn = +r.dataset.min || 0; if (n === 2) act(k, e.key === 'ArrowRight'); else { const nv = clamp(S.c[k] + (e.key === 'ArrowRight' ? 1 : -1), mn, mn + 2); if (nv !== S.c[k]) act(k, nv); } }
     if (e.key === 'Escape' && !$('#sheet').hidden && !run.paused) closeSheet();
   });
   document.addEventListener('keyup', (e) => {
@@ -2495,7 +2596,7 @@ function bind() {
     if ((b = t.closest('.js-rot'))) {
       const k = b.dataset.k, n = +b.dataset.n || 2;
       if (n === 2) act(k, !S.c[k]);
-      else { const r = b.getBoundingClientRect(), dir = e.detail === 0 ? 1 : e.clientX < r.left + r.width / 2 ? -1 : 1; let nv = S.c[k] + dir; if (e.detail === 0 && nv > 2) nv = 0; nv = clamp(nv, 0, 2); if (nv !== S.c[k]) act(k, nv); }
+      else { const mn = +b.dataset.min || 0, r = b.getBoundingClientRect(), dir = e.detail === 0 ? 1 : e.clientX < r.left + r.width / 2 ? -1 : 1; let nv = S.c[k] + dir; if (e.detail === 0 && nv > mn + 2) nv = mn; nv = clamp(nv, mn, mn + 2); if (nv !== S.c[k]) act(k, nv); }
       return;
     }
     if ((b = t.closest('.js-set'))) { const k = b.dataset.k, v = b.dataset.v; if (k === 'rev') revTo2(+v); else if (k === 'rope') act('rope', -1); else act(k, v); return; }
