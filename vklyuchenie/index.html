@@ -498,7 +498,8 @@ body[data-car="1741"] [data-only="1742"],body[data-car="1742"] [data-only="1741"
    <div data-only="1741">
     <h2 class="zt">Пульт: тумблеры</h2>
     <div class="panel">
-      <div class="lamps5">
+      <div class="lamps5 l6">
+        <div class="cell"><span class="lab">Стоп-сигнал</span><i class="lamp r" id="lSS2"></i></div>
         <div class="cell"><span class="lab">Габ. огни</span><i class="lamp w" id="lGab"></i></div>
         <div class="cell"><span class="lab">Отопл. салона 1</span><i class="lamp y" id="lOs1"></i></div>
         <div class="cell"><span class="lab">Отопл. салона 2</span><i class="lamp y" id="lOs2"></i></div>
@@ -798,6 +799,7 @@ body[data-car="1741"] [data-only="1742"],body[data-car="1742"] [data-only="1741"
       <li>Лампы по замечанию мастера: красная «Стоп» — стоп-сигнал, горит, пока контроллер на тормозной позиции. Четыре зелёные «ТЦ» — воздух в каждом тормозном цилиндре, загораются при полной остановке. При проверке блокировки хода на Х1 вагон не растормаживается.</li>
       <li>Каждую позицию контроллера сверяем с монитором — вагон должен принять каждую. Т7+ — не экстренное торможение, а позиция, на которой падают башмаки.</li>
       <li>(P) в кружке на мониторе — не стояночный тормоз: это знак, что вагон удерживается и растормозится только на «Х1». Кнопка стояночного тормоза на пульте подписана «СТ».</li>
+      <li>Лампа «Стоп-сигнал» есть и на пульте (первая в ряду ламп), и в строке ламп под карточкой. Где она на настоящем пульте 1741 — догадка: на фото пульта из памятки её не видно.</li>
       <li>Реле напряжения (РН): тренажёр показывает только то, что в памятке, — после РН гаснет «КС», замолкает обесточка, видно напряжение сети. Его настоящую задачу мастер объяснит отдельно.</li>
       <li>После проверки регулятора давления АК-11Б концевой кран закрывают обратно — иначе воздух так и будет уходить.</li>
       <li>При отключении «автоматы ВВ» и «ТП» на памятке от руки поменяны местами — тренажёр примет любой порядок.</li>
@@ -3725,7 +3727,7 @@ function render(dt) {
   if (C42()) render42(d, c, L);
   else {
     L(EL.lKS, d.lampKS); L(EL.lBPN, d.lampBPN); L(EL.lDAL, d.lampDal); L(EL.lBZ, d.beep && Math.floor(S.t / 260) % 2 === 0);
-    EL.lS.forEach((x) => L(x, d.air)); L(EL.lSS, d.stopSig);
+    EL.lS.forEach((x) => L(x, d.air)); L(EL.lSS, d.stopSig); L(EL.lSS2, d.stopSig);
     L(EL.lGab, d.pw && c.gab); L(EL.lOs1, d.heat.s1); L(EL.lOs2, d.heat.s2); L(EL.lOk1, d.heat.k1 && c.otkab === 1); L(EL.lOk2, d.heat.k2);
     L(EL.lD1, d.pw && c.door1); L(EL.lD2, d.pw && c.door2); L(EL.lD3, d.pw && c.door3); L(EL.lD4, d.pw && c.door4);
   }
@@ -3874,7 +3876,7 @@ function init() {
   buildMon(); buildMonC(); buildNV42(); buildCtrl(); setCar(CAR, true);
   EL.mND = miniGauge($('#mND')); EL.mVD = miniGauge($('#mVD'));
   for (const id of ['secT', 'prog', 'errc', 'bBack', 'bShow', 'bRe', 'stepT', 'stepH', 'chk', 'quiz', 'bFF', 'fb', 'lKS', 'lBPN', 'lDAL', 'lBZ', 'lGab', 'lOs1', 'lOs2', 'lOk1', 'lOk2', 'lD1', 'lD2', 'lD3', 'lD4', 'tND', 'tVD', 'tMK', 'tKey', 'tPed', 'tTP', 'bTP', 'ropeP', 'infS', 'tMic']) EL[id] = document.getElementById(id);
-  EL.lS = ['lS1', 'lS2', 'lS3', 'lS4'].map((x) => document.getElementById(x)); EL.lSS = document.getElementById('lSS');
+  EL.lS = ['lS1', 'lS2', 'lS3', 'lS4'].map((x) => document.getElementById(x)); EL.lSS = document.getElementById('lSS'); EL.lSS2 = document.getElementById('lSS2');
   EL.rot = $$('.js-rot'); EL.tog = $$('.js-tog'); EL.mom = $$('.pb.js-mom, .pedal.js-mom'); EL.rev = $$('.rev button'); EL.cock = $$('.cock .seg button');
   EL.cockH = $('#cockH'); EL.snd = $$('#snd span[data-s]'); EL.ctrlRows = $$('#ctrl .pos'); EL.avar = $$('[data-k="avar"]');
   init42();
