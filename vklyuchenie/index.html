@@ -546,6 +546,7 @@ body[data-car="1741"] [data-only="1742"],body[data-car="1742"] [data-only="1741"
         <div class="cell"><span class="lab">Дверь 1</span><i class="lamp y L" id="lD1"></i><button class="pb gr js-tog" data-k="door1" aria-label="Дверь 1">1</button></div>
         <div class="cell"><span class="lab">Дверь 2</span><i class="lamp y L" id="lD2"></i><button class="pb gr js-tog" data-k="door2" aria-label="Дверь 2">2</button></div>
         <div class="cell"><span class="lab">Дверь 3</span><i class="lamp y L" id="lD3"></i><button class="pb gr js-tog" data-k="door3" aria-label="Дверь 3">3</button></div>
+        <div class="cell"><span class="lab">Дверь 4</span><i class="lamp y L" id="lD4"></i><button class="pb gr js-tog" data-k="door4" aria-label="Дверь 4">4</button></div>
         <div class="cell"><span class="lab">Закрыть все</span><i class="lamp" style="visibility:hidden"></i><button class="pb rd js-mom" data-k="doorsclose" aria-label="Закрыть все двери">✕</button></div>
       </div>
     </div>
@@ -683,7 +684,7 @@ body[data-car="1741"] [data-only="1742"],body[data-car="1742"] [data-only="1741"
           <div class="prow" data-only="1741">
             <div class="cell"><span class="lab">Антиюз</span><button class="pb wt js-mom" data-k="antiyuz" aria-label="Антиюз">АЮ</button></div>
             <div class="cell"><span class="lab">Мех. тормоз</span><button class="pb yl js-mom" data-k="mech" aria-label="Механический тормоз">МТ</button></div>
-            <div class="cell"><span class="lab">Стояночный тормоз</span><button class="pb rd js-tog" data-k="park" aria-label="Стояночный тормоз">(P)</button></div>
+            <div class="cell"><span class="lab">Стояночный тормоз</span><button class="pb rd js-tog" data-k="park" aria-label="Стояночный тормоз">СТ</button></div>
           </div>
         </div>
         <div class="panel">
@@ -783,7 +784,7 @@ body[data-car="1741"] [data-only="1742"],body[data-car="1742"] [data-only="1741"
       <li>Нажми на лампу или прибор — тренажёр скажет, что он сейчас показывает.</li>
       <li><b>↶ Назад</b> (в «Обучении») — вернуться на шаг назад: вагон станет таким, каким был перед последним сделанным шагом. Можно хоть до начала раздела. <b>⟲</b> — этот же раздел заново, с того места, где он начался.</li>
       <li>Сумка, внешний осмотр, кабина, салон и выезд «2 звонка — 3 рывка» у 1741 и 1742 одинаковые. Различаются только включение и проверка цепей — у каждого вагона по своей памятке.</li>
-      <li>Вкладка «Вагон» нарисована по фото 1741 и 1742: справа — передняя дверь и задняя двустворчатая, слева — дверь кабины. Кнопки дверей на рисунке: 1 — передняя дверь, 2 и 3 — створки задней. Это догадка — уточняем.</li>
+      <li>Вкладка «Вагон» нарисована по фото 1741 и 1742. Дверей у ЛМ-99 четыре: справа видны дверь 1 (передняя) и дверь 4 (задняя двустворчатая), а на месте дверей 2 и 3 — наклейки QR и «У». Тренажёр считает эти двери заглушенными — уточняем. В кабину 1741 входят через салон (дверь 1), у 1742 — отдельная дверь кабины с улицы.</li>
       <li>Реверсор переключается без звука. Звонок при «назад» — это звонковая сигнализация заднего хода, её проверяют (типовая, цепи управления, п. 3).</li>
     </ul>
   </div>
@@ -796,6 +797,7 @@ body[data-car="1741"] [data-only="1742"],body[data-car="1742"] [data-only="1741"
       <li>По совету мастера отопление салона (1-я и 2-я группы) и калорифер кабины (обдув стёкол, обдув ног) проверяются в «ВВ вспомогательной цепи» — они работают от 550 В. Регулятор давления — две проверки: на 8 кгс/см² отключает компрессор, на 6 включает.</li>
       <li>Лампы по замечанию мастера: красная «Стоп» — стоп-сигнал, горит, пока контроллер на тормозной позиции. Четыре зелёные «ТЦ» — воздух в каждом тормозном цилиндре, загораются при полной остановке. При проверке блокировки хода на Х1 вагон не растормаживается.</li>
       <li>Каждую позицию контроллера сверяем с монитором — вагон должен принять каждую. Т7+ — не экстренное торможение, а позиция, на которой падают башмаки.</li>
+      <li>(P) в кружке на мониторе — не стояночный тормоз: это знак, что вагон удерживается и растормозится только на «Х1». Кнопка стояночного тормоза на пульте подписана «СТ».</li>
       <li>Реле напряжения (РН): тренажёр показывает только то, что в памятке, — после РН гаснет «КС», замолкает обесточка, видно напряжение сети. Его настоящую задачу мастер объяснит отдельно.</li>
       <li>После проверки регулятора давления АК-11Б концевой кран закрывают обратно — иначе воздух так и будет уходить.</li>
       <li>При отключении «автоматы ВВ» и «ТП» на памятке от руки поменяны местами — тренажёр примет любой порядок.</li>
@@ -845,7 +847,7 @@ const fx = (x, n = 1) => (Math.round(x * 10 ** n) / 10 ** n).toFixed(n).replace(
 const NS = 'http://www.w3.org/2000/svg';
 const sv = (tag, at, par, txt) => { const e = document.createElementNS(NS, tag); if (at) for (const a in at) e.setAttribute(a, at[a]); if (txt != null) e.textContent = txt; if (par) par.appendChild(e); return e; };
 const mmss = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
-const CARS = { '1741': { sys: 'ЭПРО', doors: 3, boot: 2600 }, '1742': { sys: 'Чергос', doors: 4, boot: 3600 } };
+const CARS = { '1741': { sys: 'ЭПРО', doors: 4, boot: 2600 }, '1742': { sys: 'Чергос', doors: 4, boot: 3600 } };
 let CAR = '1741';
 const PUT = '3';
 const C42 = () => CAR === '1742';
@@ -887,7 +889,7 @@ function derive41() {
   const powerOK = hv && c.brk_rn, bpnOn = nv && hv && c.brk_bpn;
   const upr = S.upr && pw;
   const shoes = pw && (!upr || c.pos === -8);
-  const doorsOpen = c.door1 || c.door2 || c.door3;
+  const doorsOpen = c.door1 || c.door2 || c.door3 || c.door4;
   const reg = upr && c.key && c.pedal;
   const trac = reg && c.rev !== 0 && !c.park && !doorsOpen && c.pos > 0 && ((powerOK && S.avdu[0] && S.avdu[1]) || c.avtohod);
   const block = reg && c.rev !== 0 && c.pos > 0 && doorsOpen;
@@ -1222,7 +1224,7 @@ const revTo = (v) => (e) => (e.k === 'rev' && e.v === v ? (D.reg ? true : 'Ре�
 const offOk = (k, v) => (k in ROT3 ? Math.abs(v - ROT3[k]) < Math.abs(S.c[k] - ROT3[k]) : v === false);
 const LIGHTS = ['zerk', 'cabl', 'gab', 'avar', 'sfary', 'fary', 'povor', 'zvonok', 'wiper', 'washer', 'vent', 'upzerk', 'nv_salon', 'nv_sekop', 'nv_tis', 'inf_up', 'inf_dn', 'inf_ok', 'mic', 'inf_pwr'];
 const PULT_OFF = { komp: false, otsal: 0, otkab: 0, zerk: false, avtohod: false, zpost: false, dooroff: false, obest: false, gab: false, cabl: false, fary: 0, povor: 1, avar: false, wiper: false, vent: false };
-const NVK = ['zerk', 'cabl', 'gab', 'avar', 'sfary', 'fary', 'povor', 'zvonok', 'wiper', 'washer', 'vent', 'door1', 'door2', 'door3', 'doorsclose', 'otsal', 'otkab', 'nv_sekop', 'nv_salon', 'nv_tis', 'inf_pwr', 'inf_up', 'inf_dn', 'inf_ok', 'mic', 'brk_os1', 'brk_os2', 'brk_kal', 'upzerk', 'zpost', 'pedal', 'vklupr'];
+const NVK = ['zerk', 'cabl', 'gab', 'avar', 'sfary', 'fary', 'povor', 'zvonok', 'wiper', 'washer', 'vent', 'door1', 'door2', 'door3', 'door4', 'doorsclose', 'otsal', 'otkab', 'nv_sekop', 'nv_salon', 'nv_tis', 'inf_pwr', 'inf_up', 'inf_dn', 'inf_ok', 'mic', 'brk_os1', 'brk_os2', 'brk_kal', 'upzerk', 'zpost', 'pedal', 'vklupr'];
 const T = (p) => ({ id: 'dt' + p, t: 'Контроллер — Т' + p, h: p === 1 ? 'На тормозных позициях горит красная «Стоп» — стоп-сигнал.' : '', w: 'pos', exp: posIs(-p) });
 const X = (p) => ({ id: 'dx' + p, t: 'Контроллер — Х' + p, h: p === 1 ? '«Стоп» гаснет; «пшшш» — воздух выходит из тормозных цилиндров, лампы ТЦ гаснут.' : '', w: 'pos', exp: posIs(p) });
 // после каждой позиции — сверить с монитором: вагон должен принять каждую позицию (замечание мастера)
@@ -1275,7 +1277,7 @@ const SECTIONS_1741 = [
     { id: 'c9', g: 'nv', t: 'Звонок', w: 'zvonok', done: () => !!S.fl.zvonok, auto() { S.fl.zvonok = true; } },
     { id: 'c10', g: 'nv', t: 'Стеклоочиститель', w: 'wiper', done: () => !!S.fl.wiper, auto() { S.fl.wiper = true; } },
     { id: 'c11', g: 'nv', t: 'Стеклоомыватель', w: 'washer', done: () => !!S.fl.washer, auto() { S.fl.washer = true; } },
-    { id: 'c12', g: 'nv', t: 'Двери и их сигнальные лампы — открыть и закрыть', w: 'door1', done: () => S.fl.o1 && S.fl.o2 && S.fl.o3 && !(S.c.door1 || S.c.door2 || S.c.door3), auto() { S.fl.o1 = S.fl.o2 = S.fl.o3 = true; } },
+    { id: 'c12', g: 'nv', t: 'Двери и их сигнальные лампы — открыть и закрыть', w: 'door1', done: () => S.fl.o1 && S.fl.o2 && S.fl.o3 && S.fl.o4 && !(S.c.door1 || S.c.door2 || S.c.door3 || S.c.door4), auto() { S.fl.o1 = S.fl.o2 = S.fl.o3 = S.fl.o4 = true; } },
     { id: 'c15', g: 'nv', t: 'Монитор — на главную страницу', w: 'nav_main', done: () => S.mon === 'main' && !!S.fl.monMain, auto() { S.mon = 'main'; S.fl.monMain = true; } },
     { id: 'c16', g: 'nv', t: 'СЭКОП — валидаторы (шкаф ВВ)', w: 'nv_sekop', done: () => !!S.fl.nv_sekop, auto() { S.c.nv_sekop = true; S.fl.nv_sekop = true; } },
     { id: 'c17', g: 'nv', t: 'Освещение салона (шкаф ВВ)', w: 'nv_salon', done: () => !!S.fl.nv_salon, auto() { S.c.nv_salon = true; S.fl.nv_salon = true; } },
@@ -1300,7 +1302,7 @@ const SECTIONS_1741 = [
     T(5), MP(-5, 'dt5', 'Т5'), T(6), MP(-6, 'dt6', 'Т6'), T(7), MP(-7, 'dt7', 'Т7'),
     { id: 'dt8', t: 'Т7+ — сами падают башмаки, звенит звонок', w: 'pos', exp: posIs(-8) }, MP(-8, 'dt8', 'Т7+'),
     { id: 'd0', t: 'Контроллер — на «0»', w: 'pos', exp: toward(0), done: () => S.c.pos === 0 },
-    { id: 'd0d', t: 'Закрыть двери, если открыты', w: 'doorsclose', done: () => !(S.c.door1 || S.c.door2 || S.c.door3), auto() { S.c.door1 = S.c.door2 = S.c.door3 = false; } },
+    { id: 'd0d', t: 'Закрыть двери, если открыты', w: 'doorsclose', done: () => !(S.c.door1 || S.c.door2 || S.c.door3 || S.c.door4), auto() { S.c.door1 = S.c.door2 = S.c.door3 = S.c.door4 = false; } },
     X(1), MP(1, 'dx1', 'Х1', true), X(2), MP(2, 'dx2', 'Х2'), X(3), MP(3, 'dx3', 'Х3'), X(4), MP(4, 'dx4', 'Х4'),
     { id: 'dx4a', t: 'На Х4 — кнопка «Мех. тормоз»: лампы ТЦ загораются, пшшш', w: 'mech', exp: (e) => e.k === 'mech' && e.v === true && S.c.pos === 4 },
     X(5), MP(5, 'dx5', 'Х5'), X(6), MP(6, 'dx6', 'Х6'), X(7), MP(7, 'dx7', 'Х7'),
@@ -1324,7 +1326,7 @@ const SECTIONS_1741 = [
     ] },
   secSal(),
   { id: 'sil', no: '7.', title: 'Подготовка к пуску: ВКЛ ВВ силовой цепи', short: '7. Силовая цепь',
-    allow: (e) => LIGHTS.includes(e.k) || ['sv1', 'sv2', 'sv3'].includes(e.k) || (e.k === 'pedal' && e.v === true) || (e.k === 'key' && e.v === true && S.c.pedal) || e.k === 'vklupr',
+    allow: (e) => LIGHTS.includes(e.k) || ['sv1', 'sv2', 'sv3', 'sv4'].includes(e.k) || (e.k === 'pedal' && e.v === true) || (e.k === 'key' && e.v === true && S.c.pedal) || e.k === 'vklupr',
     steps: [
       { id: 'f1', t: 'ВКЛ тумблер «Сигнализация обесточки» — вправо', h: 'В силовой цепи пока нет напряжения — система пищит.', w: 'obest', exp: ev('obest', true), done: () => S.c.obest, auto() { S.c.obest = true; } },
       { id: 'f2', t: 'Поднять токоприёмник', w: 'rope', exp: ev('rope', 1), done: () => S.tp >= 1, auto() { S.tp = 1; }, res: 'Токоприёмник у провода' },
@@ -1336,18 +1338,19 @@ const SECTIONS_1741 = [
       { id: 'f8', g: 'sv', t: '«Сигнал водителю» над дверью 1', h: 'Вагон → «Салон». Нажать до сигнала в кабине.', w: 'sv1', done: () => S.sv[0], auto() { S.sv[0] = true; } },
       { id: 'f9', g: 'sv', t: '«Сигнал водителю» над дверью 2', w: 'sv2', done: () => S.sv[1], auto() { S.sv[1] = true; } },
       { id: 'f10', g: 'sv', t: '«Сигнал водителю» над дверью 3', w: 'sv3', done: () => S.sv[2], auto() { S.sv[2] = true; } },
+      { id: 'f10b', g: 'sv', t: '«Сигнал водителю» над дверью 4', w: 'sv4', done: () => S.sv[3], auto() { S.sv[3] = true; } },
       { id: 'f11', g: 'lt', t: 'ВКЛ фары', w: 'fary', done: () => S.c.fary > 0, auto() { S.c.fary = 1; } },
       { id: 'f12', g: 'lt', t: 'ВКЛ габаритные огни', w: 'gab', done: () => S.c.gab, auto() { S.c.gab = true; } },
       { id: 'f13', t: 'Обойти вагон: спереди, сбоку, сзади — всё должно гореть', h: 'Вагон → «Спереди», «Справа», «Сзади». Заодно посмотри на кучки песка у колёс.', w: 'view', done: () => S.seen.front && S.seen.side && S.seen.rear, auto() { S.seen = { front: true, side: true, rear: true }; }, res: 'Вагон осмотрен — всё горит' },
       { id: 'f14', t: 'Окрик: «Вагон № 1741 трогается с места»', w: 'okrik', exp: ev('okrik', 'go'), res: 'Окрик подан' },
       { id: 'f15', t: 'Блокировка хода: ВКЛ стояночный тормоз', w: 'park', exp: ev('park', true), done: () => S.c.park, auto() { S.c.park = true; } },
       { id: 'f16', t: 'ВКЛ реверсор — «вперёд»', h: 'Реверсор работает, когда нажата педаль безопасности и повёрнут ключ управления.', w: 'rev', exp: revTo(1), done: () => S.c.rev === 1, auto() { S.c.pedal = true; S.c.key = true; S.c.rev = 1; } },
-      { id: 'f17', t: 'Открыть двери — любые', w: 'door1', exp: (e) => isDoor(e) && e.v === true, done: () => S.c.door1 || S.c.door2 || S.c.door3, auto() { S.c.door1 = true; } },
+      { id: 'f17', t: 'Открыть двери — любые', w: 'door1', exp: (e) => isDoor(e) && e.v === true, done: () => S.c.door1 || S.c.door2 || S.c.door3 || S.c.door4, auto() { S.c.door1 = true; } },
       { id: 'f18', t: 'Контроллер на Х1 — должен появиться предупреждающий писк', h: 'Двери открыты — ход заблокирован.', w: 'pos', exp: posIs(1), res: 'Пищит — ход заблокирован' },
       { id: 'f19', t: 'Контроллер — «0»', w: 'pos', exp: posIs(0) },
       { id: 'f20', t: '…→ «Т1»', w: 'pos', exp: posIs(-1) },
       { id: 'f21', t: '…→ «0»', w: 'pos', exp: posIs(0), auto() { S.c.pos = 0; } },
-      { id: 'f22', t: 'Закрыть двери', w: 'doorsclose', exp: (e) => (isDoor(e) && e.v === false) || (e.k === 'doorsclose' && e.v === true), done: () => !(S.c.door1 || S.c.door2 || S.c.door3), auto() { S.c.door1 = S.c.door2 = S.c.door3 = false; } },
+      { id: 'f22', t: 'Закрыть двери', w: 'doorsclose', exp: (e) => (isDoor(e) && e.v === false) || (e.k === 'doorsclose' && e.v === true), done: () => !(S.c.door1 || S.c.door2 || S.c.door3 || S.c.door4), auto() { S.c.door1 = S.c.door2 = S.c.door3 = S.c.door4 = false; } },
       { id: 'f23', t: 'ВЫКЛ реверсор — на «0»', w: 'rev', exp: revTo(0), done: () => S.c.rev === 0, auto() { S.c.rev = 0; } },
       { id: 'f24', t: 'ВЫКЛ стояночный тормоз', w: 'park', exp: ev('park', false), done: () => !S.c.park, auto() { S.c.park = false; } },
     ] },
@@ -2584,7 +2587,7 @@ const TXT41 = {
   c9: { t: 'Звонок', h: 'Нажми кнопку звонка.', see: 'Звенит наружный звонок.', y: 'Звонком предупреждают людей и машины на пути.' },
   c10: { t: 'Стеклоочиститель', h: 'Включи «Стеклоочиститель», посмотри и выключи.', see: 'Дворники ходят по стеклу.', y: 'В дождь или снег с неработающим стеклоочистителем выезжать нельзя.' },
   c11: { t: 'Стеклоомыватель', h: 'Нажми кнопку «Стеклоомыватель».', see: 'На стекло брызгает жидкость.', y: 'Омывателем смывают грязь со стекла на ходу.' },
-  c12: { t: 'Двери и их лампы — открыть и закрыть', h: 'Открой по очереди двери 1, 2 и 3, потом закрой все — кнопка «✕» закрывает все сразу.', see: 'Дверь открыта — горит её лампа. Закрыл — лампа гаснет.', y: 'Проверяешь, что каждая дверь открывается и закрывается, а лампы честно показывают, открыта ли она.' },
+  c12: { t: 'Двери и их лампы — открыть и закрыть', h: 'Открой по очереди двери 1, 2, 3 и 4, потом закрой все — кнопка «✕» закрывает все сразу.', see: 'Дверь открыта — горит её лампа. Закрыл — лампа гаснет.', y: 'Проверяешь, что каждая дверь открывается и закрывается, а лампы честно показывают, открыта ли она.' },
   c15: { t: 'Монитор — на главную страницу', h: 'Нажми на экране кнопку главной страницы.', see: 'Главная: спидометр и приборы.', y: 'В дороге нужна главная страница: на ней скорость, напряжение и позиция контроллера.' },
   c16: { t: 'СЭКОП — валидаторы', h: 'Включи тумблер «СЭКОП» в шкафу ВВ.', see: 'В салоне загораются валидаторы — вкладка «Вагон» → «Салон».', y: 'Без СЭКОП пассажиры не смогут оплатить проезд.' },
   c17: { t: 'Освещение салона', h: 'Включи тумблер «Свет в салоне» в шкафу ВВ.', see: 'В салоне загорается свет.', y: 'Свет в салоне нужен пассажирам.' },
@@ -2598,7 +2601,7 @@ const TXT41 = {
   d3: { t: 'Опусти токоприёмник', h: 'Нажми красную «ТП▼» на пульте или опусти верёвкой — «▼ Опустить» на вкладке «Контроллер».', see: 'Надпись «ТП опущен».', y: 'Управление проверяют без 550 В: вагон не поедет, даже если поставить контроллер на ход.', res: 'Токоприёмник опущен' },
   d4: { t: 'Нажми педаль безопасности', h: 'Нажми «Педаль безопасности» и держи до конца проверки. На телефоне педаль остаётся нажатой после касания.', see: 'На педали — «нажата».', y: 'Без нажатой педали управление не работает: отпустил — сработают тормоза. Это защита на случай, если водителю стало плохо.' },
   d5: { t: 'Вставь и поверни ключ управления', h: 'Нажми на ключ — он повернётся.', see: 'Надпись «повёрнут».', y: 'Ключ включает цепи управления. Без него вагон не тронется — уходя из кабины, ключ забирают с собой.' },
-  d6: { t: 'Включи стояночный тормоз', h: 'Нажми красную кнопку «(P)».', see: 'Кнопка горит.', y: 'Стояночный тормоз держит вагон, чтобы он не покатился, пока проверяешь управление.' },
+  d6: { t: 'Включи стояночный тормоз', h: 'Нажми красную кнопку «СТ» — стояночный тормоз.', see: 'Кнопка горит.', y: 'Стояночный тормоз держит вагон, чтобы он не покатился, пока проверяешь управление.' },
   d7: { t: 'Реверсор — «вперёд»', h: 'Нажми «ВПЕРЁД» на реверсоре.', see: 'На главной странице монитора — «вперёд».', y: 'Реверсор проверяют по кругу: вперёд → 0 → назад → 0 → вперёд — что он встаёт в каждое положение.' },
   d8: { t: 'Реверсор — «0»', h: 'Нажми «0».', see: 'Направление на мониторе пропадает.' },
   d9: { t: 'Реверсор — «назад»', h: 'Нажми «НАЗАД».', see: 'Звенит звонок заднего поста — в конце вагона; вагон оттормаживается — «пшшш».', y: 'Звонок предупреждает людей сзади, что вагон может поехать назад.' },
@@ -2646,14 +2649,15 @@ const TXT41 = {
   f5: { t: 'Лампа «КС» погасла', h: 'Нажми на лампу «КС» в строке ламп.', see: 'Не горит.', y: '«КС» горит, когда в силовой цепи нет напряжения. Погасла — напряжение есть.' },
   f6: { t: 'Киловольтметр КС на главной — есть напряжение', h: 'Нажми на прибор вверху справа на главной странице монитора.', see: 'Показание может быть любым — главное, не ноль.', y: 'Ещё одна проверка, что 550 В дошли до вагона.' },
   f7: { t: 'Включи тумблер «Компрессор»', h: 'Переведи «Компрессор» вправо.', see: 'Компрессор снова работает по регулятору: упало давление ниже 6 — накачает до 8.', y: 'Компрессор выключали перед опусканием токоприёмника — теперь включаем обратно.' },
-  f8: { t: '«Сигнал водителю» над дверью 1', gh: 'Проверь кнопки «Сигнал водителю» у всех трёх дверей: вкладка «Вагон» → «Салон». Нажми каждую — в кабине звучит сигнал.', h: 'Вкладка «Вагон» → «Салон»: нажми красную кнопку над дверью 1.', see: 'В кабине звучит сигнал.', y: 'Этими кнопками пассажиры зовут водителя — например, если кому-то плохо.' },
+  f8: { t: '«Сигнал водителю» над дверью 1', gh: 'Проверь кнопки «Сигнал водителю» у всех четырёх дверей: вкладка «Вагон» → «Салон». Нажми каждую — в кабине звучит сигнал.', h: 'Вкладка «Вагон» → «Салон»: нажми красную кнопку над дверью 1.', see: 'В кабине звучит сигнал.', y: 'Этими кнопками пассажиры зовут водителя — например, если кому-то плохо.' },
   f9: { t: '«Сигнал водителю» над дверью 2', h: 'Нажми красную кнопку над дверью 2.', see: 'В кабине звучит сигнал.' },
   f10: { t: '«Сигнал водителю» над дверью 3', h: 'Нажми красную кнопку над дверью 3.', see: 'В кабине звучит сигнал.' },
+  f10b: { t: '«Сигнал водителю» над дверью 4', h: 'Нажми красную кнопку над дверью 4.', see: 'В кабине звучит сигнал.' },
   f11: { t: 'Включи фары', gh: 'Включи фары и габариты: дальше обойдёшь вагон и посмотришь, что всё горит.', h: 'Включи «Фары» — ближний свет.' },
   f12: { t: 'Включи габаритные огни', h: 'Переведи «Габаритные огни» вправо.' },
   f13: { t: 'Обойди вагон: спереди, сбоку, сзади', h: 'Вкладка «Вагон»: нажми по очереди «Спереди», «Справа», «Сзади».', see: 'Спереди горят фары и белые габариты, сзади — красные. Заодно посмотри на кучки песка у колёс.', y: 'С неисправными внешними огнями в темноте выезжать нельзя.', res: 'Вагон осмотрен — всё горит' },
   f14: { t: 'Окрик: «Вагон № 1741 трогается с места»', h: 'Нажми «📢 Окрик» и выбери эту фразу.', y: 'Перед движением предупреждают всех, кто рядом с вагоном.', res: 'Окрик подан' },
-  f15: { t: 'Блокировка хода: включи стояночный тормоз', h: 'Нажми «(P)».', y: 'Сейчас проверим блокировку хода. Стояночный тормоз держит вагон, пока пробуем тронуться с открытой дверью.' },
+  f15: { t: 'Блокировка хода: включи стояночный тормоз', h: 'Нажми «СТ».', y: 'Сейчас проверим блокировку хода. Стояночный тормоз держит вагон, пока пробуем тронуться с открытой дверью.' },
   f16: { t: 'Реверсор — «вперёд»', h: 'Нажми «ВПЕРЁД».', y: 'Реверсор работает, только когда нажата педаль безопасности и повёрнут ключ.' },
   f17: { t: 'Открой любую дверь', h: 'Открой, например, дверь 2.', y: 'Проверим, что с открытой дверью вагон не тронется.' },
   f18: { t: 'Контроллер на Х1 — должен запищать', h: 'Переведи контроллер на «Х1».', see: 'Пищит — ход заблокирован. Вагон стоит и не растормаживается: лампы ТЦ горят.', y: 'Блокировка не даёт тронуться с открытыми дверьми — чтобы никто не выпал и не попал под двери.', res: 'Пищит — ход заблокирован' },
@@ -2662,7 +2666,7 @@ const TXT41 = {
   f21: { t: '…и снова «0»', h: 'Обратно на «0».' },
   f22: { t: 'Закрой двери', h: 'Нажми «✕» — «Закрыть все».' },
   f23: { t: 'Реверсор — на «0»', h: 'Нажми «0» на реверсоре.' },
-  f24: { t: 'Выключи стояночный тормоз', h: 'Нажми «(P)» ещё раз.', see: 'Кнопка гаснет.' },
+  f24: { t: 'Выключи стояночный тормоз', h: 'Нажми «СТ» ещё раз.', see: 'Кнопка гаснет.' },
 
   // ---------- 7. Выезд ----------
   g1: { t: 'Включи АВДУ-1', gh: 'В памятке этого шага нет. Но по уроку 6 АВДУ включают кнопками на пульте, а при отключении вагона выключают — значит, перед выездом их надо включить.', h: 'Нажми зелёную кнопку «ВКЛ» под «АВДУ-1».', y: 'АВДУ подают 550 В на тяговые двигатели — по одному на тележку. Без них вагон не поедет.' },
@@ -3037,6 +3041,7 @@ const LOOKV = {
   lamp_bpn: (d) => (d.lampBPN ? 'Лампа «Авария БПН» горит' : 'Лампа «Авария БПН» не горит'),
   lamp_dal: (d) => (d.lampDal ? 'Дальний свет включён' : 'Дальний свет не горит'),
   tc: (d) => (d.air ? 'Лампы ТЦ горят — воздух во всех четырёх тормозных цилиндрах' : 'Лампы ТЦ не горят — воздуха в тормозных цилиндрах нет'),
+  scr_p: (d) => (d.reg && d.air && S.c.pos <= 0 ? '(P) на мониторе: вагон удерживается тормозом и растормозится только на «Х1». Это не стояночный тормоз' : '(P) на мониторе нет'),
   stopsig: (d) => (d.stopSig ? '«Стоп» горит — стоп-сигнал: контроллер на тормозной позиции' : '«Стоп» не горит'),
   scr_pos: (d) => (d.reg ? 'Позиция на мониторе: «' + POSN(S.c.pos) + '»' : 'Позиции на мониторе нет — нужны педаль и ключ'),
   buzzer: (d) => (d.beep ? 'Пищит' + (d.block ? ': ход заблокирован' : d.beepNo ? ': не включено управление' : ': нет напряжения в силовой цепи') : 'Тишина — не пищит'),
@@ -3089,7 +3094,7 @@ function buildMon() {
   MON.spdT = sv('text', { x: 200, y: 150, 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 800, class: 'wht' }, M, '0');
   sv('text', { x: 200, y: 163, 'text-anchor': 'middle', 'font-size': 8.5, 'font-weight': 700, class: 'dim' }, M, 'км/ч');
   MON.odo = sv('text', { x: 200, y: 182, 'text-anchor': 'middle', 'font-size': 9, 'font-weight': 700, class: 'dim' }, M, '0.00 км');
-  MON.P = sv('g', {}, M); sv('circle', { cx: 120, cy: 214, r: 9, fill: 'none', stroke: '#ff5146', 'stroke-width': 2 }, MON.P); sv('text', { x: 120, y: 218.5, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 900, fill: '#ff5146' }, MON.P, 'P');
+  MON.P = sv('g', { 'data-look': 'scr_p', role: 'button', 'aria-label': 'Знак (P) на мониторе' }, M); sv('circle', { cx: 120, cy: 214, r: 9, fill: 'none', stroke: '#ff5146', 'stroke-width': 2 }, MON.P); sv('text', { x: 120, y: 218.5, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 900, fill: '#ff5146' }, MON.P, 'P');
   MON.rev = sv('text', { x: 168, y: 218.5, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 900, class: 'grn' }, M, '');
   const PG = sv('g', { 'data-look': 'scr_pos', role: 'button', 'aria-label': 'Позиция контроллера на мониторе' }, M); sv('rect', { x: 200, y: 203, width: 44, height: 21, fill: 'transparent' }, PG);
   MON.pos = sv('text', { x: 222, y: 219, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 900, class: 'amb' }, PG, '');
@@ -3139,7 +3144,7 @@ function renderMon(dt) {
     const msg = !d.pw ? 'НВЦ ОТКЛЮЧЕНЫ' : d.block ? 'ХОД ЗАБЛОКИРОВАН: ДВЕРИ' : !d.upr ? 'УПРАВЛЕНИЕ ОТКЛЮЧЕНО' : c.avtohod ? 'АВТОНОМНЫЙ ХОД' : d.doorsOpen ? 'ДВЕРИ ОТКРЫТЫ' : !d.powerOK && c.obest ? 'НЕТ НАПРЯЖЕНИЯ КС' : '';
     const bt = msg || clock;
     if (MON.msg !== bt) { MON.msg = bt; MON.barT.textContent = bt; MON.bar.setAttribute('fill', !msg ? '#dfe6ea' : d.block || msg === 'УПРАВЛЕНИЕ ОТКЛЮЧЕНО' ? '#ff6a5c' : '#ffcf3f'); }
-    MON.P.setAttribute('display', c.park && d.pw ? 'inline' : 'none');
+    MON.P.setAttribute('display', d.reg && d.air && c.pos <= 0 ? 'inline' : 'none');   // (P) — вагон удерживается, растормозится только на Х1 (это не стояночный тормоз)
     MON.pos.textContent = d.reg ? POSN(c.pos) : '';
     MON.rev.textContent = d.reg ? (c.rev === 1 ? 'ВПЕРЁД' : c.rev === -1 ? 'НАЗАД' : '') : '';
     MON.spdT.textContent = String(Math.round(v.spd));
@@ -3485,10 +3490,10 @@ function leftSide(par, o) {
   else { sv('rect', { x: 322, y: 185, width: 17, height: 25, rx: 2, fill: PAL.frame }, M); sv('rect', { x: 323.2, y: 186.2, width: 14.6, height: 22.6, rx: 1.6, fill: PAL.glass }, M); sv('path', { d: 'M341 179 L349 182 L351 209 L341 209 Z', fill: PAL.frame, opacity: 0.85 }, M); }
   sv('path', { d: 'M314 192 L318 190', stroke: PAL.frame, 'stroke-width': 1.4 }, M);
   sv('rect', { x: 313, y: 189, width: 5, height: 14, rx: 2, fill: PAL.frame }, M);
-  // дверь кабины (у 1742 открывается кнопкой с пульта)
+  // дверь кабины с улицы — только у 1742 (кнопка на пульте); у 1741 в кабину входят через салон, тут окно
   const [ca, cb] = LEFT.cabDoor;
-  sv('rect', { x: mx(cb), y: 184, width: cb - ca, height: SY.skirt + 1 - 184, fill: PAL.inside }, M);
-  o.cab = { g: leaf(M, mx(cb), cb - ca, 184, ''), px: mx(ca) };
+  if (c42) { sv('rect', { x: mx(cb), y: 184, width: cb - ca, height: SY.skirt + 1 - 184, fill: PAL.inside }, M); o.cab = { g: leaf(M, mx(cb), cb - ca, 184, ''), px: mx(ca) }; }
+  else sideWin(M, mx(cb), mx(ca));
   o.turn = [sv('rect', { x: 12, y: 214.5, width: 5, height: 3, rx: 1 }, M), sv('rect', { x: 340, y: 214.5, width: 5, height: 3, rx: 1 }, M)];
   o.gabS = [sv('rect', { x: 11, y: 181, width: 4, height: 3, rx: 1 }, M), sv('rect', { x: 336, y: 180.5, width: 4, height: 3, rx: 1 }, M)];
   sv('rect', { x: 344, y: 222, width: 11, height: 8, rx: 2, fill: PAL.bump }, M);
@@ -3543,8 +3548,9 @@ function buildCar() {
   EL.mom = $$('.pb.js-mom, .pedal.js-mom');
 }
 const BL = () => Math.floor(S.t / 450) % 2 === 0;
-// какие створки открывает какая кнопка: 1 — передняя дверь, 2 и 3 — створки задней (по фото у вагона их три)
-const LEAF_OF = { door1: ['front'], door2: ['rearF'], door3: ['rearR'] };
+// дверей у ЛМ-99 четыре: 1 — передняя, 4 — задняя двустворчатая. На фото учебных вагонов на месте дверей 2 и 3 — наклейки QR и «У»:
+// тренажёр считает их заглушенными, снаружи они не открываются
+const LEAF_OF = { door1: ['front'], door4: ['rearF', 'rearR'] };
 function renderCar() {
   const d = D, c = S.c, v = S.view, c42 = C42(), n = CARS[CAR].doors, bl = BL();
   const show = (g, on) => g.setAttribute('display', on ? 'inline' : 'none');
@@ -3584,14 +3590,14 @@ function renderCar() {
   for (const k in LEAF_OF) if (c[k]) for (const x of LEAF_OF[k]) open[x] = true;
   const fold = (L, on) => L.g.setAttribute('transform', on ? `translate(${L.px} 0) scale(0.14 1) translate(${-L.px} 0)` : '');
   for (const k in o.leaves) fold(o.leaves[k], open[k]);
-  fold(CV.lf.cab, c42 && c.cabdoor);
+  if (CV.lf.cab) fold(CV.lf.cab, c42 && c.cabdoor);
   const l = CV.l;
   l.lights.forEach((x) => x.setAttribute('fill', d.salonL ? '#fff6cc' : '#8c8578'));
   l.val.forEach((x) => x.setAttribute('fill', d.sekop ? '#41d36b' : '#4a5258'));
   for (let i = 0; i < n; i++) { l['ck' + i].textContent = S.sv[i] ? '✓' : ''; const op = c['door' + (i + 1)]; l['dr' + i].setAttribute('fill', op ? '#a9c3d1' : '#3b4248'); l['dl' + i].setAttribute('display', op ? 'none' : 'inline'); }
   const hint = c42
-    ? { front: 'Спереди: фары, габариты, маршрутный указатель, токоприёмник.', side: 'Справа: передняя дверь и задняя двустворчатая, свет в салоне, повторитель поворота, табло маршрута.', rear: 'Сзади: габариты, стоп-сигналы, противотуманный фонарь, маршрутный указатель.', left: 'Слева: дверь кабины, окна салона, повторитель поворота.', salon: 'Салон: у дверей — кнопки «Звонок водителю». Валидаторы СЭКОП.' }[v]
-    : { front: 'Спереди: фары, габариты, указатель маршрута (ТИС), токоприёмник.', side: 'Справа: передняя дверь и задняя двустворчатая, свет в салоне, повторитель поворота.', rear: 'Сзади: красные габариты и стоп-сигналы, указатель маршрута.', left: 'Слева: дверь кабины, окна салона, повторитель поворота.', salon: 'Салон: над каждой дверью — кнопка «Сигнал водителю». Валидаторы СЭКОП.' }[v];
+    ? { front: 'Спереди: фары, габариты, маршрутный указатель, токоприёмник.', side: 'Справа: дверь 1 — передняя, дверь 4 — задняя двустворчатая. Дверей 2 и 3 на фото нет — там наклейки QR и «У».', rear: 'Сзади: габариты, стоп-сигналы, противотуманный фонарь, маршрутный указатель.', left: 'Слева: дверь кабины — у 1742 в кабину входят с улицы.', salon: 'Салон: у дверей — кнопки «Звонок водителю». Валидаторы СЭКОП.' }[v]
+    : { front: 'Спереди: фары, габариты, указатель маршрута (ТИС), токоприёмник.', side: 'Справа: дверь 1 — передняя (через неё входят и в кабину), дверь 4 — задняя двустворчатая. Дверей 2 и 3 на фото нет — там наклейки QR и «У».', rear: 'Сзади: красные габариты и стоп-сигналы, указатель маршрута.', left: 'Слева дверей нет: в кабину 1741 входят через салон.', salon: 'Салон: над каждой дверью — кнопка «Сигнал водителю». Валидаторы СЭКОП.' }[v];
   const seen = ['front', 'side', 'rear'].filter((x) => S.seen[x]).length;
   const t = hint + (SEC().id === 'sil' && run.mode !== 'free' ? ` Осмотрено с фарами и габаритами: ${seen} из 3.` : '');
   if (CV.hint !== t) { CV.hint = t; $('#carN').textContent = t; }
@@ -3721,7 +3727,7 @@ function render(dt) {
     L(EL.lKS, d.lampKS); L(EL.lBPN, d.lampBPN); L(EL.lDAL, d.lampDal); L(EL.lBZ, d.beep && Math.floor(S.t / 260) % 2 === 0);
     EL.lS.forEach((x) => L(x, d.air)); L(EL.lSS, d.stopSig);
     L(EL.lGab, d.pw && c.gab); L(EL.lOs1, d.heat.s1); L(EL.lOs2, d.heat.s2); L(EL.lOk1, d.heat.k1 && c.otkab === 1); L(EL.lOk2, d.heat.k2);
-    L(EL.lD1, d.pw && c.door1); L(EL.lD2, d.pw && c.door2); L(EL.lD3, d.pw && c.door3);
+    L(EL.lD1, d.pw && c.door1); L(EL.lD2, d.pw && c.door2); L(EL.lD3, d.pw && c.door3); L(EL.lD4, d.pw && c.door4);
   }
   EL.avar.forEach((x) => x.classList.toggle('lit', d.pw && c.avar && BL()));
   EL.mND.setAttribute('transform', `rotate(${(-135 + clamp(S.nd, 0, 10) * 27).toFixed(1)})`);
@@ -3867,7 +3873,7 @@ function init() {
   CAR = CARS[car] ? car : '1741'; S = fresh();
   buildMon(); buildMonC(); buildNV42(); buildCtrl(); setCar(CAR, true);
   EL.mND = miniGauge($('#mND')); EL.mVD = miniGauge($('#mVD'));
-  for (const id of ['secT', 'prog', 'errc', 'bBack', 'bShow', 'bRe', 'stepT', 'stepH', 'chk', 'quiz', 'bFF', 'fb', 'lKS', 'lBPN', 'lDAL', 'lBZ', 'lGab', 'lOs1', 'lOs2', 'lOk1', 'lOk2', 'lD1', 'lD2', 'lD3', 'tND', 'tVD', 'tMK', 'tKey', 'tPed', 'tTP', 'bTP', 'ropeP', 'infS', 'tMic']) EL[id] = document.getElementById(id);
+  for (const id of ['secT', 'prog', 'errc', 'bBack', 'bShow', 'bRe', 'stepT', 'stepH', 'chk', 'quiz', 'bFF', 'fb', 'lKS', 'lBPN', 'lDAL', 'lBZ', 'lGab', 'lOs1', 'lOs2', 'lOk1', 'lOk2', 'lD1', 'lD2', 'lD3', 'lD4', 'tND', 'tVD', 'tMK', 'tKey', 'tPed', 'tTP', 'bTP', 'ropeP', 'infS', 'tMic']) EL[id] = document.getElementById(id);
   EL.lS = ['lS1', 'lS2', 'lS3', 'lS4'].map((x) => document.getElementById(x)); EL.lSS = document.getElementById('lSS');
   EL.rot = $$('.js-rot'); EL.tog = $$('.js-tog'); EL.mom = $$('.pb.js-mom, .pedal.js-mom'); EL.rev = $$('.rev button'); EL.cock = $$('.cock .seg button');
   EL.cockH = $('#cockH'); EL.snd = $$('#snd span[data-s]'); EL.ctrlRows = $$('#ctrl .pos'); EL.avar = $$('[data-k="avar"]');
