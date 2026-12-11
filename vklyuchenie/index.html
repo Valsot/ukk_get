@@ -7,6 +7,16 @@
 <meta name="description" content="Тренажёр включения трамвая: вагон 1741 (ЭПРО) по памятке «Включение вагона» и вагон 1742 (Чергос, 71-134А) по «Типовой приёмке»: осмотры списками, АБ под нагрузкой, БПН, компрессор, НВ и цепи управления, подготовка к пуску. Тыкай тумблеры — тренажёр скажет, где ошибка.">
 <meta property="og:title" content="Включение вагона — тренажёр">
 <meta property="og:description" content="Пульт, монитор, контроллер и шкаф ВВ: включи вагон 1741 или 1742 по памятке и проверь себя.">
+<!-- PWA -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f5fa8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14181e" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Включение">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
 :root{
   --bg:#ecebe6; --fg:#1c232e; --muted:#5d6572; --line:#d2cec4; --card:#fbfaf6; --ink:#1f5fa8; --chip:#e2dfd7;
@@ -3939,6 +3949,12 @@ function init() {
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+</script>
+<script>
+// PWA: офлайн-кэш. На file:// и в браузерах без service worker тренажёр работает как обычная страница.
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
 </script>
 </body>
 </html>
