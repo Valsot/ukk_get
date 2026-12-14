@@ -1,7 +1,7 @@
 // Service worker тренажёра «Включение вагона».
 // Всё нужное кладётся в кэш при установке — дальше приложение работает без сети.
 // Когда меняешь index.html или звуки, подними VERSION — старый кэш удалится сам.
-const VERSION = 'vkl-v1';
+const VERSION = 'vkl-v3';
 const SHELL = [
   './',
   'index.html',
@@ -11,6 +11,28 @@ const SHELL = [
   'icons/icon-maskable-512.png',
   'icons/apple-touch-icon.png',
   'icons/favicon-32.png',
+  'img/sekop.jpg',
+  'img/t_sekop.jpg',
+  'img/pult.jpg',
+  'img/t_pult.jpg',
+  'img/ctl.jpg',
+  'img/t_ctl.jpg',
+  'img/left.jpg',
+  'img/t_left.jpg',
+  'img/right.jpg',
+  'img/t_right.jpg',
+  'img/doors.jpg',
+  'img/t_doors.jpg',
+  'img/cab1741.jpg',
+  'img/t_cab1741.jpg',
+  'img/cab1742.jpg',
+  'img/t_cab1742.jpg',
+  'img/vv.jpg',
+  'img/t_vv.jpg',
+  'img/nv.jpg',
+  'img/t_nv.jpg',
+  'img/park.jpg',
+  'img/t_park.jpg',
   'snd/comp_start.mp3',
   'snd/comp_loop.mp3',
   'snd/comp_stop.mp3',
