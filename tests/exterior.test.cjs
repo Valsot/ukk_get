@@ -105,6 +105,66 @@ for (const car of ['1741', '1742']) {
     assert.equal(exUp.getAttribute('aria-pressed'), 'true');
   });
 
+  test(car + ' keeps the original TPB00 parts aligned in both illustrated poses', () => {
+    const { app, exPlate } = viewer();
+    const [mountX, mountY, length] = car === '1741' ? [414, 339, 448] : [404, 325, 434];
+    const poses = [];
+    const contains = (r, x, y) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
+    const centre = r => [r.x + r.w / 2, r.y + r.h / 2];
+    for (const raised of [false, true]) {
+      const height = raised ? 1200 : 896;
+      const parts = {};
+      for (let i = 1; i <= 7; i++) {
+        const key = 'l' + i;
+        app.update(car, 'front', 'learn', front, { id: key }, raised ? 1 : 0);
+        parts[key] = marks(exPlate).map(mark => ({
+          x: parseFloat(mark.style.left) * 768 / 100,
+          y: parseFloat(mark.style.top) * height / 100,
+          w: parseFloat(mark.style.width) * 768 / 100,
+          h: parseFloat(mark.style.height) * height / 100,
+        }));
+        assert.ok(parts[key].length, key + ' has a target');
+        for (const r of parts[key]) {
+          assert.ok(r.w > 0 && r.h > 0, key + ' has positive dimensions');
+          assert.ok(r.x >= 0 && r.y >= 0 && r.x + r.w <= 768 && r.y + r.h <= height,
+            key + ' remains inside the cropped front view');
+          const whole = parts.l1[0];
+          assert.ok(contains(whole, r.x, r.y) && contains(whole, r.x + r.w, r.y + r.h),
+            key + ' remains on the collector instead of the tram body');
+        }
+      }
+      const insert = parts.l5[0], carriage = parts.l6[0];
+      assert.equal(parts.l5.length, 1, 'both contact inserts overlap in the front projection');
+      assert.ok(Math.abs(centre(insert)[0] - mountX) < 1, 'contact insert stays centred');
+      for (const key of ['l4', 'l7']) {
+        assert.equal(parts[key].length, 2, key + ' has a separate target on each side');
+        const [left, right] = parts[key];
+        assert.ok(left.x + left.w < mountX && right.x > mountX, key + ' does not cross the centreline');
+      }
+      assert.ok(centre(parts.l4[0])[0] < insert.x && centre(parts.l4[1])[0] > insert.x + insert.w,
+        'curved horns sit outside the contact insert');
+      for (const spring of parts.l7) {
+        const [x, y] = centre(spring);
+        assert.ok(contains(carriage, x, y), 'carriage spring stays at the carriage');
+        assert.ok(y > centre(insert)[1], 'carriage spring is below the contact insert');
+      }
+      // Independent probes measured from source mesh nodes 1704 and 1900
+      // (ТПБ00-90), frames 72 and 0. The earlier approximate markers missed
+      // these springs, especially in the folded pose. No bbox table is copied.
+      const springV = raised ? -0.8695 : -0.1263;
+      for (const [i, u] of [-0.2001, 0.2001].entries()) {
+        assert.ok(contains(parts.l7[i], mountX + u * length,
+          mountY + (raised ? 176 : -128) + springV * length), 'marks the actual TPB00-90 spring');
+      }
+      assert.equal(parts.l3.length, raised ? 4 : 2,
+        'shunts at the upper and lower joints merge only when their folded projections overlap');
+      poses.push(parts);
+    }
+    assert.ok(poses[1].l2[0].h > 3 * poses[0].l2[0].h, 'the structural frame unfolds');
+    assert.ok((1200 - centre(poses[1].l5[0])[1]) - (896 - centre(poses[0].l5[0])[1]) > 300,
+      'contact insert rises relative to the unchanged body');
+  });
+
   test(car + ' zoom follows the selected detail, while exams hide controls and markers', () => {
     const ui = viewer();
     const { app, exDialog, exPlate, exDetail, exPart, exScale } = ui;
