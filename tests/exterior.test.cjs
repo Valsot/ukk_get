@@ -61,7 +61,7 @@ for (const car of ['1741', '1742']) {
       const distances = [];
       for (const raised of [false, true]) {
         if (raised) exUp.click();
-        const height = end ? (raised ? 1200 : 896) : (raised ? 640 : 496);
+        const height = end ? (raised ? 1344 : 896) : (raised ? 688 : 496);
         const img = exPlate.firstElementChild;
         const sheet = end ? 'ends' : 'sides';
         assert.equal(img.src, 'img/exterior/' + car + '-' + sheet + (raised ? '-up' : '') + '.webp');
@@ -107,12 +107,12 @@ for (const car of ['1741', '1742']) {
 
   test(car + ' keeps the original TPB00 parts aligned in both illustrated poses', () => {
     const { app, exPlate } = viewer();
-    const [mountX, mountY, length] = car === '1741' ? [414, 339, 448] : [404, 325, 434];
+    const [mountX, mountY, length] = car === '1741' ? [414, 339, 576.45] : [404, 325, 569.20];
     const poses = [];
     const contains = (r, x, y) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
     const centre = r => [r.x + r.w / 2, r.y + r.h / 2];
     for (const raised of [false, true]) {
-      const height = raised ? 1200 : 896;
+      const height = raised ? 1344 : 896;
       const parts = {};
       for (let i = 1; i <= 7; i++) {
         const key = 'l' + i;
@@ -154,14 +154,14 @@ for (const car of ['1741', '1742']) {
       const springV = raised ? -0.8695 : -0.1263;
       for (const [i, u] of [-0.2001, 0.2001].entries()) {
         assert.ok(contains(parts.l7[i], mountX + u * length,
-          mountY + (raised ? 176 : -128) + springV * length), 'marks the actual TPB00-90 spring');
+          mountY + (raised ? 320 : -128) + springV * length), 'marks the actual TPB00-90 spring');
       }
       assert.equal(parts.l3.length, raised ? 4 : 2,
         'shunts at the upper and lower joints merge only when their folded projections overlap');
       poses.push(parts);
     }
     assert.ok(poses[1].l2[0].h > 3 * poses[0].l2[0].h, 'the structural frame unfolds');
-    assert.ok((1200 - centre(poses[1].l5[0])[1]) - (896 - centre(poses[0].l5[0])[1]) > 300,
+    assert.ok((1344 - centre(poses[1].l5[0])[1]) - (896 - centre(poses[0].l5[0])[1]) > 300,
       'contact insert rises relative to the unchanged body');
   });
 

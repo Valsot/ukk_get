@@ -101,8 +101,8 @@
   function collectorBoxes(car, up, key) {
     const bounds = collectorBounds[up ? 'up' : 'down'][key];
     if (!bounds) return;
-    const [x, roof, length] = car === '1741' ? [414, 339, 448] : [404, 325, 434];
-    const offset = up ? 176 : -128;
+    const [x, roof, length] = car === '1741' ? [414, 339, 576.45] : [404, 325, 569.20];
+    const offset = up ? 320 : -128;
     const pad = key === 'l1' || key === 'l7' ? 8 : 6;
     return bounds.map(([u, v, w, h]) =>
       [x + u * length - pad, roof + offset + v * length - pad, w * length + 2 * pad, h * length + 2 * pad]);
@@ -110,7 +110,7 @@
 
   function frameFor(car, side, up, key) {
     const base = views[side], ends = base.sheet === 'ends';
-    const offset = ends ? (up ? 176 : -128) : (up ? 128 : -16);
+    const offset = ends ? (up ? 320 : -128) : (up ? 176 : -16);
     const view = { ...base, h: base.h + offset, y: base.y ? base.y + offset : 0 };
     const url = 'img/exterior/' + car + '-' + base.sheet + (up ? '-up' : '') + '.webp';
     const boxes = (side === 'front' && collectorBoxes(car, up, key)) ||
