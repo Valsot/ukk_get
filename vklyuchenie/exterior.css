@@ -1,0 +1,60 @@
+/* Вагон в режиме осмотра. Две проекции разделяют один файл без потери разрешения. */
+.ex-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:2px 0 6px}
+.ex-head .zt{margin:0 2px}
+#exNumber{font-variant-numeric:tabular-nums;color:var(--fg)}
+#exMode button{font-weight:600;min-height:34px;padding:5px 12px}
+#z-car .carw{min-width:0}
+#exOpen{
+  position:relative;display:grid;place-items:center;background:#fff;color:#23303c;
+  width:100%;border:1px solid var(--line);border-radius:8px;overflow:hidden;
+  cursor:zoom-in;padding:3px 0;--height:52vh;
+}
+.ex-plate{display:block;position:relative;overflow:hidden;flex:none;background:white;user-select:none;pointer-events:none}
+.ex-plate img{position:absolute;display:block;max-width:none;max-height:none;pointer-events:none}
+#exPlate{width:100%;max-width:calc(var(--height) * var(--ratio));aspect-ratio:var(--ratio)}
+.ex-mark{
+  position:absolute;border:2px solid #ffd031;border-radius:6px;
+  box-shadow:0 0 0 1px #442d00de,inset 0 0 0 1px #442d008c;
+}
+.ex-expand{
+  position:absolute;bottom:7px;right:7px;display:grid;place-items:center;
+  height:32px;width:32px;border-radius:8px;color:#fff;background:#142134c9;
+}
+#exCaption{margin:6px 2px 0;line-height:1.35}
+.ex-pose:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;margin:7px 0 0;color:var(--muted);font-size:13px}
+#exPose .seg{margin:0}
+#exPose button{min-height:34px;padding:5px 10px;font-weight:600;font-size:13px}
+#exPose button:focus-visible{outline:3px solid #3498eb;outline-offset:-3px}
+#exOpen:hover .ex-expand{background:#154f91}
+#exMode button:focus-visible,#exOpen:focus-visible,#exDialog button:focus-visible{outline:3px solid #3498eb;outline-offset:-3px}
+.gv-live #exOpen{--height:clamp(120px,calc(56dvh - 211px),450px)}
+@media (min-width:900px) and (orientation:landscape){
+  .gv-live #exOpen{--height:clamp(220px,calc(100dvh - 260px),850px)}
+}
+@media (max-width:440px){
+  #z-car #views button{font-size:clamp(11px,3.35vw,14px);padding:7px 1px}
+  #z-car .carw{padding:5px}
+  .ex-expand{width:25px;height:25px;bottom:4px;right:4px}
+}
+#exDialog:not([open]){display:none}
+#exDialog[open]{
+  position:fixed;inset:0;display:flex;flex-direction:column;margin:auto;
+  width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+  border:0;background:#121b28;color:#f5f8fc;overflow:hidden;overscroll-behavior:contain;
+}
+#exDialog::backdrop{background:#121b28}
+.ex-top,.ex-tools{display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 8px}
+.ex-top{justify-content:space-between;padding-left:16px}
+#exTitle{font-size:15px;line-height:1.2}
+#exDialog button{border:1px solid #465368;color:inherit;background:#253349;min-width:40px;height:40px;padding:0 10px;border-radius:9px;font-weight:600;font-size:14px}
+#exDialog button:is(#exLess,#exMore,#exClose){font-size:22px;line-height:1}
+#exDialog button:disabled{opacity:.45}
+#exScale{font-variant-numeric:tabular-nums;font-size:13px;width:42px;text-align:center}
+#exSurface{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;background:#fff;cursor:grab}
+#exSurface:active{cursor:grabbing}
+#exDetail{position:absolute;left:0;top:0}
+@media (max-width:355px){
+  #exDialog button{padding:0 7px;font-size:13px}
+  .ex-tools{gap:4px;padding-inline:3px}
+}

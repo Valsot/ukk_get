@@ -13,7 +13,11 @@ const APP_DIR = path.resolve(__dirname, '../vklyuchenie');
 const APP_URL = new URL('https://valsot.github.io/ukk_get/vklyuchenie/');
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
   '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
   '.png': 'image/png',
   '.mp3': 'audio/mpeg',
   '.webmanifest': 'application/manifest+json',
@@ -52,7 +56,7 @@ function createWorker() {
       return new Response('Not found', { status: 404 });
     }
     return new Response(fs.readFileSync(filename), {
-      headers: { 'Content-Type': MIME_TYPES[path.extname(filename)] || 'application/octet-stream' },
+      headers: { 'Content-Type': MIME_TYPES[path.extname(filename).toLowerCase()] || 'application/octet-stream' },
     });
   }
 
@@ -208,18 +212,23 @@ test('installation supports offline launch at both app entry URLs', async () => 
   await assertAppHTML(await worker.request('index.html?from=shortcut', { navigate: true }));
 });
 
-test('all bundled images, sounds, icons and the manifest are available offline', async () => {
+test('all bundled images, sounds, icons, inspection code and the manifest are available offline', async () => {
   const worker = createWorker();
   await worker.install();
   worker.setOnline(false);
-  const resources = ['manifest.webmanifest'];
-  for (const [directory, extension] of [['img', '.jpg'], ['snd', '.mp3'], ['icons', '.png']]) {
-    resources.push(...fs.readdirSync(path.join(APP_DIR, directory))
-      .filter((name) => name.endsWith(extension)).map((name) => `${directory}/${name}`));
+  const resources = ['manifest.webmanifest', 'exterior.js', 'exterior.css'];
+  function collect(directory) {
+    for (const entry of fs.readdirSync(path.join(APP_DIR, directory), { withFileTypes: true })) {
+      const file = `${directory}/${entry.name}`;
+      if (entry.isDirectory()) collect(file);
+      else if (/\.(?:jpe?g|webp|png|mp3)$/i.test(file)) resources.push(file);
+    }
   }
+  for (const directory of ['img', 'snd', 'icons']) collect(directory);
   for (const resource of resources) {
     const response = await worker.request(resource);
     assert.equal(response.status, 200, resource);
+    assert.equal(response.headers.get('Content-Type'), MIME_TYPES[path.extname(resource).toLowerCase()], resource);
     assert.deepEqual(Buffer.from(await response.arrayBuffer()), fs.readFileSync(path.join(APP_DIR, resource)), resource);
   }
 });
@@ -265,15 +274,18 @@ test('a fresh HTML response becomes the offline version', async () => {
   await assertAppHTML(await worker.request('index.html', { navigate: true }), updatedHTML);
 });
 
-test('a resource fetched after eviction is cached for the next offline request', async () => {
+test('missing resources are fetched once and cached for the next offline request', async () => {
   const worker = createWorker();
   await worker.install();
-  const resource = 'snd/comp_loop.mp3';
-  await worker.evict(resource);
-  const expected = fs.readFileSync(path.join(APP_DIR, resource));
-  const onlineResponse = await worker.request(resource);
-  assert.deepEqual(Buffer.from(await onlineResponse.arrayBuffer()), expected);
+  const resources = ['snd/comp_loop.mp3', 'exterior.js', 'exterior.css'];
+  for (const resource of resources) {
+    await worker.evict(resource);
+    const response = await worker.request(resource);
+    assert.equal(response.status, 200, resource);
+  }
   worker.setOnline(false);
-  const offlineResponse = await worker.request(resource);
-  assert.deepEqual(Buffer.from(await offlineResponse.arrayBuffer()), expected);
+  for (const resource of resources) {
+    const response = await worker.request(resource);
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), fs.readFileSync(path.join(APP_DIR, resource)), resource);
+  }
 });

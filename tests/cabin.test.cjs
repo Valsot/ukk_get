@@ -107,7 +107,7 @@ function makeDocument() {
   for (const id of [
     'bOkr', 'bShow', 'secT', 'bRe', 'bBack', 'bFF', 'bSnd', 'selSec',
     'bGv', 'gvX', 'gvPrev', 'gvNext', 'gvName', 'gvMode', 'gvBack',
-    'gvRe', 'gvAbout', 'gvSel', 'gvStage', 'gvList', 'gvFb', 'sheet', 'glpop',
+    'gvRe', 'gvAbout', 'gvSel', 'gvStage', 'gvList', 'gvFb', 'sheet', 'glpop', 'z-car',
   ]) {
     const node = element();
     node.id = id;
@@ -146,7 +146,7 @@ function simulator({ mobile = true } = {}) {
   const context = {
     document, window, console, actions,
     localStorage: { getItem: () => null, setItem() {} },
-    setTimeout, clearTimeout,
+    setTimeout, clearTimeout, requestAnimationFrame() {},
   };
   // Keep the actual simulator, input handlers and feedback renderer. Disable
   // startup, audio and unrelated drawing so these tests need no browser or audio.
@@ -159,12 +159,14 @@ function simulator({ mobile = true } = {}) {
     'closeSheet = function () {};',
     'gvList = function () {};',
     'gvHead = function () {};',
-    'gvAuto = function () {};',
+    'fillSel = buildCar = function () {};',
     'gvMarks = function () {};',
     'gvModeBtn = function () {};',
     'gvUpdate = function () {};',
     'globalThis.app = {',
     '  get state() { return S; }, run, GV, phys, carVisible, setTab,',
+    '  get tab() { return tab; }, set exterior(value) { exterior = value; },',
+    '  setCar, start, next, SEC, quizPick,',
     '  bind, gvBind, gvBuildPhoto, gvView, begin, say, gvRender',
     '};',
   ].join('\n');
@@ -203,6 +205,55 @@ function photoBell() {
   app.gvBuildPhoto(document.getElementById('gvStage'), view);
   const photo = view.spots.find((spot) => spot.k === 'zvonok').el;
   return { ...harness, photo };
+}
+
+for (const car of ['1741', '1742']) {
+  test(car + ' opens the correct mobile wagon view throughout exterior inspection', () => {
+    const { app, document } = simulator();
+    app.setCar(car, true);
+    app.start(0, true);
+    app.GV.on = true;
+    for (const [section, view] of [
+      ['lob', 'front'], ['prav', 'side'], ['tel', 'side'], ['zad', 'rear'], ['lev', 'left'],
+    ]) {
+      app.setTab('mon', true);
+      app.state.view = 'salon';
+      app.next();
+      app.gvRender(false);
+      assert.equal(app.SEC().id, section);
+      assert.equal(app.state.view, view, section);
+      assert.equal(app.tab, 'car', section);
+      assert.equal(app.GV.cur, 'L:car', section);
+      assert.equal(document.getElementById('z-car').closest('#gvStage'), document.getElementById('gvStage'));
+
+      // Checklists have no cockpit control to point to. Completing a step must
+      // leave the wagon visible instead of falling back to the cabin overview.
+      app.quizPick('ok');
+      app.gvRender(false);
+      assert.equal(app.run.i, 1);
+      assert.equal(app.GV.cur, 'L:car', section);
+    }
+    app.next();
+    app.gvRender(false);
+    assert.equal(app.SEC().id, 'kab');
+    assert.equal(app.GV.cur, 'over');
+  });
+
+  test(car + ' requires the live view to count the lights inspection', () => {
+    const { app } = simulator();
+    app.setCar(car, true);
+    app.start(0, true);
+    lightExterior(app);
+    app.GV.on = true;
+    app.GV.cur = 'L:car';
+    const viewer = { showing: true };
+    app.exterior = viewer;
+    inspectExterior(app);
+    assert.deepEqual(Object.keys(app.state.seen), []);
+    viewer.showing = false;
+    inspectExterior(app);
+    for (const view of ['front', 'side', 'rear']) assert.equal(app.state.seen[view], true);
+  });
 }
 
 test('mobile cabin exterior views satisfy the inspection even when the schematic tab is monitor', () => {

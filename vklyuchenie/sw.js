@@ -1,10 +1,12 @@
 // Service worker тренажёра «Включение вагона».
 // Всё нужное кладётся в кэш при установке — дальше приложение работает без сети.
-// Когда меняешь index.html или звуки, подними VERSION — старый кэш удалится сам.
-const VERSION = 'vkl-v7';
+// При изменении ресурсов подними VERSION — старый кэш удалится после установки нового.
+const VERSION = 'vkl-v8';
 const SHELL = [
   './',
   'index.html',
+  'exterior.js',
+  'exterior.css',
   'manifest.webmanifest',
   'icons/icon-192.png',
   'icons/icon-512.png',
@@ -37,6 +39,14 @@ const SHELL = [
   'img/t_sekopmod.jpg',
   'img/sekopsw.jpg',
   'img/t_sekopsw.jpg',
+  'img/exterior/1741-ends.webp',
+  'img/exterior/1741-sides.webp',
+  'img/exterior/1742-ends.webp',
+  'img/exterior/1742-sides.webp',
+  'img/exterior/1741-ends-up.webp',
+  'img/exterior/1741-sides-up.webp',
+  'img/exterior/1742-ends-up.webp',
+  'img/exterior/1742-sides-up.webp',
   'snd/comp_start.mp3',
   'snd/comp_loop.mp3',
   'snd/comp_stop.mp3',
@@ -88,7 +98,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Остальное (звуки, иконки, манифест): из кэша, если нет — из сети с докладкой в кэш.
+  // Фотографии и прочие ресурсы берём из кэша, при промахе пополняем его из сети.
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then((hit) => hit || fetch(req).then(async (r) => {
       if (r.ok && r.status === 200) { const c = r.clone(); await caches.open(VERSION).then((x) => x.put(req, c)).catch(() => {}); }
