@@ -37,6 +37,14 @@ function makeDocument() {
         node.children.push(child);
         return child;
       },
+      insertBefore(child, reference) {
+        child.remove();
+        child.parentNode = node;
+        const index = reference ? node.children.indexOf(reference) : -1;
+        if (index < 0) node.children.push(child);
+        else node.children.splice(index, 0, child);
+        return child;
+      },
       remove() {
         if (node.parentNode) {
           node.parentNode.children = node.parentNode.children.filter((child) => child !== node);
@@ -51,6 +59,22 @@ function makeDocument() {
       matches(selector) {
         return selector.split(',').some((part) => {
           const s = part.trim();
+          const descendants = s.split(/\s+/);
+          if (descendants.length > 1) {
+            if (!node.matches(descendants.pop())) return false;
+            let ancestor = node.parentNode;
+            for (const selector of descendants.reverse()) {
+              while (ancestor && !ancestor.matches(selector)) ancestor = ancestor.parentNode;
+              if (!ancestor) return false;
+              ancestor = ancestor.parentNode;
+            }
+            return true;
+          }
+          const attributes = s.match(/\[[^\]]+\]/g) || [];
+          if (attributes.length && (s[0] !== '[' || attributes.length > 1)) {
+            const base = s.slice(0, s.indexOf('['));
+            return (!base || node.matches(base)) && attributes.every(attribute => node.matches(attribute));
+          }
           if (s.startsWith('.')) return s.slice(1).split('.').every((c) => node.classList.contains(c));
           if (s.startsWith('#')) return node.id === s.slice(1);
           const data = s.match(/^\[data-([\w-]+)(?:="([^"]*)")?\]$/);
@@ -67,6 +91,16 @@ function makeDocument() {
         }
         return null;
       },
+      contains(child) {
+        for (let current = child; current; current = current.parentNode) {
+          if (current === node) return true;
+        }
+        return false;
+      },
+      querySelectorAll(selector) {
+        return nodes.filter((child) => child !== node && node.contains(child) && child.matches(selector));
+      },
+      querySelector(selector) { return node.querySelectorAll(selector)[0] || null; },
       setPointerCapture() {},
       getBoundingClientRect() { return { left: 0, top: 0, width: 100, height: 100, bottom: 100 }; },
       getClientRects() { return node.isConnected ? [{}] : []; },
@@ -85,6 +119,17 @@ function makeDocument() {
     };
     Object.defineProperties(node, {
       firstChild: { get: () => node.children[0] || null },
+      nextSibling: {
+        get: () => node.parentNode ? node.parentNode.children[node.parentNode.children.indexOf(node) + 1] || null : null,
+      },
+      innerHTML: {
+        get: () => node._html || '',
+        set(value) {
+          for (const child of node.children) child.parentNode = null;
+          node.children = [];
+          node._html = String(value);
+        },
+      },
       isConnected: {
         get() {
           for (let current = node; current; current = current.parentNode) {
@@ -160,7 +205,8 @@ function simulator({ mobile = true, onRender = () => {} } = {}) {
     'sheet = function (html) { document.getElementById("sbox").innerHTML = html; };',
     'gvList = function () {};',
     'gvHead = function () {};',
-    'fillSel = buildCar = function () {};',
+    'fillSel = buildCar = renderCar = function () {};',
+    'const markCabinForTest = gvMarks;',
     'gvMarks = function () {};',
     'gvModeBtn = function () {};',
     'gvUpdate = function () {};',
@@ -172,7 +218,12 @@ function simulator({ mobile = true, onRender = () => {} } = {}) {
     '  get sections() { return SECTIONS; }, get derived() { return D; },',
     '  resume() { run.paused = false; progress(); },',
     '  tick(dt = 0.1) { phys(dt); D = derive(); trans(D); progress(); },',
-    '  bind, gvBind, gvBuildPhoto, gvView, begin, say, gvRender',
+    '  bind, gvBind, gvBuildPhoto, gvView, begin, say, gvRender,',
+    '  monitorPosition, updateMonitorPosition, targetEl, gvShow, gvSync, moveTo,',
+    '  stepTargets, stepKey, stepTargetSignature, gvTargets, gvSpots, gvSpotMatches, lookv,',
+    '  gvZoneCount, canLocateStep, markCabin: markCabinForTest,',
+    '  get pultOff() { return C42() ? PULT_OFF42 : PULT_OFF; },',
+    '  get overview() { return GVOV[CAR]; }',
     '};',
   ].join('\n');
   vm.createContext(context);
@@ -549,5 +600,594 @@ test('both forward buttons trigger a single skip through their actual click hand
     emit(document.getElementById(id), 'click');
     assert.ok(app.run.skipped.has(first));
     assert.equal(app.run.skipped.size, 1);
+  }
+});
+
+// Position readouts share the real document-level look handler with the full
+// monitor. Build only the DOM nodes their renderer needs, using the shipped
+// button attributes so this fixture also exercises the actual delegated route.
+function addPositionControls(document) {
+  const readouts = {};
+  for (const id of ['stripPos', 'gvPos']) {
+    const tag = html.match(new RegExp('<button\\b[^>]*\\bid="' + id + '"[^>]*>'));
+    assert.ok(tag, id + ' exists in the simulator');
+    const button = document.createElement('button');
+    button.id = id;
+    button.className = tag[0].match(/class="([^"]*)"/)[1];
+    button.dataset.look = tag[0].match(/data-look="([^"]*)"/)[1];
+    const value = document.createElement('b');
+    button.appendChild(value);
+    document.body.appendChild(button);
+    readouts[id] = button;
+  }
+  for (const [zone, ids] of [['ctl', ['ctrl']], ['mon', ['mon', 'monC']]]) {
+    const container = document.createElement('div');
+    container.id = 'z-' + zone;
+    container.className = 'zone';
+    container.dataset.tab = zone;
+    document.body.appendChild(container);
+    for (const id of ids) {
+      const node = document.createElement('div'); node.id = id;
+      container.appendChild(node);
+    }
+  }
+  const fullMonitorLink = document.createElement('button');
+  fullMonitorLink.dataset.positionMonitor = '';
+  document.body.appendChild(fullMonitorLink);
+  const originalMonitorPosition = document.createElement('button');
+  originalMonitorPosition.dataset.look = 'scr_pos';
+  document.getElementById('mon').appendChild(originalMonitorPosition);
+  return { ...readouts, fullMonitorLink, originalMonitorPosition };
+}
+
+function enterPositionCheck(car) {
+  const harness = simulator();
+  const { app, document } = harness;
+  const controls = addPositionControls(document);
+  enterTraining(app, car, car === '1741' ? 'upr' : 'c42');
+  const first = car === '1741' ? 'dt1' : 'ut1';
+  advanceTo(app, first);
+  app.bind();
+  return { ...harness, controls, first };
+}
+
+for (const car of ['1741', '1742']) {
+  test(car + ' confirms every brake and traction position through either pinned readout', () => {
+    const { app, controls } = enterPositionCheck(car);
+    const positions = [
+      ...Array.from({ length: 8 }, (_, i) => ({
+        value: -i - 1,
+        id: car === '1741' ? 'dt' + (i + 1) : i === 7 ? 'u6' : 'ut' + (i + 1),
+        label: i === 7 && car === '1741' ? 'Т7+' : 'Т' + (i + 1),
+      })),
+      ...Array.from({ length: 7 }, (_, i) => ({
+        value: i + 1, id: (car === '1741' ? 'dx' : 'ux') + (i + 1), label: 'Х' + (i + 1),
+      })),
+    ];
+    for (const [index, position] of positions.entries()) {
+      advanceTo(app, position.id);
+      assert.equal(app.moveTo(position.value), true, position.id);
+      const confirmation = position.id + 'm';
+      assert.ok(app.run.doneIds.has(position.id), 'controller action is complete');
+      assert.ok(app.open().some(s => s.id === confirmation), 'monitor check is a separate step');
+      assert.ok(!app.run.hits.has(confirmation), 'moving the lever does not confirm the monitor');
+      app.updateMonitorPosition();
+      for (const button of [controls.stripPos, controls.gvPos]) {
+        assert.equal(button.querySelector('b').textContent, position.label);
+        assert.equal(button.disabled, false);
+        assert.equal(button.classList.contains('pending'), true);
+      }
+      // Click the nested value, as a phone user would, rather than calling look.
+      emit((index % 2 ? controls.gvPos : controls.stripPos).querySelector('b'), 'click');
+      assert.ok(app.run.doneIds.has(confirmation), confirmation + ' is confirmed');
+      assert.ok(!app.run.skipped.has(confirmation), 'confirmation is not recorded as a skip');
+    }
+    assert.equal(app.run.err, 0);
+  });
+
+  test(car + ' pinned position is live and refuses a mismatched monitor confirmation', () => {
+    const { app, controls, first } = enterPositionCheck(car);
+    app.act('pos', -1);
+    const confirmation = first + 'm';
+    app.state.c.pos = -2; app.tick(0);
+    app.updateMonitorPosition();
+    assert.equal(controls.stripPos.querySelector('b').textContent, 'Т2', 'show the actual position, not the requested Т1');
+    emit(controls.stripPos, 'click');
+    assert.ok(!app.run.hits.has(confirmation));
+    assert.ok(!app.run.doneIds.has(confirmation));
+    assert.equal(app.run.fb.type, 'warn');
+    app.state.c.pos = -1; app.tick(0);
+    emit(controls.gvPos, 'click');
+    assert.ok(app.run.doneIds.has(confirmation));
+  });
+
+  test(car + ' cannot skip a monitor check by advancing the controller again', () => {
+    const { app, controls, first } = enterPositionCheck(car);
+    assert.equal(app.moveTo(-2), false, 'a distant selection stops at the pending monitor check');
+    assert.equal(app.state.c.pos, -1);
+    assert.ok(app.run.doneIds.has(first));
+    assert.ok(!app.run.doneIds.has(first + 'm'));
+    assert.ok(!app.run.doneIds.has(car === '1741' ? 'dt2' : 'ut2'));
+    emit(controls.stripPos, 'click');
+    assert.ok(app.run.doneIds.has(first + 'm'));
+    assert.equal(app.moveTo(-2), true, 'the next position is accepted after explicit confirmation');
+  });
+
+  test(car + ' unavailable or paused position readouts cannot add a hidden confirmation hit', () => {
+    const { app, controls, first } = enterPositionCheck(car);
+    app.act('pos', -1);
+    const confirmation = first + 'm';
+    for (const page of ['off', 'boot']) {
+      app.state.mon = page; app.state.bootT = app.state.t;
+      app.tick(0); app.updateMonitorPosition();
+      assert.equal(app.monitorPosition().available, false);
+      for (const button of [controls.stripPos, controls.gvPos, controls.originalMonitorPosition]) {
+        // The fixture deliberately delivers even a disabled button's event to
+        // prove the shared look handler, not browser suppression, is the guard.
+        emit(button, 'click');
+        assert.ok(!app.run.hits.has(confirmation), page);
+      }
+      assert.equal(controls.stripPos.disabled, true);
+      assert.equal(controls.stripPos.querySelector('b').textContent, '—');
+    }
+    app.state.mon = 'main'; app.tick(0);
+    app.run.paused = true; app.updateMonitorPosition();
+    for (const button of [controls.stripPos, controls.gvPos, controls.originalMonitorPosition]) emit(button, 'click');
+    assert.ok(!app.run.hits.has(confirmation), 'a paused click must not be credited on resume');
+    app.resume();
+    assert.ok(!app.run.doneIds.has(confirmation));
+    emit(controls.originalMonitorPosition, 'click');
+    assert.ok(app.run.doneIds.has(confirmation), 'the original full-monitor check still works');
+  });
+
+  test(car + ' controller view stays mounted through position, confirmation, next position and Back', () => {
+    const { app, document, controls, first } = enterPositionCheck(car);
+    app.GV.on = true;
+    app.gvShow('L:ctl'); app.gvRender(true);
+    const stage = document.getElementById('gvStage');
+    const panel = stage.firstChild;
+    assert.equal(app.targetEl('scr_pos'), controls.gvPos);
+    app.act('pos', -1); app.gvRender(false);
+    assert.equal(app.GV.cur, 'L:ctl');
+    assert.equal(stage.firstChild, panel, 'confirming must not replace the controller DOM');
+    emit(controls.gvPos, 'click'); app.gvRender(false);
+    assert.equal(app.GV.cur, 'L:ctl');
+    assert.equal(stage.firstChild, panel, 'the next position keeps the same mounted controls');
+    app.stepBack(); app.gvRender(false); app.updateMonitorPosition();
+    assert.ok(app.open().some(s => s.id === first + 'm'));
+    assert.ok(!app.run.doneIds.has(first + 'm'));
+    assert.equal(controls.gvPos.querySelector('b').textContent, 'Т1');
+    assert.equal(app.GV.cur, 'L:ctl');
+    assert.equal(stage.firstChild, panel);
+    app.GV.on = false;
+    assert.equal(app.targetEl('scr_pos'), controls.stripPos);
+  });
+
+  test(car + ' still opens the full monitor explicitly without completing the position check', () => {
+    const { app, document, controls, first } = enterPositionCheck(car);
+    app.act('pos', -1);
+    app.state.mon = 'analog';
+    app.setTab('ctl', true);
+    emit(controls.fullMonitorLink, 'click');
+    assert.equal(app.state.mon, 'main');
+    assert.equal(app.tab, 'mon');
+    assert.ok(!app.run.doneIds.has(first + 'm'));
+    app.GV.on = true; app.gvShow('L:ctl');
+    emit(controls.fullMonitorLink, 'click');
+    assert.equal(app.GV.cur, 'L:mon');
+    assert.equal(document.getElementById('z-mon').closest('#gvStage'), document.getElementById('gvStage'));
+    assert.equal(document.getElementById('z-ctl').parentNode, document.body, 'controller returns to its original container');
+    assert.ok(!app.run.hits.has(first + 'm'));
+    emit(controls.originalMonitorPosition, 'click');
+    assert.ok(app.run.doneIds.has(first + 'm'));
+  });
+}
+
+test('pinned readouts preserve each wagon monitor acceptance and zero-position conventions', () => {
+  for (const car of ['1741', '1742']) {
+    const { app } = enterPositionCheck(car);
+    app.state.c.pos = 0; app.tick(0);
+    assert.equal(app.monitorPosition().text, car === '1741' ? '0' : 'В0');
+    app.state.c.pos = -8; app.tick(0);
+    assert.equal(app.monitorPosition().text, car === '1741' ? 'Т7+' : 'Т8');
+    app.state.c.key = false; app.tick(0);
+    assert.equal(app.derived.reg, false);
+    assert.equal(app.derived.upr, true);
+    assert.equal(app.monitorPosition().available, car === '1742', '1741 uses reg; 1742 uses upr, just like its full monitor');
+    app.state.upr = false; app.tick(0);
+    assert.equal(app.monitorPosition().available, false);
+    assert.equal(app.monitorPosition().text, '—');
+  }
+});
+
+function addZoneControl(document, key, zone, className = 'js-tog') {
+  let container = document.getElementById('z-' + zone);
+  if (!container) {
+    container = document.createElement('div'); container.id = 'z-' + zone;
+    container.className = 'zone'; container.dataset.tab = zone;
+    document.body.appendChild(container);
+  }
+  container.classList.add('zone');
+  container.dataset.tab = zone;
+  const control = document.createElement('button');
+  control.className = className; control.dataset.k = key;
+  container.appendChild(control);
+  return control;
+}
+const targetKeys = (app, step) => Array.from(app.stepTargets(step));
+
+test('a selected grouped item highlights its remaining controls without highlighting neighbouring items', () => {
+  const { app } = simulator();
+  enterTraining(app, '1741', 'upr');
+  const heating = app.open().find(s => s.id === 'd2');
+  assert.ok(heating);
+  app.run.focus = 'd1';
+  assert.deepEqual(Array.from(app.gvTargets()), ['komp']);
+  app.run.focus = 'd2';
+  assert.deepEqual(Array.from(app.gvTargets()), ['otsal', 'otkab']);
+  const signature = app.stepTargetSignature(heating);
+  assert.equal(app.act('otsal', 0), true);
+  assert.ok(app.open().includes(heating));
+  assert.deepEqual(Array.from(app.gvTargets()), ['otkab']);
+  assert.equal(app.stepKey(heating), 'otkab');
+  assert.notEqual(app.stepTargetSignature(heating), signature, 'partial progress changes the render signature');
+});
+
+for (const car of ['1741', '1742']) {
+  test(car + ' compound shutdown highlights only heaters and breakers that remain on', () => {
+    const { app } = simulator();
+    enterTraining(app, car, 'otkl');
+    app.state.c.otsal = app.state.c.otkab = 2;
+    const heatId = car === '1741' ? 'h7' : 'y7';
+    advanceTo(app, heatId);
+    const heat = app.open().find(s => s.id === heatId);
+    assert.deepEqual(targetKeys(app, heat), ['otsal', 'otkab']);
+    app.act('otsal', 0);
+    assert.deepEqual(targetKeys(app, heat), ['otkab']);
+    assert.ok(!app.run.doneIds.has(heatId));
+    app.act('otkab', 0);
+    assert.ok(app.run.doneIds.has(heatId));
+    assert.deepEqual(targetKeys(app, heat), []);
+
+    const breakerKeys = ['brk_rn', 'brk_mk', 'brk_bpn', 'brk_os1', 'brk_os2', 'brk_kal'];
+    for (const key of breakerKeys) app.state.c[key] = true;
+    const breakerId = car === '1741' ? 'h8' : 'y8';
+    advanceTo(app, breakerId);
+    const breakers = app.open().find(s => s.id === breakerId);
+    for (const [index, key] of breakerKeys.entries()) {
+      assert.deepEqual(targetKeys(app, breakers), breakerKeys.slice(index));
+      assert.equal(app.act(key, false), true);
+      assert.ok(!targetKeys(app, breakers).includes(key), 'completed breaker leaves the highlight set');
+    }
+    assert.ok(app.run.doneIds.has(breakerId));
+    if (car === '1742') {
+      app.state.c.a_gab = app.state.c.a_tis = true;
+      advanceTo(app, 'y13');
+      const lights = app.open().find(s => s.id === 'y13');
+      assert.deepEqual(targetKeys(app, lights), ['a_gab', 'a_tis']);
+      app.act('a_gab', false);
+      assert.deepEqual(targetKeys(app, lights), ['a_tis']);
+      assert.ok(!app.run.doneIds.has('y13'));
+      app.act('a_tis', false);
+      assert.ok(app.run.doneIds.has('y13'));
+    }
+    assert.equal(app.run.err, 0);
+  });
+
+  test(car + ' cabin follows a changed remaining control even when the checklist item stays the same', () => {
+    const { app, document } = simulator();
+    const second = car === '1741' ? 'fary' : 'avar';
+    addZoneControl(document, 'cabl', 'pult');
+    addZoneControl(document, second, car === '1741' ? 'pult' : 'mon');
+    enterTraining(app, car, 'otkl');
+    Object.assign(app.state.c, app.pultOff, { cabl: true, [second]: car === '1741' ? 1 : true });
+    const id = car === '1741' ? 'h10' : 'y10';
+    advanceTo(app, id);
+    app.GV.on = true; app.gvSync(); app.gvRender(true);
+    assert.equal(app.GV.cur, car === '1741' ? 'pult' : 'L:pult');
+    assert.equal(app.GV.lastF, id);
+    app.act('cabl', false); app.gvRender(false);
+    assert.equal(app.GV.lastF, id, 'the checklist item has not advanced');
+    assert.equal(app.GV.lastK, second);
+    assert.equal(app.GV.cur, car === '1741' ? 'right' : 'L:mon', 'follow the newly remaining control');
+    assert.equal(app.run.focus, id, 'keep the explicitly selected item');
+  });
+
+  test(car + ' cabin preserves an explicitly opened schematic while its next control remains in that zone', () => {
+    const { app, document } = simulator();
+    addZoneControl(document, 'cabl', 'pult');
+    addZoneControl(document, 'fary', 'pult');
+    enterTraining(app, car, 'otkl');
+    Object.assign(app.state.c, app.pultOff, { cabl: true, fary: car === '1741' ? 1 : true });
+    advanceTo(app, car === '1741' ? 'h10' : 'y10');
+    app.GV.on = true; app.gvSync(); app.gvShow('L:pult'); app.gvRender(true);
+    const panel = document.getElementById('gvStage').firstChild;
+    app.act('cabl', false); app.gvRender(false);
+    assert.equal(app.GV.cur, 'L:pult');
+    assert.equal(document.getElementById('gvStage').firstChild, panel);
+    assert.equal(app.GV.lastK, 'fary');
+  });
+
+  test(car + ' every pantograph action points to the correct raise or lower control', () => {
+    const cases = car === '1741'
+      ? [['vvaux', 'b1', 'up'], ['sil', 'f2', 'up'], ['upr', 'd3', 'down'], ['otkl', 'h9', 'down']]
+      : [['v42', 'k9', 'up'], ['pusk42', 'p1b', 'up'], ['v42', 'k40', 'down'], ['otkl', 'y9', 'down']];
+    for (const [section, id, direction] of cases) {
+      const { app, document } = simulator();
+      const up = addZoneControl(document, 'rope', 'ctl', 'js-rope');
+      const down = addZoneControl(document, 'rope', 'ctl', 'js-set');
+      down.dataset.v = '-1';
+      enterTraining(app, car, section); advanceTo(app, id);
+      const step = app.open().find(s => s.id === id);
+      const keys = targetKeys(app, step);
+      assert.ok(keys.includes('rope_' + direction), car + ' ' + id);
+      assert.ok(!keys.includes('rope_' + (direction === 'up' ? 'down' : 'up')));
+      assert.equal(app.targetEl('rope_' + direction), direction === 'up' ? up : down);
+      assert.equal(app.targetEl('rope'), direction === 'up' ? up : down, 'legacy rope navigation respects the pending action');
+    }
+  });
+
+  test(car + ' salon checklist and each passenger signal open the salon in the cabin view', () => {
+    const { app, document } = simulator();
+    enterTraining(app, car, 'sal');
+    app.GV.on = true; app.gvSync(); app.gvRender(true);
+    assert.equal(app.state.view, 'salon');
+    assert.equal(app.tab, 'car');
+    assert.equal(app.GV.cur, 'L:car');
+    for (let i = 0; i < 3; i++) {
+      app.quizPick('ok'); app.gvRender(false);
+      assert.equal(app.GV.cur, 'L:car');
+      assert.equal(app.state.view, 'salon');
+    }
+    const ids = car === '1741' ? ['f8', 'f9', 'f10', 'f10b'] : ['p1g1', 'p1g2', 'p1g3', 'p1g4'];
+    for (let i = 1; i <= 4; i++) addZoneControl(document, 'sv' + i, 'car');
+    enterTraining(app, car, car === '1741' ? 'sil' : 'pusk42');
+    advanceTo(app, ids[0]);
+    app.state.view = 'front';
+    for (const [index, id] of ids.entries()) {
+      app.run.focus = id; app.gvRender(false);
+      assert.deepEqual(Array.from(app.gvTargets()), ['sv' + (index + 1)]);
+      assert.equal(app.state.view, 'salon', id);
+      assert.equal(app.GV.cur, 'L:car', id);
+      assert.equal(app.act('sv' + (index + 1), true), true);
+      assert.ok(app.run.doneIds.has(id));
+    }
+  });
+
+  test(car + ' all pending actionable steps expose distinct known targets without changing training state', () => {
+    const { app } = simulator();
+    enterTraining(app, car);
+    const declaredControls = [...html.matchAll(/data-k="([a-zA-Z0-9_]+)"/g)].map(match => match[1]);
+    const known = new Set([...Object.keys(app.state.c), ...Object.keys(app.lookv()), ...declaredControls,
+      'mon', 'nav_main', 'nav_analog', 'view', 'okrik', 'pos', 'rev', 'cock',
+      'rope_up', 'rope_down', 'inf_display', 'sekop_blk', 'sekop_kv', 'sekop_gg',
+      'sv1', 'sv2', 'sv3', 'sv4']);
+    let checked = 0, guard = 0;
+    for (let section = 0; section < app.sections.length; section++) {
+      while (!app.run.fin && guard++ < 700) {
+        for (const step of app.open()) {
+          const before = JSON.stringify(app.state);
+          const keys = targetKeys(app, step);
+          assert.equal(JSON.stringify(app.state), before, 'resolving targets must not perform an action');
+          assert.equal(new Set(keys).size, keys.length, step.id + ' targets are distinct');
+          if (step.w || step.gv || step.ks || step.targets) {
+            assert.ok(keys.length, car + ' ' + step.id + ': active step has no target');
+            for (const key of keys) assert.ok(known.has(key), car + ' ' + step.id + ': unregistered target ' + key);
+            assert.equal(app.stepKey(step), keys[0]);
+            checked++;
+          }
+        }
+        app.stepForward(); app.tick();
+      }
+      assert.ok(app.run.fin, 'section completed within the iteration limit');
+      if (section < app.sections.length - 1) { app.next(); app.resume(); }
+    }
+    assert.ok(checked > 100, 'audit traversed operational steps across the whole course');
+    assert.equal(app.run.err, 0);
+  });
+}
+
+test('1741 door photo highlights only the action opposite to the current door state', () => {
+  const { app } = simulator();
+  enterTraining(app, '1741', 'nvaux'); advanceTo(app, 'c12');
+  const step = app.open().find(s => s.id === 'c12');
+  const view = app.gvView('doors');
+  for (let i = 1; i <= 4; i++) {
+    const key = 'door' + i;
+    assert.ok(targetKeys(app, step).includes(key));
+    const matching = view.spots.filter(spot => app.gvSpotMatches(spot, key));
+    assert.equal(matching.length, 1);
+    assert.equal(matching[0].open, true);
+    app.act(key, true);
+    assert.ok(!targetKeys(app, step).includes(key));
+    const after = view.spots.filter(spot => app.gvSpotMatches(spot, key));
+    assert.equal(after.length, 1);
+    assert.equal(after[0].open, false);
+  }
+  assert.deepEqual(targetKeys(app, step), ['doorsclose']);
+  app.act('doorsclose', true);
+  assert.ok(app.run.doneIds.has('c12'));
+});
+
+for (const car of ['1741', '1742']) {
+  test(car + ' microphone target follows power, boot, activation and the actual speaking hold', () => {
+    const { app } = simulator();
+    enterTraining(app, car, car === '1741' ? 'nvaux' : 'v42');
+    const id = car === '1741' ? 'c20' : 'k32';
+    advanceTo(app, id);
+    const step = app.open().find(s => s.id === id);
+    assert.equal(app.act('inf_pwr', false), true);
+    assert.deepEqual(targetKeys(app, step), ['inf_pwr']);
+    assert.equal(app.act('inf_pwr', true), true, 'the highlighted prerequisite is permitted');
+    assert.deepEqual(targetKeys(app, step), ['inf_display']);
+    app.tick(3);
+    assert.deepEqual(targetKeys(app, step), ['mic']);
+    app.act('mic', true); app.act('mic', false);
+    assert.equal(app.state.mic.st, 1);
+    assert.deepEqual(targetKeys(app, step), ['inf_display']);
+    app.tick(1.3);
+    assert.deepEqual(targetKeys(app, step), ['mic']);
+    assert.ok(!app.run.doneIds.has(id), 'activation alone does not complete the microphone test');
+    app.act('mic', true); app.tick(1.6); app.act('mic', false);
+    assert.ok(app.run.doneIds.has(id));
+    assert.equal(app.run.err, 0);
+  });
+}
+
+test('1741 reverse selection points to and accepts every missing prerequisite first', () => {
+  const { app } = simulator();
+  enterTraining(app, '1741', 'sil');
+  Object.assign(app.state.c, { rev: 0, pedal: false, key: false }); app.state.upr = false;
+  advanceTo(app, 'f16');
+  const step = app.open().find(s => s.id === 'f16');
+  for (const [key, value] of [['pedal', true], ['key', true], ['vklupr', true], ['rev', 1]]) {
+    assert.deepEqual(targetKeys(app, step), [key]);
+    assert.ok(!app.run.doneIds.has('f16'));
+    assert.equal(app.act(key, value), true, 'accept highlighted prerequisite ' + key);
+  }
+  assert.ok(app.run.doneIds.has('f16'));
+  assert.equal(app.run.err, 0);
+});
+
+test('1741 on/off checks keep their targets until the requested off or neutral state', () => {
+  const { app } = simulator();
+  enterTraining(app, '1741', 'nvaux');
+  for (const [id, key] of [['c5', 'avar'], ['c10', 'wiper']]) {
+    const step = app.open().find(s => s.id === id);
+    app.run.focus = id;
+    assert.equal(app.act(key, true), true);
+    assert.ok(!app.run.doneIds.has(id), 'ON is only half of ' + id);
+    assert.deepEqual(Array.from(app.gvTargets()), [key]);
+    assert.equal(app.act(key, false), true);
+    assert.ok(app.run.doneIds.has(id));
+    assert.ok(step);
+  }
+  app.run.focus = 'c8';
+  app.act('povor', 0); app.act('povor', 1); app.act('povor', 2);
+  assert.ok(!app.run.doneIds.has('c8'), 'both directions must still be returned to neutral');
+  assert.deepEqual(Array.from(app.gvTargets()), ['povor']);
+  app.act('povor', 1);
+  assert.ok(app.run.doneIds.has('c8'));
+  assert.equal(app.run.err, 0);
+});
+
+test('1742 В парк selection can restore informator power before selecting a destination', () => {
+  const { app } = simulator();
+  enterTraining(app, '1742', 'v42'); advanceTo(app, 'k25');
+  const step = app.open().find(s => s.id === 'k25');
+  app.act('inf_pwr', false);
+  assert.deepEqual(targetKeys(app, step), ['inf_pwr']);
+  assert.equal(app.act('inf_pwr', true), true);
+  assert.deepEqual(targetKeys(app, step), ['inf_display']);
+  app.tick(3);
+  assert.deepEqual(targetKeys(app, step), ['inf_up', 'inf_dn']);
+  assert.ok(!app.run.doneIds.has('k25'));
+  assert.equal(app.run.err, 0);
+});
+
+// The fixture has no HTML parser. Materialize just the overview zone buttons
+// from the actual builder output so the real gvMarks() selector and data-zone
+// routing are tested together with gvZoneCount(), rather than in isolation.
+function overviewZoneButtons(app, document) {
+  app.gvShow('over');
+  const box = document.getElementById('gvStage').firstChild;
+  const buttons = [];
+  for (const match of box.innerHTML.matchAll(/<button\b([^>]*\bclass="gv-zone[^\"]*"[^>]*)>/g)) {
+    const attributes = match[1];
+    const index = attributes.match(/data-zone="(\d+)"/);
+    assert.ok(index, 'each physical overview zone has its own identity');
+    const button = document.createElement('button');
+    button.className = attributes.match(/class="([^"]*)"/)[1];
+    button.dataset.gv = attributes.match(/data-gv="([^"]*)"/)[1];
+    button.dataset.zone = index[1];
+    const badge = document.createElement('i'); badge.className = 'dotn';
+    button.appendChild(badge); box.appendChild(button); buttons.push(button);
+  }
+  assert.equal(buttons.length, app.overview.zones.length);
+  return buttons;
+}
+
+for (const car of ['1741', '1742']) {
+  test(car + ' overview marks the physical СЭКОП, ГГ or door block independently of shared navigation routes', () => {
+    const { app, document } = simulator();
+    enterTraining(app, car, 'kab'); advanceTo(app, 'kb14');
+    app.GV.on = true; app.gvSync();
+    const buttons = overviewZoneButtons(app, document);
+    const assertOnlyZone = (title) => {
+      app.markCabin();
+      const active = buttons.filter(button => button.classList.contains('hl'));
+      assert.equal(active.length, 1, 'one physical block matches the selected step');
+      const zone = app.overview.zones[+active[0].dataset.zone];
+      assert.equal(zone.t, title);
+      assert.ok(Number(active[0].querySelector('.dotn').textContent) > 0);
+      for (const button of buttons.filter(button => button !== active[0])) {
+        assert.equal(button.querySelector('.dotn').textContent, '', 'unrelated blocks have no badge');
+      }
+    };
+    assertOnlyZone('СЭКОП');
+    app.quizPick('ok');
+    assert.equal(app.open()[0].id, 'kb15');
+    assertOnlyZone('ГГ');
+    const sekop = app.overview.zones.find(zone => zone.t === 'СЭКОП');
+    const gg = app.overview.zones.find(zone => zone.t === 'ГГ');
+    assert.equal(sekop.go, gg.go, 'the regression exercises blocks sharing a destination');
+
+    enterTraining(app, car, car === '1741' ? 'nvaux' : 'v42');
+    advanceTo(app, car === '1741' ? 'c12' : 'k33');
+    assertOnlyZone(car === '1741' ? 'Двери' : 'Двери и ИСКРА');
+    if (car === '1742') {
+      assert.equal(sekop.go, app.overview.zones.find(zone => zone.t === 'Двери и ИСКРА').go);
+      advanceTo(app, 'k37'); assertOnlyZone('ГГ');
+      app.stepForward(); advanceTo(app, 'k38'); assertOnlyZone('СЭКОП');
+    }
+    app.GV.tg = new Set(['scr_pos']);
+    for (const zone of app.overview.zones) assert.equal(app.gvZoneCount(zone), 0, 'pinned position does not light a distant cabin zone');
+  });
+}
+
+test('location availability distinguishes the photographed 1741 СЭКОП block from the unrepresented 1742 block', () => {
+  for (const car of ['1741', '1742']) {
+    const { app } = simulator();
+    enterTraining(app, car, 'kab');
+    app.GV.on = true; app.gvSync();
+    const step = app.sections.find(section => section.id === 'kab').steps.find(step => step.id === 'kb13');
+    assert.equal(app.canLocateStep(step), car === '1741');
+  }
+});
+
+test('1741 БПН check enforces the stated minimum of 28 В', () => {
+  const { app } = simulator();
+  const check = app.sections.find(section => section.id === 'vvaux').steps.find(step => step.id === 'b5').look.ok;
+  assert.equal(check({ bpnOn: true, uAB: 27.9 }), false);
+  assert.equal(check({ bpnOn: true, uAB: 28 }), true);
+  assert.equal(check({ bpnOn: false, uAB: 28 }), false);
+});
+
+test('overview navigation opens the selected 1742 lamp or control while retaining 1741 photographs', () => {
+  for (const car of ['1741', '1742']) {
+    const { app, document } = simulator();
+    enterTraining(app, car, 'kab');
+    const strip = document.createElement('div'); strip.id = 'strip';
+    document.body.appendChild(strip);
+    const lamp = document.createElement('button'); lamp.dataset.look = 'lamp_ks';
+    strip.appendChild(lamp);
+    addZoneControl(document, 'sfary', 'mon', 'js-mom');
+    addZoneControl(document, 'vklupr', 'pult', 'js-mom');
+    app.GV.on = true; app.gvSync(); app.gvBind();
+    const title = car === '1741' ? 'Прав. блок' : 'Правый блок';
+    for (const [key, liveView] of [['lamp_ks', 'L:strip'], ['sfary', 'L:mon']]) {
+      const buttons = overviewZoneButtons(app, document);
+      const button = buttons.find(button => app.overview.zones[+button.dataset.zone].t === title);
+      app.GV.tg = new Set([key]);
+      emit(button.firstChild, 'click');
+      assert.equal(app.GV.cur, car === '1741' ? 'right' : liveView, key + ' opens its actual panel');
+    }
+    if (car === '1742') {
+      const buttons = overviewZoneButtons(app, document);
+      const left = buttons.find(button => app.overview.zones[+button.dataset.zone].t === 'Левый блок');
+      app.GV.tg = new Set();
+      emit(left, 'click');
+      assert.equal(app.GV.cur, 'L:pult', 'the left block also has the correct default destination without a target');
+    }
   }
 });

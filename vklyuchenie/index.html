@@ -96,6 +96,14 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .mano{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:1px 8px 1px 2px;font-size:12px}
 .mano svg{width:26px;height:26px;display:block}
 .mano b{font-weight:600;font-variant-numeric:tabular-nums}
+.position-panel{display:inline-flex;align-items:stretch;gap:3px;flex:none}
+.position-readout{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:4px 8px;white-space:nowrap}
+.position-readout span{font-size:11.5px;color:var(--muted)}
+.position-readout b{min-width:3ch;text-align:center;font:700 18px/1.1 var(--f-mono);font-variant-numeric:tabular-nums}
+.position-readout.pending{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink);background:var(--chip)}
+.position-readout:disabled{color:var(--muted);cursor:default}
+.position-link{width:44px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:4px;font-size:18px}
+.position-panel button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .snd{display:inline-flex;gap:4px;flex-wrap:wrap}
 .snd span{display:none;font-size:12px;border-radius:12px;padding:2px 8px;background:var(--warnbg);color:var(--warn);font-weight:700}
 .snd span.on{display:inline-block}
@@ -428,6 +436,8 @@ body.gv-on{overflow:hidden}
 .gv-bar{display:flex;gap:6px;align-items:center;padding:6px max(8px,env(safe-area-inset-left,0px))}
 .gv-bar button{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:6px 10px;font-size:15px;line-height:1.1}
 .gv-bar button[hidden]{display:none}
+.gv-bar .position-readout{flex-direction:column;gap:1px;min-width:62px;padding:3px 6px}
+.gv-bar .position-link{padding:4px;width:40px}
 #gvName{flex:1;min-width:0;font-size:13.5px;font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center}
 #gvName::before{content:"▦ "}
 .gv-stage{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 max(8px,env(safe-area-inset-left,0px)) 8px}
@@ -564,6 +574,10 @@ body.gv-on{overflow:hidden}
     <button class="sl" data-only="1742" data-look="buzzer" aria-label="Зуммер"><i class="lamp y" data-lamp="bz"></i><b>Писк</b></button>
     <button class="mano" data-look="nd" aria-label="Манометр низкого давления"><svg viewBox="-20 -20 40 40" id="mND"></svg><b id="tND">НД 0,0</b></button>
     <button class="mano" data-look="vd" aria-label="Манометр высокого давления"><svg viewBox="-20 -20 40 40" id="mVD"></svg><b id="tVD">ВД 0,0</b></button>
+    <span class="position-panel">
+      <button type="button" class="position-readout" id="stripPos" data-look="scr_pos" aria-label="Позиция на мониторе" disabled><span>Монитор</span><b>—</b></button>
+      <button type="button" class="position-link" data-position-monitor aria-label="Открыть полный монитор" title="Посмотреть позицию на полном мониторе">↗</button>
+    </span>
     <span class="snd" id="snd"><span data-s="bell">🔔 звонок</span><span data-s="air">💨 пшшш</span><span data-s="mk">⚙ МК<i id="tMK"></i></span><span data-s="shoes">⬇ башмаки</span><span data-s="sand">∴ песок</span></span>
     <button class="okr" id="bOkr">📢 Окрик</button>
   </div>
@@ -926,10 +940,11 @@ body.gv-on{overflow:hidden}
       <li>Слова, подчёркнутые пунктиром (НВЦ, АБ, РТ…), можно нажать — появится расшифровка простыми словами.</li>
       <li>Подсказка мешает на телефоне — нажми «Кратко ▴» под ней: останется только «Как». «Подробнее» вернёт всё.</li>
       <li>Нажми на лампу или прибор — тренажёр скажет, что он сейчас показывает.</li>
+      <li>Позиция с монитора дублируется рядом с манометрами, а в режиме «Кабина» — в верхней строке. Нажми на это показание, чтобы сверить позицию, оставаясь у контроллера. Кнопка ↗ рядом открывает полный монитор; его показание тоже можно нажать.</li>
       <li>Звуки воздуха разные: вагон затормозился — короткое низкое «пш» со стуком, растормозился — долгое «пшшшш».</li>
       <li>В «Обучении» кнопка <b>Дальше →</b> пропускает текущий пункт и устанавливает нужное состояние вагона. В списке с произвольным порядком пропускается выбранный пункт. Пропуски отмечаются отдельно. Для перехода к целому разделу выбери его в верхнем меню.</li>
       <li><b>↶ Назад</b> (в «Обучении») — вернуться на шаг назад: вагон станет таким, каким был перед последним сделанным шагом. Можно хоть до начала раздела. <b>⟲</b> — этот же раздел заново, с того места, где он начался.</li>
-      <li>Сумка, внешний осмотр, кабина, салон и выезд «2 звонка — 3 рывка» у 1741 и 1742 одинаковые. Различаются только включение и проверка цепей — у каждого вагона по своей памятке.</li>
+      <li>Раздел «Что взять из ручечной», внешний осмотр, кабина, салон и выезд «2 звонка — 3 рывка» у 1741 и 1742 одинаковые. Различаются только включение и проверка цепей — у каждого вагона по своей памятке.</li>
       <li>В разделе «Вагон» выбери «Осмотр» и нажми на изображение, чтобы увеличить его. Кузова вагонов 1741 и 1742 воссозданы по фотографиям, токоприёмник Белова отрисован из исходной модели ТПБ00. Его размещение на кузове показано приблизительно. Кнопки «Опущен» и «Поднят» меняют только рисунок. Движение токоприёмника, работу дверей и огней смотри на «Схеме».</li>
       <li>На правом борту видны дверь 1 (передняя) и дверь 4 (задняя двустворчатая), а на месте дверей 2 и 3 — наклейки QR и «У». В тренажёре эти двери считаются заглушенными. В кабину 1741 входят через салон (дверь 1), у 1742 — отдельная дверь кабины с улицы.</li>
       <li>Реверсор переключается без звука. Звонок при «назад» — это звонковая сигнализация заднего хода, её проверяют (типовая, цепи управления, п. 3).</li>
@@ -940,7 +955,7 @@ body.gv-on{overflow:hidden}
     <ul>
       <li>Автономный ход — по словам мастера, внутри проверки цепей управления, перед проверкой педали безопасности: стояночный тормоз включён, ПБ нажата, ключ повёрнут, АВДУ включены, реверсор «вперёд», включить «Автоном. ход» (на мониторе «АХ», АВДУ выключились), контроллер «Х1» (стрелки амперметров ТЭД на ход, вагон держит стояночный тормоз). Эффективность и скорость АХ проверяют на нулевом рейсе.</li>
       <li>Перед выездом тренажёр просит включить АВДУ кнопками на пульте — в памятке этого шага нет. Так рассказывали на уроке 6, а при отключении вагона АВДУ выключают.</li>
-      <li>Сумка, внешний осмотр, кабина и салон — по «Типовой приёмке трамвайного вагона», как у 1742. Памятка 1741 встроена в неё: включение — раздел 4, цепи управления — 5, силовая цепь — 7 (подготовка к пуску).</li>
+      <li>Раздел «Что взять из ручечной», внешний осмотр, кабина и салон общие с 1742. Список выдаваемого в ручечной уточнён по текущей практике. Памятка 1741 встроена в приёмку: включение — раздел 4, цепи управления — 5, силовая цепь — 7 (подготовка к пуску).</li>
       <li>По совету мастера отопление салона (1-я и 2-я группы) и калорифер кабины (обдув стёкол, обдув ног) проверяются в «ВВ вспомогательной цепи» — они работают от 550 В. Регулятор давления — две проверки: на 8 кгс/см² отключает компрессор, на 6 включает.</li>
       <li>Лампы по замечанию мастера: красная «Стоп» — стоп-сигнал, горит, пока контроллер на тормозной позиции. Четыре зелёные «ТЦ» — воздух в каждом тормозном цилиндре, загораются при полной остановке. При проверке блокировки хода на Х1 вагон не растормаживается.</li>
       <li>Каждую позицию контроллера сверяем с монитором — вагон должен принять каждую. Т7+ — не экстренное торможение, а позиция, на которой падают башмаки.</li>
@@ -994,6 +1009,10 @@ body.gv-on{overflow:hidden}
         <button type="button" id="gvName" aria-label="Общий план"></button>
         <button type="button" id="gvNext" aria-label="Следующий крупный план">›</button>
         <button type="button" id="gvMode" hidden></button>
+        <span class="position-panel">
+          <button type="button" class="position-readout" id="gvPos" data-look="scr_pos" aria-label="Позиция на мониторе" disabled><span>Монитор</span><b>—</b></button>
+          <button type="button" class="position-link" data-position-monitor aria-label="Открыть полный монитор" title="Посмотреть позицию на полном мониторе">↗</button>
+        </span>
       </div>
       <div class="gv-stage" id="gvStage"></div>
     </div>
@@ -1476,7 +1495,7 @@ const NVK = ['zerk', 'cabl', 'gab', 'avar', 'sfary', 'fary', 'povor', 'zvonok', 
 const T = (p) => ({ id: 'dt' + p, t: 'Контроллер — Т' + p, h: p === 1 ? 'На тормозных позициях горит красная «Стоп» — стоп-сигнал.' : '', w: 'pos', exp: posIs(-p) });
 const X = (p) => ({ id: 'dx' + p, t: 'Контроллер — Х' + p, h: p === 1 ? '«Стоп» гаснет; «пшшш» — воздух выходит из тормозных цилиндров, лампы ТЦ гаснут.' : '', w: 'pos', exp: posIs(p) });
 // после каждой позиции — сверить с монитором: вагон должен принять каждую позицию (замечание мастера)
-const MP = (p, base, lab, first) => ({ id: base + 'm', t: 'Монитор — «' + lab + '»', h: first ? 'Нажми на позицию на мониторе — там должно быть то же, что на контроллере.' : '', y: first ? 'Так видно, что вагон отзывается на каждую позицию контроллера.' : '', w: 'scr_pos',
+const MP = (p, base, lab, first) => ({ id: base + 'm', t: 'Монитор — «' + lab + '»', h: first ? 'Сверь позицию с контроллером и нажми показание «Монитор» в верхней строке. Можно также нажать позицию на полном мониторе — он открывается кнопкой ↗ рядом.' : '', y: first ? 'Так видно, что вагон отзывается на каждую позицию контроллера.' : '', w: 'scr_pos',
   look: { tg: ['scr_pos'], ok: (d) => (C42() ? d.upr : d.reg) && S.c.pos === p, say: 'совпадает — вагон принял позицию', not: 'на мониторе не та позиция' } });
 
 const SECTIONS_1741 = [
@@ -1497,7 +1516,7 @@ const SECTIONS_1741 = [
     { id: 'b2', g: 'brk', t: 'ВКЛ автомат «БПН» (шкаф ВВ)', h: 'БПН — блок преобразователя напряжения, он же подзарядка НВ цепей. Лампа «Авария БПН» на пульте должна погаснуть.', w: 'brk_bpn', exp: ev('brk_bpn', true), done: () => S.c.brk_bpn, auto() { S.c.brk_bpn = true; S.bpnT = S.t - 90000; } },
     { id: 'b3', g: 'brk', t: 'ВКЛ автомат «МК» — мотор-компрессор', h: 'Автоматы отопления и калорифера — по потребности и сезону.', w: 'brk_mk', exp: ev('brk_mk', true), done: () => S.c.brk_mk, auto() { S.c.brk_mk = true; } },
     { id: 'b4', t: 'Лампа «Авария БПН» погасла', h: 'Нажми на лампу в строке приборов.', w: 'lamp_bpn', look: { tg: ['lamp_bpn'], ok: (d) => !d.lampBPN, say: 'БПН работает', not: 'лампа горит' } },
-    { id: 'b5', t: 'Проверка БПН: вольтметр — не меньше 28 В', h: 'БПН делает из 550 В 26–30 В — больше, чем у АБ (24 В). «Ток АБ» с минусом — АБ заряжается, 0 — заряжена. «Ток БПН» — сколько отдаёт БПН, в работе нуля не бывает.', w: 'U_AB', look: { tg: ['U_AB'], ok: (d) => d.bpnOn && d.uAB >= 27.5, say: 'норма, не меньше 28 В', not: 'нужно не меньше 28 В' } },
+    { id: 'b5', t: 'Проверка БПН: вольтметр — не меньше 28 В', h: 'БПН делает из 550 В 26–30 В — больше, чем у АБ (24 В). «Ток АБ» с минусом — АБ заряжается, 0 — заряжена. «Ток БПН» — сколько отдаёт БПН, в работе нуля не бывает.', w: 'U_AB', look: { tg: ['U_AB'], ok: (d) => d.bpnOn && d.uAB >= 28, say: 'норма, не меньше 28 В', not: 'нужно не меньше 28 В' } },
     { id: 'b6', t: '«Авар. пуск компр.» — нажать и подержать', h: 'Продувка: МК качает, воздух уходит через открытый концевой кран. Этой же кнопкой растормаживают вагон и едут, если сломался регулятор давления АК-11.', w: 'avpusk', exp: ev('avpusk', true), done: () => S.purge >= 1.2, auto() { S.purge = 2; }, res: 'Продувка — воздух выходит через концевой кран' },
     { id: 'b7', t: 'ЗАКР концевой кран — поперёк трубы', h: 'Кран внизу, со стороны педали песочницы, за панелью. Вдоль трубы — открыт (воздух выходит), поперёк — закрыт.', w: 'cock', exp: ev('cock', 'closed'), done: () => S.c.cock === 'closed', auto() { S.c.cock = 'closed'; } },
     { id: 'b8', t: 'ВКЛ тумблер «Компрессор» — вправо', h: 'Пошла закачка. Стрелки НД и ВД пошли вверх — значит, редукционный клапан работает: он распределяет воздух в резервуары НД и ВД.', w: 'komp', exp: ev('komp', true), done: () => S.c.komp, auto() { S.c.komp = true; } },
@@ -1518,12 +1537,12 @@ const SECTIONS_1741 = [
     { id: 'c2', g: 'nv', t: 'Обогрев зеркал', w: 'zerk', done: () => !!S.fl.zerk, auto() { S.fl.zerk = true; } },
     { id: 'c3', g: 'nv', t: 'Освещение кабины', w: 'cabl', done: () => !!S.fl.cabl, auto() { S.fl.cabl = true; S.c.cabl = true; } },
     { id: 'c4', g: 'nv', t: 'Габаритные огни', w: 'gab', done: () => !!S.fl.gab, auto() { S.fl.gab = true; S.c.gab = true; } },
-    { id: 'c5', g: 'nv', t: 'Аварийная сигнализация', w: 'avar', done: () => !!S.fl.avar, auto() { S.fl.avar = true; } },
+    { id: 'c5', g: 'nv', t: 'Аварийная сигнализация', w: 'avar', done: () => !!S.fl.avar && !S.c.avar, auto() { S.fl.avar = true; S.c.avar = false; } },
     { id: 'c6', g: 'nv', t: 'Сигнал фарами', w: 'sfary', done: () => !!S.fl.sfary, auto() { S.fl.sfary = true; } },
     { id: 'c7', g: 'nv', t: 'Фары', w: 'fary', done: () => !!S.fl.fary, auto() { S.fl.fary = true; S.c.fary = 1; } },
-    { id: 'c8', g: 'nv', t: 'Поворотники — оба', w: 'povor', done: () => S.fl.povL && S.fl.povR, auto() { S.fl.povL = S.fl.povR = true; } },
+    { id: 'c8', g: 'nv', t: 'Поворотники — оба', w: 'povor', done: () => S.fl.povL && S.fl.povR && S.c.povor === 1, auto() { S.fl.povL = S.fl.povR = true; S.c.povor = 1; } },
     { id: 'c9', g: 'nv', t: 'Звонок', w: 'zvonok', done: () => !!S.fl.zvonok, auto() { S.fl.zvonok = true; } },
-    { id: 'c10', g: 'nv', t: 'Стеклоочиститель', w: 'wiper', done: () => !!S.fl.wiper, auto() { S.fl.wiper = true; } },
+    { id: 'c10', g: 'nv', t: 'Стеклоочиститель', w: 'wiper', done: () => !!S.fl.wiper && !S.c.wiper, auto() { S.fl.wiper = true; S.c.wiper = false; } },
     { id: 'c11', g: 'nv', t: 'Стеклоомыватель', w: 'washer', done: () => !!S.fl.washer, auto() { S.fl.washer = true; } },
     { id: 'c12', g: 'nv', t: 'Двери и их сигнальные лампы — открыть и закрыть', w: 'door1', done: () => S.fl.o1 && S.fl.o2 && S.fl.o3 && S.fl.o4 && !(S.c.door1 || S.c.door2 || S.c.door3 || S.c.door4), auto() { S.fl.o1 = S.fl.o2 = S.fl.o3 = S.fl.o4 = true; S.c.door1 = S.c.door2 = S.c.door3 = S.c.door4 = false; } },
     { id: 'c15', g: 'nv', t: 'Монитор — на главную страницу', w: 'nav_main', done: () => S.mon === 'main' && !!S.fl.monMain, auto() { S.mon = 'main'; S.fl.monMain = true; } },
@@ -1663,12 +1682,12 @@ function why41(e) {
 }
 
 // ===================== общее для обоих вагонов =====================
-// Приёмка сумки, внешний осмотр, осмотр кабины и салона — по «Типовой приёмке трамвайного вагона»: у 1741 и 1742 одинаково
+// Инвентарь и документы из ручечной, внешний осмотр, осмотр кабины и салона — общие для 1741 и 1742; основа — «Типовая приёмка трамвайного вагона»
 // (оба — 71-134А «Соло» с токоприёмником Белова). Выезд «2 звонка — 3 рывка» — тоже общий.
 // Каждая функция отдаёт новый объект раздела — у каждого вагона свой.
 function QC(id, no, t, h, x) { return Object.assign({ id, no, t, h: h || '', chk: true }, x || {}); }
 function secSum() {
-  return { id: 'sum', no: '1.', title: 'Приёмка сумки', short: '1. Приёмка сумки', h: 'Проверяется сразу при получении вагонной сумки в ручечной.',
+  return { id: 'sum', no: '1.', title: 'Что взять из ручечной', short: '1. Что взять из ручечной', h: 'Вагонная сумка, документы и маршрутные материалы — проверь перед выходом из ручечной.',
     outro: 'П. 14 «Реверсивная рукоятка» — для 71-86К, 71-147К, 71-152 и 71-153. У 71-134А её нет — у него ключ.',
     steps: [
       QC('s1', 1, 'Полис ОСАГО', 'Наличие и срок действия страхового договора.'),
@@ -1687,7 +1706,10 @@ function secSum() {
       QC('s16', 16, '3- и (или) 4-гранный ключ'),
       QC('s17', 17, 'Поездное расписание'),
       QC('s18', 18, 'Мобильный телефон корпоративной связи'),
-      QC('s19', 19, 'Видеорегистратор (при наличии)', 'Со стажёром на вагоне без стационарного видеонаблюдения съёмный видеорегистратор ОБЯЗАТЕЛЕН!'),
+      QC('s20', 20, 'Путевой лист'),
+      QC('s21', 21, 'Схема маршрута'),
+      QC('s22', 22, 'Карточки водителя для салона и двери в кабину'),
+      QC('s23', 23, 'Пластиковый аншлаг маршрута'),
     ] };
 }
 function secLob() {
@@ -1809,7 +1831,7 @@ function secKab() {
       QC('kb18', 18, 'Стёкла и форточка'),
       QC('kb19', 19, 'Плафон освещения кабины'),
       QC('kb20', 20, 'Потолочный люк'),
-      QC('kb23', 23, 'Главный монитор'),
+      QC('kb23', 23, 'Главный монитор', '', { gv: 'mon' }),
     ] };
 }
 function secSal() {
@@ -2043,7 +2065,7 @@ const SECTIONS_1742 = [
       NVS('k22', 22, 'Включить аварийную сигнализацию', ['avar'], () => !!S.fl.avar, () => { S.fl.avar = true; }, 'Красная кнопка с треугольником — слева от монитора. Мигает «УП».'),
       Object.assign(NVS('k23', 23, 'Включить трансляцию', ['inf_pwr'], () => S.inf.on, () => { S.c.inf_pwr = true; S.inf = { on: true, t: S.t - 9000, idx: 0, ok: false }; }, 'Отдельного тумблера на 1742 не видно: трансляция идёт через речевой информатор «ИСКРА-02» справа — кнопка ⏻ и микрофон на шнуре.'), { badge: 'на 1742 — ИСКРА-02' }),
       NVS('k24', 24, 'Проверка калориферов кабины 1 и 2', ['otkab'], () => S.fl.kabSel && S.fl.kalHeat, () => { S.fl.kabSel = S.fl.kalHeat = true; }, 'На 1742 — переключатель «Отопление кабины» у окна слева: «обдув», потом «полное». Полное работает от 550 В — нужен автомат «Калорифер».'),
-      NVS('k25', 25, 'Аншлаг «В парк» — спецрейс на лобовом указателе', ['inf_dn', 'inf_up', 'inf_ok'], () => !!S.fl.vpark, () => { S.fl.vpark = true; }),
+      NVS('k25', 25, 'Аншлаг «В парк» — спецрейс на лобовом указателе', ['inf_pwr', 'inf_dn', 'inf_up', 'inf_ok'], () => !!S.fl.vpark, () => { S.fl.vpark = true; }),
       NVS('k26', 26, 'Проверка вентилятора кабины', ['vent'], () => !!S.fl.fan, () => { S.fl.fan = true; }),
       NVS('k27', 27, 'Включить фары', ['fary', 'faryd'], () => !!S.c.fary, () => { S.c.fary = true; S.fl.fary = true; }, 'Переключатель «ФАРЫ» — слева от контроллера. «Ближ. · дальн.» — на основном пульте.'),
       NVS('k28', 28, 'Включить указатели поворота — оба', ['povor'], () => S.fl.povL && S.fl.povR, () => { S.fl.povL = S.fl.povR = true; }),
@@ -2051,7 +2073,7 @@ const SECTIONS_1742 = [
       NVS('k30', 30, 'Звонок', ['zvonok'], () => !!S.fl.zvonok, () => { S.fl.zvonok = true; }),
       NVS('k31', 31, 'Работа ТИС: выбрать маршрут на информаторе', ['inf_up', 'inf_dn', 'inf_ok', 'inf_play', 'inf_pwr'], () => !!S.fl.inf, () => { S.c.inf_pwr = true; S.inf = { on: true, t: S.t - 9000, idx: 6, ok: true }; S.fl.inf = true; },
         '«ИСКРА-02»: ▲ ▼ — маршрут, «ВЫБОР» — подтвердить, маршрут появится на указателях. ▶ — объявить остановку.'),
-      NVS('k32', 32, 'Работа трансляции: зажать микрофон и сказать', ['mic'], () => !!S.fl.micOk, () => { S.fl.micOk = true; S.mic.st = 4; }, 'Микрофон на шнуре у «ИСКРА-02»: нажать, дождаться «микрофон готов», зажать и говорить.'),
+      NVS('k32', 32, 'Работа трансляции: зажать микрофон и сказать', ['inf_pwr', 'mic'], () => !!S.fl.micOk, () => { S.fl.micOk = true; S.mic.st = 4; }, 'Микрофон на шнуре у «ИСКРА-02»: нажать, дождаться «микрофон готов», зажать и говорить.'),
       NVS('k33', 33, 'Работа дверей и их сигнализации — открыть и закрыть все 4', ['door1', 'door2', 'door3', 'door4', 'doorsall', 'doorsclose', 'razr', 'cabopen', 'cabclose'],
         () => S.fl.o1 && S.fl.o2 && S.fl.o3 && S.fl.o4 && !(S.c.door1 || S.c.door2 || S.c.door3 || S.c.door4), () => { S.fl.o1 = S.fl.o2 = S.fl.o3 = S.fl.o4 = true; S.c.door1 = S.c.door2 = S.c.door3 = S.c.door4 = false; }),
       NVS('k34', 34, 'Работа стеклоочистителя — тихо и быстро', ['wiper'], () => S.fl.wip1 && S.fl.wip2, () => { S.fl.wip1 = S.fl.wip2 = true; }),
@@ -2427,7 +2449,7 @@ function renderMonC(dt) {
     }
     setT(MC.msg1, d.upr && !(S.avdu[0] && S.avdu[1]) ? 'АВДУ' : '');
     setT(MC.msg2, d.pw && c.avtohod ? 'АХ' : d.block ? 'ДВЕРИ ОТКРЫТЫ — ХОД ЗАБЛОКИРОВАН' : '');
-    const pt = d.upr ? posTxt42() : ''; setT(MC.posL, pt); setT(MC.posR, pt);
+    const mp = monitorPosition(d), pt = mp.available ? mp.text : ''; setT(MC.posL, pt); setT(MC.posR, pt);
     const f = d.reg ? c.rev : 0;
     setA(MC.up, 'fill', f === 1 ? '#eef2f5' : 'none'); setA(MC.dn, 'fill', f === -1 ? '#eef2f5' : 'none');
     setA(MC.mid, 'display', f === 0 ? 'inline' : 'none'); setT(MC.dirT, f === 1 ? 'ВПР' : f === -1 ? 'НАЗ' : '');
@@ -2570,6 +2592,7 @@ function visTxt(el) {
 // «Где» — из разметки: вкладка → заголовок блока → подпись органа управления
 function whereOf(w) {
   const el = targetEl(w); if (!el) return '';
+  if (w === 'scr_pos') return GV.on ? 'показание «Монитор» в верхней строке; ↗ открывает полный монитор' : 'показание «Монитор» рядом с манометрами; ↗ открывает полный монитор';
   if (el.id === 'bOkr') return 'кнопка «📢 Окрик» в строке ламп вверху';
   if (el.closest('#strip')) return 'строка ламп и приборов вверху — «' + visTxt(el) + '»';
   if (el.closest('#views')) return 'вкладка «Вагон» — кнопки «Спереди», «Справа», «Сзади», «Слева», «Салон»';
@@ -2596,7 +2619,7 @@ const HL_CHK = [['gd', 'Где'], ['h', 'Что это'], ['see', 'Норма'],
 function hintRows(s, used) {
   const out = [];
   for (const [k, name] of s.chk && !s.w ? HL_CHK : HL_ACT) {
-    const v = k === 'gd' ? (s.gd !== undefined ? s.gd : s.w && !s.chk ? whereOf(s.w) : '') : s[k];
+    const v = k === 'gd' ? (s.gd !== undefined ? s.gd : stepKey(s) && !s.chk ? whereOf(stepKey(s)) : '') : s[k];
     if (v) out.push(`<p class="hr h-${k}"><b>${name}:</b> ${glossify(esc(v), used)}</p>`);
   }
   return out.join('');
@@ -2610,8 +2633,8 @@ const TXTC = {
       about: 'Выезд из депо по правилу «2 звонка — 3 рывка».\nДва раза подряд: короткий звонок, контроллер на Х1 и сразу на «0» — вагон дёргается. Так предупреждаешь всех вокруг, что вагон сейчас поедет.\nТретий рывок — уже начало движения.',
     },
     sum: {
-      h: 'Проверяется сразу при получении вагонной сумки в ручечной.',
-      about: 'Вагонную сумку выдают в ручечной. Проверь прямо там, что в ней всё есть: потом будет поздно.\nВ «Обучении» прочитай пункт и нажми «✓ Проверено». В «Экзамене» выбери, какой пункт идёт следующим по памятке.',
+      h: 'Вагонная сумка, документы и маршрутные материалы — проверь перед выходом из ручечной.',
+      about: 'Перед выходом из ручечной проверь вагонную сумку, документы и маршрутные материалы по списку.\nЭто теоретическая проверка: в «Обучении» прочитай пункт и нажми «✓ Проверено». В «Экзамене» выбери, какой пункт идёт следующим по списку. Конкретный маршрут и данные документов здесь вводить не нужно.',
     },
     lob: {
       about: 'Обходишь вагон снаружи и смотришь всё по списку. Начинаешь спереди: лобовая часть и токоприёмник на крыше.\nСначала убедись, что на вагоне никто не работает: нет запрещающих плакатов, нет людей под вагоном, в салоне и на крыше.',
@@ -2644,9 +2667,12 @@ const TXTC = {
   s13: { h: 'Деревянные вкладыши закладывают в стрелку, чтобы перо не сдвинулось.', see: 'Оба на месте.' },
   s15: { h: 'Резиновые перчатки от удара током — в них включают высоковольтные автоматы.', see: 'Чистые. Не пропускают воздух: скрути от запястья к пальцам — не должно травить. Есть штамп с датой следующего испытания, срок не прошёл. Лежат отдельно от остального инструмента.', y: 'Порванная или просроченная перчатка от 550 В не защитит.' },
   s16: { see: 'Есть.' },
-  s17: { h: 'Расписание твоего наряда на день: когда быть на каждой контрольной точке.', see: 'Есть.' },
+  s17: { h: 'Взять поездное расписание своего наряда: когда быть на каждой контрольной точке.', see: 'Расписание получено.' },
   s18: { see: 'Есть, заряжен.' },
-  s19: { h: 'Съёмный видеорегистратор — если на вагоне нет своих камер.', see: 'Со стажёром на вагоне без стационарного видеонаблюдения съёмный видеорегистратор ОБЯЗАТЕЛЕН!' },
+  s20: { h: 'Получить путевой лист перед выездом.', see: 'Путевой лист получен.' },
+  s21: { h: 'Взять схему маршрута, на котором предстоит работать.', see: 'Схема маршрута получена.' },
+  s22: { h: 'Взять карточки водителя для файлов в салоне и на двери в кабину.', see: 'Карточки подготовлены для обоих мест.' },
+  s23: { h: 'Взять пластиковую табличку с номером маршрута и основными пунктами следования.', see: 'Аншлаг соответствует нужному маршруту, надписи читаются.' },
   l0: { gd: 'вокруг вагона, под ним, в салоне и на крыше', h: 'Запрещающий плакат вешают, когда на вагоне работают ремонтники.', see: 'Плакатов нет; никого нет под вагоном, в салоне и на крыше.', y: 'Пока на вагоне работают люди, его нельзя включать и трогать — можно покалечить их.' },
   l1: { gd: 'на крыше, спереди', h: 'Опущенный токоприёмник цепляется за крюк, чтобы не поднялся сам. У 1741 и 1742 токоприёмник Белова (ТПБ) — у него крюк есть.', see: 'Опущен и зацеплен за крюк.', y: 'Не на крюке — токоприёмник может подняться и дать 550 В, пока ты ходишь вокруг вагона.' },
   l2: { gd: 'на крыше', h: 'Рама — рычаги, на которых токоприёмник поднимается и опускается.', see: 'Ровная, ничего не погнуто и не перекошено.', y: 'Перекошенный токоприёмник плохо прижимается к проводу — искрит и портит провод.' },
@@ -2841,9 +2867,9 @@ const TXT41 = {
   c11: { t: 'Стеклоомыватель', h: 'Нажми кнопку «Стеклоомыватель».', see: 'На стекло брызгает жидкость.', y: 'Омывателем смывают грязь со стекла на ходу.' },
   c12: { t: 'Двери и их лампы — открыть и закрыть', h: 'Открой по очереди двери 1, 2, 3 и 4, потом закрой все — кнопка «✕» закрывает все сразу.', see: 'Дверь открыта — горит её лампа. Закрыл — лампа гаснет.', y: 'Проверяешь, что каждая дверь открывается и закрывается, а лампы честно показывают, открыта ли она.' },
   c15: { t: 'Монитор — на главную страницу', h: 'Нажми на экране кнопку главной страницы.', see: 'Главная: спидометр и приборы.', y: 'В дороге нужна главная страница: на ней скорость, напряжение и позиция контроллера.' },
-  c16: { t: 'СЭКОП — валидаторы', h: 'Включи тумблер «СЭКОП» в шкафу ВВ.', see: 'В салоне загораются валидаторы — вкладка «Вагон» → «Салон».', y: 'Без СЭКОП пассажиры не смогут оплатить проезд.' },
-  c17: { t: 'Освещение салона', h: 'Включи тумблер «Свет в салоне» в шкафу ВВ.', see: 'В салоне загорается свет.', y: 'Свет в салоне нужен пассажирам.' },
-  c18: { t: 'ТИС — маршрутные указатели', h: 'Включи тумблер «ТИС» в шкафу ВВ.', see: 'Загораются маршрутные указатели.', y: 'По указателям пассажиры видят номер маршрута.' },
+  c16: { t: 'СЭКОП — валидаторы', h: 'В шкафу за креслом, в ряду НВ тумблеров, включи «СЭКОП».', see: 'В салоне загораются валидаторы — вкладка «Вагон» → «Салон».', y: 'Без СЭКОП пассажиры не смогут оплатить проезд.' },
+  c17: { t: 'Освещение салона', h: 'В шкафу за креслом, в ряду НВ тумблеров, включи «Свет в салоне».', see: 'В салоне загорается свет.', y: 'Свет в салоне нужен пассажирам.' },
+  c18: { t: 'ТИС — маршрутные указатели', h: 'В шкафу за креслом, в ряду НВ тумблеров, включи «ТИС».', see: 'Загораются маршрутные указатели.', y: 'По указателям пассажиры видят номер маршрута.' },
   c19: { t: 'Информатор «ИСКРА-02»: включить и выбрать маршрут', h: 'Нажми ⏻, дождись загрузки, кнопками «+» и «−» выбери маршрут и подтверди кнопкой «ВЫБОР».', see: 'На экране информатора — маршрут и «ГОТОВ», номер появляется на указателях.', y: 'Информатор объявляет остановки и показывает маршрут.' },
   c20: { t: 'Микрофон: нажать, дождаться надписи, зажать и сказать', h: 'Нажми кнопку микрофона и отпусти. Дождись надписи «МИКРОФОН ГОТОВ», потом зажми кнопку и держи пару секунд — как будто говоришь.', see: '«ГОВОРИТЕ», потом под кнопкой — «работает ✓».', y: 'Через микрофон водитель говорит с пассажирами.' },
 
@@ -2922,7 +2948,7 @@ const TXT41 = {
   f13: { t: 'Обойди вагон: спереди, сбоку, сзади', h: 'Вкладка «Вагон»: нажми по очереди «Спереди», «Справа», «Сзади».', see: 'Спереди горят фары и белые габариты, сзади — красные. Заодно посмотри на кучки песка у колёс.', y: 'С неисправными внешними огнями в темноте выезжать нельзя.', res: 'Вагон осмотрен — всё горит' },
   f14: { t: 'Окрик: «Вагон № 1741 трогается с места»', h: 'Нажми «📢 Окрик» и выбери эту фразу.', y: 'Перед движением предупреждают всех, кто рядом с вагоном.', res: 'Окрик подан' },
   f15: { t: 'Блокировка хода: включи стояночный тормоз', h: 'Нажми «СТ».', y: 'Сейчас проверим блокировку хода. Стояночный тормоз держит вагон, пока пробуем тронуться с открытой дверью.' },
-  f16: { t: 'Реверсор — «вперёд»', h: 'Нажми «ВПЕРЁД».', y: 'Реверсор работает, только когда нажата педаль безопасности и повёрнут ключ.' },
+  f16: { t: 'Реверсор — «вперёд»', h: 'Нажми педаль безопасности, поверни ключ. Если управление отключено — нажми «Вкл. упр.». Затем переведи реверсор вперёд.', y: 'Реверсор работает, только когда нажата педаль безопасности и повёрнут ключ.' },
   f17: { t: 'Открой любую дверь', h: 'Открой, например, дверь 2.', y: 'Проверим, что с открытой дверью вагон не тронется.' },
   f18: { t: 'Контроллер на Х1 — должен запищать', h: 'Переведи контроллер на «Х1».', see: 'Пищит — ход заблокирован. Вагон стоит и не растормаживается: лампы ТЦ горят.', y: 'Блокировка не даёт тронуться с открытыми дверьми — чтобы никто не выпал и не попал под двери.', res: 'Пищит — ход заблокирован' },
   f19: { t: 'Контроллер — «0»', h: 'Верни контроллер на «0».' },
@@ -2948,9 +2974,9 @@ const TXT41 = {
   h7: { t: 'Отопление — на «0»', h: 'Поставь переключатели отопления на «0».' },
   h8: { t: 'Выключи все автоматы ВВ в шкафу', gh: 'Автоматы ВВ и токоприёмник. На памятке напечатано «ТП, потом автоматы», а от руки исправлено: сначала автоматы, потом ТП. Тренажёр примет любой порядок.', h: 'Опусти вниз все автоматы в шкафу ВВ.', y: 'Перед опусканием токоприёмника всё высоковольтное должно быть выключено.' },
   h9: { t: 'Опусти токоприёмник', h: 'Нажми красную «ТП▼» на пульте или опусти верёвкой.' },
-  h10: { t: 'Все тумблеры на пульте, кроме НВЦ, — влево', gh: 'Выключи всё низковольтное: тумблеры на пульте, информатор, СЭКОП, свет в салоне, ТИС. НВЦ — потом, отдельным шагом.', h: 'Выключи фары, габариты, освещение кабины, обогрев зеркал, обесточку, вентилятор, стеклоочиститель — всё, что включено. НВЦ пока не трогай.' },
+  h10: { t: 'Все тумблеры пульта, кроме НВЦ, — в выключенное или нейтральное положение', gh: 'Выключи всё низковольтное: тумблеры на пульте, информатор, СЭКОП, свет в салоне, ТИС. НВЦ — потом, отдельным шагом.', h: 'Выключи фары, габариты, освещение кабины, обогрев зеркал, обесточку, вентилятор, стеклоочиститель — всё, что включено. Поворотники верни в «0». НВЦ пока не трогай.' },
   h11: { t: 'Выключи информатор', h: 'Нажми ⏻ на «ИСКРА-02».' },
-  h12: { t: 'Выключи СЭКОП', h: 'Тумблер «СЭКОП» в шкафу ВВ — в «0».' },
+  h12: { t: 'Выключи СЭКОП', h: 'В шкафу за креслом, в ряду НВ тумблеров, поставь «СЭКОП» в «0».' },
   h13: { t: 'Выключи свет в салоне', h: 'Тумблер «Свет в салоне» в шкафу ВВ — в «0».' },
   h14: { t: 'Выключи ТИС', h: 'Тумблер «ТИС» в шкафу ВВ — в «0».' },
   h15: { t: 'Выключи тумблер «НВЦ»', h: 'Переведи «НВЦ» влево.', y: 'НВЦ выключают после всех остальных низковольтных тумблеров.' },
@@ -3112,6 +3138,52 @@ const TXT42 = {
   y16: { t: 'Открой концевой кран — выпусти воздух', h: 'Нажми «Открыт» — ручка вдоль трубы.', see: '«Пшшш» — воздух выходит.', y: 'Как у 1741 по памятке: вагон оставляют без сжатого воздуха.', res: 'Воздух выходит — вагон отключён' },
 };
 applyTxt(SECTIONS_1741, TXTC); applyTxt(SECTIONS_1742, TXTC); applyTxt(SECTIONS_1741, TXT41); applyTxt(SECTIONS_1742, TXT42);
+// В составном пункте подсвечиваем оставшиеся органы, а не навсегда первый.
+const heatOffTargets = () => ['otsal', 'otkab'].filter(k => !!S.c[k]);
+const breakerOffTargets = () => BRK42.map(k => 'brk_' + k).filter(k => S.c[k]);
+function informatorTargets(park = false) {
+  if (!S.inf.on) return ['inf_pwr'];
+  if (!infReady()) return ['inf_display'];
+  const selected = RT_INF()[S.inf.idx];
+  return (park ? selected === VPARK : S.inf.idx > 0 && selected !== VPARK) ? ['inf_ok'] : ['inf_up', 'inf_dn'];
+}
+function doorCheckTargets() {
+  const unopened = [1, 2, 3, 4].filter(i => !S.fl['o' + i]).map(i => 'door' + i);
+  if (!C42()) return unopened.length ? unopened : [1, 2, 3, 4].some(i => S.c['door' + i]) ? ['doorsclose'] : [];
+  const pending = [1, 2, 3, 4].filter(i => !S.fl['o' + i] || S.c['door' + i]).map(i => 'door' + i);
+  return pending.length ? [...pending, 'doorsall'] : [];
+}
+function mirrorTargets() {
+  const m = S.c.jzsel ? 'R' : 'L', pending = ['u', 'd', 'l', 'r'].filter(k => !S.jz[m][k]).map(k => 'jz_' + k);
+  return pending.length ? pending : jzAll() ? [] : ['jzsel'];
+}
+const microphoneTargets = () => !S.inf.on ? ['inf_pwr'] : !infReady() || S.mic.st === 1 ? ['inf_display'] : ['mic'];
+function setStepTargets(sections, targets) {
+  for (const sec of sections) for (const s of sec.steps) if (targets[s.id]) s.targets = targets[s.id];
+}
+setStepTargets(SECTIONS_1741, {
+  d2: heatOffTargets, h7: heatOffTargets, h8: breakerOffTargets,
+  h10: () => Object.keys(PULT_OFF).filter(k => S.c[k] !== PULT_OFF[k]),
+  c12: doorCheckTargets, c19: () => informatorTargets(), c20: microphoneTargets,
+  f16: () => !S.c.pedal ? ['pedal'] : !S.c.key ? ['key'] : !D.upr ? ['vklupr'] : ['rev'],
+  d3: ['tpdown', 'rope_down'], h9: ['tpdown', 'rope_down']
+});
+setStepTargets(SECTIONS_1742, {
+  k25: () => informatorTargets(true), k27: ['fary'], k31: () => informatorTargets(),
+  k32: microphoneTargets, k33: doorCheckTargets, k36: mirrorTargets,
+  k37: () => [S.gg.idx > 0 ? null : 'gg_up', S.gg.dir > 0 ? null : 'gg_dir'].filter(Boolean),
+  y7: heatOffTargets, y8: breakerOffTargets,
+  y10: () => Object.keys(PULT_OFF42).filter(k => S.c[k] !== PULT_OFF42[k]),
+  y13: () => ['a_gab', 'a_tis'].filter(k => S.c[k])
+});
+function stepTargets(s) {
+  if (!s) return [];
+  const keys = s.targets !== undefined ? (typeof s.targets === 'function' ? s.targets() : s.targets) : s.gv ? [s.gv] : s.ks || (s.w ? [s.w] : []);
+  return [...new Set(keys.flatMap(k => k === 'brk_all' ? BRK42.map(x => 'brk_' + x) :
+    k === 'rope' ? [s.exp === lower || s.exp?.action?.v === -1 ? 'rope_down' : 'rope_up'] : [k]).filter(Boolean))];
+}
+const stepKey = s => stepTargets(s)[0] || null;
+const stepTargetSignature = s => s.id + ':' + stepTargets(s).join(',');
 let SECTIONS = SECTIONS_1741;
 
 // ---------- ход тренировки ----------
@@ -3182,7 +3254,31 @@ function act(k, v) {
   D = derive(); trans(D); progress(); render(0);
   return true;
 }
+function monitorPosition(d = D) {
+  if (!d || S.mon === 'off') return { text: '—', available: false, reason: 'Монитор выключен' };
+  if (S.mon === 'boot') return { text: '—', available: false, reason: 'Монитор загружается' };
+  const available = !!(C42() ? d.upr : d.reg);
+  return { text: available ? (C42() ? posTxt42() : POSN(S.c.pos)) : '—', available,
+    reason: available ? '' : !d.upr ? 'Управление не включено' : 'Позиции на мониторе нет — нужны педаль безопасности и ключ управления' };
+}
+function updateMonitorPosition() {
+  const p = monitorPosition(), pending = run.mode === 'learn' && !run.fin && !run.paused && open().some(s => s.look && s.look.tg.includes('scr_pos'));
+  for (const b of $$('.position-readout')) {
+    const value = b.querySelector('b'); if (value && value.textContent !== p.text) value.textContent = p.text;
+    b.disabled = run.paused || !p.available;
+    b.classList.toggle('pending', pending && p.available);
+    const label = p.available ? 'Позиция на мониторе: ' + p.text + '. Нажми, чтобы сверить.' : p.reason;
+    if (b.getAttribute('aria-label') !== label) { b.setAttribute('aria-label', label); b.title = label; }
+  }
+}
+function showPositionMonitor() {
+  if (run.paused) return;
+  if (!['off', 'boot', 'main'].includes(S.mon) && !act('mon', 'main')) return;
+  if (GV.on) gvShow('L:mon'); else showWhere('mon');
+}
 function look(tg) {
+  if (run.paused) return;
+  if (tg === 'scr_pos') { const p = monitorPosition(); if (!p.available) { say('info', p.reason); return; } }
   audio();
   const LV = lookv(), d = D, txt = LV[tg] ? LV[tg](d) : tg;
   if (run.mode !== 'free' && !run.fin) {
@@ -3217,7 +3313,7 @@ function progress() {
     for (const s of cs) if (!isDone(s) && rawDone(s)) { run.doneIds.add(s.id); if (s.ff) S.ff = false; say('ok', '✓ ' + (s.res || s.t) + (s.chk && run.mode === 'exam' && (s.see || s.h) ? ' — ' + (s.see || s.h) : '')); }
     if (cs.every((s) => s.opt || isDone(s))) run.i += cs.length; else break;
   }
-  if (run.doneIds.size !== n0 && isExterior(SEC()) && S.view !== SEC().view) setView(SEC().view);
+  if (run.doneIds.size !== n0 && SEC().view && S.view !== SEC().view) setView(SEC().view);
   if (run.mode === 'learn' && (!run.hist.length || run.doneIds.size !== n0)) pushHist();
   if (run.i >= SEC().steps.length && !run.fin) finish();
 }
@@ -3284,7 +3380,7 @@ function begin() {
   S.ff = false;
   const sec = SEC();
   if (sec.view) setView(sec.view);
-  if (isExterior(sec) && mobile()) selectTab('car');
+  if (sec.view && mobile()) selectTab('car');
   exterior?.reset();
   if (run.mode !== 'free') {
     if (sec.prep) sec.prep();
@@ -3451,7 +3547,7 @@ function renderMon(dt) {
     const bt = msg || clock;
     if (MON.msg !== bt) { MON.msg = bt; MON.barT.textContent = bt; MON.bar.setAttribute('fill', !msg ? '#dfe6ea' : d.block || msg === 'УПРАВЛЕНИЕ ОТКЛЮЧЕНО' ? '#ff6a5c' : '#ffcf3f'); }
     MON.P.setAttribute('display', d.reg && d.air && c.pos <= 0 ? 'inline' : 'none');   // (P) — вагон удерживается, растормозится только на Х1 (это не стояночный тормоз)
-    MON.pos.textContent = d.reg ? POSN(c.pos) : '';
+    const mp = monitorPosition(d); MON.pos.textContent = mp.available ? mp.text : '';
     MON.rev.textContent = d.reg ? (c.rev === 1 ? 'ВПЕРЁД' : c.rev === -1 ? 'НАЗАД' : '') : '';
     MON.spdT.textContent = String(Math.round(v.spd));
     MON.avdu.forEach((t, i) => t.setAttribute('class', S.avdu[i] ? 'grn' : 'dim'));
@@ -3967,9 +4063,14 @@ function targetEl(w) {
   if (w === 'nav_analog') return S.mon === 'diag' ? $('#mon [data-nav="analog"]') : S.mon === 'analog' ? $('#mon') : $('#mon [data-nav="diag"]');
   if (w === 'nav_main') return pick(C42() ? '#monC [data-nav="main"]' : '#mon [data-nav="main"]') || $(C42() ? '#monC' : '#mon');
   if (w === 'mon') return $(C42() ? '#monC' : '#mon');
-  if (w === 'scr_pos' && !C42() && S.mon !== 'main') return targetEl('nav_main');   // позиция видна только на главной странице
+  if (w === 'scr_pos') return $(GV.on ? '#gvPos' : '#stripPos');
   if (w === 'view') return $('#views');
-  if (w === 'rope') return $('.js-rope');
+  if (w === 'rope') return targetEl(open().some(s => stepTargets(s).includes('rope_down')) ? 'rope_down' : 'rope_up');
+  if (w === 'rope_up') return pick('.js-rope');
+  if (w === 'rope_down') return pick('.js-set[data-k="rope"][data-v="-1"]');
+  if (w === 'inf_display') return $(C42() ? '#q_infS' : '#infS');
+  if (w === 'sekop_kv' && C42()) return $('#q_sek')?.closest('.sekop');
+  if (w === 'sekop_gg' && C42()) return $('#q_ggS')?.closest('.gg');
   if (w === 'pos') return $('#ctrl');
   if (w === 'rev') return pick('.rev') || pick('[data-k="rev"]');
   if (w === 'cock') return $('.cock');
@@ -3977,13 +4078,16 @@ function targetEl(w) {
   return pick(`[data-k="${w}"]`);
 }
 const tabOf = (el) => { const z = el && el.closest('.zone'); return z ? z.dataset.tab : null; };
+function canLocateStep(s) { return stepTargets(s).some(k => !!targetEl(k) || gvSpots(k).length > 0); }
 function showWhere(w) {
-  const s = open()[0]; w = w || (s && s.w); const el = targetEl(w); if (!el) return;
+  const steps = open(), s = steps.find(s => s.id === run.focus) || steps[0]; w = w || stepKey(s); const el = targetEl(w);
+  if (!el) { const photo = gvSpots(w)[0]; if (photo) { gvOpen(); gvShow(photo.v.id); } return; }
+  const fixed = el.id === 'stripPos' || el.id === 'gvPos';
   if (w && /^sv\d$/.test(w) && S.view !== 'salon') { setView('salon'); act('view', 'salon'); }
   const tb = tabOf(el); if (tb && mobile() && tb !== tab) setTab(tb, true);
   requestAnimationFrame(() => {
     const r = el.getBoundingClientRect(), dock = $('#dock').getBoundingClientRect().bottom, bottom = window.innerHeight - (mobile() ? 70 : 10);
-    if (r.top < dock + 6 || r.bottom > bottom) window.scrollTo({ top: window.scrollY + r.top - dock - Math.max(12, (bottom - dock - r.height) / 2), behavior: 'smooth' });
+    if (!fixed && (r.top < dock + 6 || r.bottom > bottom)) window.scrollTo({ top: window.scrollY + r.top - dock - Math.max(12, (bottom - dock - r.height) / 2), behavior: 'smooth' });
     el.classList.remove('pulse'); void el.getBoundingClientRect(); el.classList.add('pulse'); setTimeout(() => el.classList.remove('pulse'), 3400);
   });
 }
@@ -3993,7 +4097,8 @@ const EL = {};
 let sig = '', nextEls = [];
 function renderCard() {
   const sec = SEC(), free = run.mode === 'free', cs = free || run.fin ? [] : curSteps(), op = cs.filter((s) => !isDone(s));
-  const key = [CAR, run.mode, run.sec, run.i, run.err, run.fin, run.paused, cs.map((s) => s.id + (isDone(s) ? 1 : 0)).join(','), run.fbn, run.focus, mobile(), hshort].join('|');
+  const focused = op.find(s => s.id === run.focus) || op[0];
+  const key = [CAR, run.mode, run.sec, run.i, run.err, run.fin, run.paused, cs.map((s) => s.id + (isDone(s) ? 1 : 0)).join(','), op.map(stepTargetSignature).join(';'), run.fbn, run.focus, mobile(), hshort].join('|');
   if (key === sig) return; sig = key;
   EL.secT.textContent = free ? 'Свободный режим' : `${secNo(run.sec)} ${sec.title}${sec.partial ? ' (неполный)' : ''}` + (run.mode === 'learn' && sec.about ? ' ⓘ' : '');
   EL.secT.disabled = !(run.mode === 'learn' && sec.about);
@@ -4001,7 +4106,7 @@ function renderCard() {
   EL.prog.textContent = free ? '' : run.fin ? 'готово' : cs.length > 1 ? `${run.i + 1}–${run.i + cs.length}/${n}` : `${Math.min(run.i + 1, n)}/${n}`;
   EL.errc.textContent = free ? '' : '✗ ' + run.err; EL.errc.classList.toggle('has', run.err > 0); EL.errc.hidden = free;
   const qs = cs.length === 1 && op.length === 1 && op[0].chk && !run.paused ? op[0] : null;   // пункт проверки по списку
-  EL.bShow.hidden = run.mode !== 'learn' || run.fin || (qs && !qs.w); EL.bRe.hidden = free;
+  EL.bShow.hidden = run.mode !== 'learn' || run.fin || !canLocateStep(focused); EL.bRe.hidden = free;
   EL.bBack.hidden = run.mode !== 'learn'; EL.bBack.disabled = !canBack() || run.paused;
   EL.bNext.hidden = run.mode !== 'learn'; EL.bNext.disabled = !canForward();
   let t = '', h = '';
@@ -4023,7 +4128,7 @@ function renderCard() {
     const need = cs.filter((s) => !s.opt), got = need.filter(isDone).length;
     if (cs.length > 4) { const b = document.createElement('button'); b.className = 'd'; b.disabled = true; b.textContent = `✓ готово ${got} из ${need.length}`; EL.chk.appendChild(b); }
     const fid = (op.find((s) => s.id === run.focus) || op[0] || {}).id;
-    for (const s of cs) { if (cs.length > 4 && isDone(s)) continue; const b = document.createElement('button'); b.className = (isDone(s) ? 'd' : '') + (s.opt ? ' o' : '') + (s.id === fid ? ' f' : ''); b.textContent = (run.skipped.has(s.id) ? '↷ Пропущено · ' : isDone(s) ? '✓ ' : '○ ') + s.t; b.dataset.w = s.w; b.dataset.id = s.id; EL.chk.appendChild(b); }
+    for (const s of cs) { if (cs.length > 4 && isDone(s)) continue; const b = document.createElement('button'); b.className = (isDone(s) ? 'd' : '') + (s.opt ? ' o' : '') + (s.id === fid ? ' f' : ''); b.textContent = (run.skipped.has(s.id) ? '↷ Пропущено · ' : isDone(s) ? '✓ ' : '○ ') + s.t; b.dataset.w = stepKey(s) || ''; b.dataset.id = s.id; EL.chk.appendChild(b); }
   }
   EL.chk.hidden = !EL.chk.children.length;
   EL.quiz.innerHTML = '';
@@ -4041,9 +4146,9 @@ function renderCard() {
   const fb = run.fb; EL.fb.className = 'fb' + (fb ? ' ' + fb.type : ''); EL.fb.textContent = fb ? fb.text : '';
   nextEls.forEach((x) => x.classList.remove('next')); nextEls = [];
   $$('#tabs button').forEach((b) => b.classList.remove('dot'));
-  if (run.mode === 'learn' && !run.fin && !run.paused) for (const s of op) {
-    const el = targetEl(s.w); if (!el) continue;
-    if (!el.closest('#mon') && !el.closest('#strip') && !el.closest('#car')) { el.classList.add('next'); nextEls.push(el); }
+  if (run.mode === 'learn' && !run.fin && !run.paused) for (const w of stepTargets(focused)) {
+    const el = targetEl(w); if (!el) continue;
+    if (!el.classList.contains('position-readout')) { el.classList.add('next'); nextEls.push(el); }
     const tb = tabOf(el); if (tb) { const b = $(`#tabs button[data-tab="${tb}"]`); if (b) b.classList.add('dot'); }
   }
 }
@@ -4085,6 +4190,7 @@ function render(dt) {
   if (C42()) renderMonC(dt); else renderMon(dt);
   renderCar(); renderCard(); renderLog();
   gvTick();
+  updateMonitorPosition();
 }
 
 // ---------- окна: окрик, вступление, итоги ----------
@@ -4162,6 +4268,7 @@ function bind() {
       return;
     }
     if ((b = t.closest('.js-set'))) { const k = b.dataset.k, v = b.dataset.v; if (k === 'rev') revTo2(+v); else if (k === 'rope') act('rope', -1); else act(k, v); return; }
+    if (t.closest('[data-position-monitor]')) { showPositionMonitor(); return; }
     if ((b = t.closest('[data-look]'))) { look(b.dataset.look); return; }
     if ((b = t.closest('[data-nav]'))) { act('mon', b.dataset.nav); return; }
     if ((b = t.closest('[data-dblk]'))) { act('dblk', +b.dataset.dblk); return; }
@@ -4228,8 +4335,8 @@ function setCar(car, first) {
 // Слева/сверху — фото кабины: общий план → крупные планы со стрелками. Рамка — куда смотреть по открытому пункту.
 // Органы на фото рабочие: нажал — как на вагоне. Чего нет на фото (шкаф ВВ, монитор, вагон…) — показываем живую «схему».
 const GVW = 2212, GVH = 1659;
-const GVALL = {"1741": [{"id": "sekop", "t": "СЭКОП и «Говорящий город»", "spots": [{"i": "kv", "n": "Пульт с экраном и кнопками F1–F4", "k": "sekop_kv", "t": "info", "b": [0, 540, 1420, 1250], "info": "Пульт с цифрами, кнопками F1–F4 и экраном (на 1742 в тренажёре — «СЭКОП»). На фото экран выключен."}, {"i": "gg", "n": "«Говорящий город» — пульт водителя", "k": "sekop_gg", "t": "info", "b": [1385, 480, 2125, 880], "info": "Показывает маршрут и направление. Кнопки: ◀ и ▲."}]}, {"id": "sekopmod", "t": "Системный блок СЭКОП", "w": 2212, "h": 1659, "spots": [{"i": "sblk", "n": "Системный блок СЭКОП", "k": "sekop_blk", "t": "info", "b": [647, 519, 1588, 1045], "info": "Белый блок на стойке в салоне, у кабины (на блоке подпись «7001»). Тумблер включения — на боковой стенке сверху, смотри следующий вид."}, {"i": "scon", "n": "Разъёмы блока", "k": "sekop_blk", "t": "info", "b": [790, 579, 884, 915], "info": "Подписи разъёмов: Wi-Fi, RS-232, БСК-БМ, УВОИ, БЭС, RS-485, 24 В."}]}, {"id": "sekopsw", "t": "СЭКОП: тумблер включения", "w": 1659, "h": 1240, "spots": [{"i": "sblk2", "n": "Системный блок СЭКОП", "k": "sekop_blk", "t": "info", "b": [0, 187, 1278, 997], "info": "Системный блок СЭКОП, вид сбоку."}, {"i": "sconn", "n": "Разъёмы блока", "k": null, "t": "info", "b": [0, 776, 811, 1047], "info": "Боковая панель с разъёмами."}, {"i": "ssw", "n": "Тумблер включения СЭКОП", "k": "sekop_sw", "t": "info", "b": [800, 710, 1240, 990], "info": "На боковой стенке системного блока, на верхней площадке. В тренажёре питание СЭКОП пока включается тумблером в шкафу НВ, а этот тумблер ещё не смоделирован."}]}, {"id": "pult", "t": "Основной пульт", "spots": [{"i": "lGab", "n": "Габ. огни (лампа)", "k": null, "t": "lamp", "b": [552, 364, 672, 480], "lamp": "lGab", "col": "#ff4b3e"}, {"i": "lOs1", "n": "Отопление салона 1 (лампа)", "k": null, "t": "lamp", "b": [800, 360, 920, 478], "lamp": "lOs1", "col": "#2dff75"}, {"i": "lOs2", "n": "Отопление салона 2 (лампа)", "k": null, "t": "lamp", "b": [1050, 350, 1170, 470], "lamp": "lOs2", "col": "#2dff75"}, {"i": "lOk1", "n": "Отопление кабины: обдув (лампа)", "k": null, "t": "lamp", "b": [1308, 348, 1424, 462], "lamp": "lOk1", "col": "#2dff75"}, {"i": "lOk2", "n": "Отопление кабины: полное (лампа)", "k": null, "t": "lamp", "b": [1560, 342, 1680, 458], "lamp": "lOk2", "col": "#2dff75"}, {"i": "nvc", "n": "НВЦ", "k": "nvc", "t": "ctl", "b": [250, 650, 480, 840]}, {"i": "komp", "n": "Компрессор", "k": "komp", "t": "ctl", "b": [505, 650, 725, 840]}, {"i": "rev", "n": "Реверсор", "k": "rev", "t": "rev", "b": [805, 655, 970, 815]}, {"i": "otsal", "n": "Отопление салона", "k": "otsal", "t": "ctl", "b": [1025, 645, 1210, 830]}, {"i": "otkab", "n": "Отопление кабины", "k": "otkab", "t": "ctl", "b": [1280, 640, 1460, 815]}, {"i": "zerk", "n": "Обогрев зеркал", "k": "zerk", "t": "ctl", "b": [1530, 630, 1745, 830]}, {"i": "upzerk", "n": "Управление зеркалами", "k": "upzerk", "t": "ctl", "b": [1760, 615, 1945, 850]}, {"i": "avtohod", "n": "Автономный ход", "k": "avtohod", "t": "ctl", "b": [300, 975, 540, 1180]}, {"i": "avpusk", "n": "Аварийный пуск компрессора", "k": "avpusk", "t": "ctl", "b": [570, 985, 740, 1130]}, {"i": "zpost", "n": "Задний пост", "k": "zpost", "t": "ctl", "b": [810, 965, 985, 1180]}, {"i": "dooroff", "n": "Отключение дверей", "k": "dooroff", "t": "ctl", "b": [1060, 975, 1240, 1170]}, {"i": "obest", "n": "Отключение сигнализации обесточки", "k": "obest", "t": "ctl", "b": [1295, 970, 1485, 1170]}, {"i": "gab", "n": "Габаритные огни", "k": "gab", "t": "ctl", "b": [1535, 960, 1750, 1155]}, {"i": "cabl", "n": "Освещение кабины", "k": "cabl", "t": "ctl", "b": [1755, 950, 1960, 1155]}]}, {"id": "ctl", "t": "Контроллер и кнопки рядом", "spots": [{"i": "ctrl", "n": "Контроллер", "k": "pos", "t": "live", "b": [1020, 1000, 2150, 1650]}, {"i": "alarm", "n": "Тревожная кнопка", "k": null, "t": "info", "b": [1140, 500, 1340, 720], "info": "Красная тревожная кнопка. В тренажёре пока не работает."}, {"i": "vigil", "n": "Кнопка бдительности", "k": null, "t": "info", "b": [1195, 860, 1345, 1000], "info": "Синяя «Кнопка бдительности». В тренажёре пока не работает — там педаль безопасности."}, {"i": "buz", "n": "Зуммер", "k": "buzzer", "t": "look", "b": [865, 880, 1010, 1030]}]}, {"id": "left", "t": "Левый блок и монитор", "spots": [{"i": "sbros", "n": "Сброс защиты", "k": null, "t": "info", "b": [780, 520, 945, 670], "info": "Оранжевая кнопка «Сброс защиты». В тренажёре пока не работает."}, {"i": "avdu1on", "n": "АВДУ1", "k": "avdu1on", "t": "ctl", "b": [960, 515, 1110, 665]}, {"i": "avdu2on", "n": "АВДУ2", "k": "avdu2on", "t": "ctl", "b": [1155, 500, 1320, 660]}, {"i": "vklupr", "n": "Включение управления", "k": "vklupr", "t": "ctl", "b": [1355, 500, 1530, 665]}, {"i": "avdu1off", "n": "Откл. АВДУ1", "k": "avdu1off", "t": "ctl", "b": [975, 845, 1135, 995]}, {"i": "avdu2off", "n": "Откл. АВДУ2", "k": "avdu2off", "t": "ctl", "b": [1160, 840, 1315, 985]}, {"i": "avaria", "n": "Авария", "k": null, "t": "info", "b": [1355, 835, 1540, 1000], "info": "Кнопка-лампа «Авария». В тренажёре пока не работает."}, {"i": "key", "n": "Ключ управления", "k": "key", "t": "ctl", "b": [1120, 1160, 1290, 1330]}, {"i": "mon", "n": "Монитор", "k": "mon", "t": "live", "b": [1590, 370, 2212, 1450]}]}, {"id": "right", "t": "Лампы, манометры и кнопки справа от монитора", "spots": [{"i": "lKS", "n": "Лампа КС", "k": "lamp_ks", "t": "lamp", "b": [765, 255, 850, 345], "lamp": "lKS", "col": "#ff4b3e"}, {"i": "lDAL", "n": "Лампа «Дальн. свет»", "k": "lamp_dal", "t": "lamp", "b": [865, 270, 950, 350], "lamp": "lDAL", "col": "#2dff75"}, {"i": "lUP", "n": "Лампа «УП»", "k": null, "t": "info", "b": [970, 275, 1055, 360], "info": "Лампа поворотников «УП». В тренажёре пока нет."}, {"i": "lBPN", "n": "Лампа «БПН авария»", "k": "lamp_bpn", "t": "lamp", "b": [1200, 300, 1295, 385], "lamp": "lBPN", "col": "#ff4b3e"}, {"i": "lSS", "n": "Лампа «Стоп»", "k": "stopsig", "t": "lamp", "b": [765, 410, 850, 490], "lamp": "lSS", "col": "#ff4b3e"}, {"i": "lS1", "n": "Лампа ТЦ 1", "k": "tc", "t": "lamp", "b": [860, 420, 945, 505], "lamp": "lS1", "col": "#2dff75"}, {"i": "lS2", "n": "Лампа ТЦ 2", "k": "tc", "t": "lamp", "b": [965, 430, 1050, 520], "lamp": "lS2", "col": "#2dff75"}, {"i": "lS3", "n": "Лампа ТЦ 3", "k": "tc", "t": "lamp", "b": [1070, 450, 1160, 535], "lamp": "lS3", "col": "#2dff75"}, {"i": "lS4", "n": "Лампа ТЦ 4", "k": "tc", "t": "lamp", "b": [1180, 460, 1275, 550], "lamp": "lS4", "col": "#2dff75"}, {"i": "nd", "n": "Манометр низкого давления", "k": "nd", "t": "look", "b": [1325, 300, 1625, 610]}, {"i": "vd", "n": "Манометр высокого давления", "k": "vd", "t": "look", "b": [1700, 350, 2065, 665]}, {"i": "sfary", "n": "Сигнал фарами", "k": "sfary", "t": "ctl", "b": [800, 590, 925, 710]}, {"i": "strelka", "n": "Стрелка", "k": null, "t": "info", "b": [960, 620, 1090, 790], "info": "Переключатель «Стрелка». В тренажёре пока нет."}, {"i": "mech", "n": "Механический тормоз", "k": "mech", "t": "ctl", "b": [1140, 640, 1290, 790]}, {"i": "antiyuz", "n": "Антиюз", "k": "antiyuz", "t": "ctl", "b": [1305, 670, 1510, 850]}, {"i": "rtb", "n": "Рельсовый тормоз", "k": null, "t": "info", "b": [1095, 860, 1285, 1050], "info": "Большая оранжевая кнопка «Рельс. тормоз». В тренажёре 1741 пока нет."}, {"i": "zvonok", "n": "Звонок", "k": "zvonok", "t": "ctl", "b": [1280, 900, 1480, 1100]}, {"i": "washer", "n": "Стеклоомыватель", "k": "washer", "t": "ctl", "b": [1590, 735, 1730, 850]}, {"i": "wiper", "n": "Стеклоочиститель", "k": "wiper", "t": "ctl", "b": [1545, 970, 1680, 1170]}, {"i": "fary", "n": "Фары", "k": "fary", "t": "ctl", "b": [785, 800, 920, 960]}, {"i": "povor", "n": "Поворотники", "k": "povor", "t": "ctl", "b": [950, 840, 1070, 1010]}, {"i": "mon", "n": "Монитор", "k": "mon", "t": "live", "b": [70, 190, 750, 920]}]}, {"id": "doors", "t": "Двери и информатор", "spots": [{"i": "lD1", "n": "Дверь 1 (лампа)", "k": null, "t": "lamp", "b": [335, 315, 440, 410], "lamp": "lD1", "col": "#2dff75"}, {"i": "lD2", "n": "Дверь 2 (лампа)", "k": null, "t": "lamp", "b": [355, 485, 460, 580], "lamp": "lD2", "col": "#2dff75"}, {"i": "lD3", "n": "Дверь 3 (лампа)", "k": null, "t": "lamp", "b": [375, 645, 475, 735], "lamp": "lD3", "col": "#2dff75"}, {"i": "lD4", "n": "Дверь 4 (лампа)", "k": null, "t": "lamp", "b": [395, 790, 495, 875], "lamp": "lD4", "col": "#2dff75"}, {"i": "o1", "n": "Дверь 1 — открыть", "k": "door1", "t": "door", "b": [530, 310, 675, 450], "open": true}, {"i": "o2", "n": "Дверь 2 — открыть", "k": "door2", "t": "door", "b": [545, 490, 690, 620], "open": true}, {"i": "o3", "n": "Дверь 3 — открыть", "k": "door3", "t": "door", "b": [560, 650, 705, 780], "open": true}, {"i": "o4", "n": "Дверь 4 — открыть", "k": "door4", "t": "door", "b": [575, 800, 715, 925], "open": true}, {"i": "oall", "n": "Все двери — открыть", "k": null, "t": "info", "b": [590, 935, 720, 1065], "info": "Открыть все двери. В тренажёре пока нет такой кнопки — двери открываются по одной."}, {"i": "c1", "n": "Дверь 1 — закрыть", "k": "door1", "t": "door", "b": [815, 330, 970, 475], "open": false}, {"i": "c2", "n": "Дверь 2 — закрыть", "k": "door2", "t": "door", "b": [825, 515, 970, 655], "open": false}, {"i": "c3", "n": "Дверь 3 — закрыть", "k": "door3", "t": "door", "b": [825, 680, 970, 820], "open": false}, {"i": "c4", "n": "Дверь 4 — закрыть", "k": "door4", "t": "door", "b": [830, 850, 965, 990], "open": false}, {"i": "call", "n": "Все двери — закрыть", "k": "doorsclose", "t": "ctl", "b": [835, 975, 965, 1100]}, {"i": "ipwr", "n": "Питание информатора", "k": "inf_pwr", "t": "ctl", "b": [1230, 330, 1310, 405]}, {"i": "mic", "n": "Микрофон", "k": "mic", "t": "ctl", "b": [1215, 420, 1310, 520]}, {"i": "iup", "n": "Информатор «+»", "k": "inf_up", "t": "ctl", "b": [1820, 375, 1915, 465]}, {"i": "idn", "n": "Информатор «−»", "k": "inf_dn", "t": "ctl", "b": [1795, 500, 1890, 590]}, {"i": "iok", "n": "Информатор «ВЫБОР»", "k": "inf_ok", "t": "ctl", "b": [1860, 445, 1955, 540]}, {"i": "iplay", "n": "Информатор «▶»", "k": "inf_play", "t": "ctl", "b": [1740, 430, 1830, 525]}, {"i": "cam", "n": "Монитор камер", "k": null, "t": "info", "b": [1040, 600, 2090, 1310], "info": "Монитор камер (4 канала). В тренажёре пока не работает."}]}, {"id": "vv", "t": "Шкаф ВВ: автоматы", "w": 2212, "h": 1659, "spots": [{"i": "brn", "n": "Автомат Р.Н.", "k": "brk_rn", "t": "ctl", "b": [10, 472, 211, 804], "a": ["brk_all"]}, {"i": "bmk", "n": "Автомат М.К.", "k": "brk_mk", "t": "ctl", "b": [412, 476, 613, 800], "a": ["brk_all"]}, {"i": "bbpn", "n": "Автомат БПН", "k": "brk_bpn", "t": "ctl", "b": [824, 486, 1011, 814], "a": ["brk_all"]}, {"i": "bos1", "n": "Автомат «Отопление салона 1»", "k": "brk_os1", "t": "ctl", "b": [1222, 492, 1411, 820], "a": ["brk_all"]}, {"i": "bos2", "n": "Автомат «Отопление салона 2»", "k": "brk_os2", "t": "ctl", "b": [1608, 498, 1803, 824], "a": ["brk_all"]}, {"i": "bkal", "n": "Автомат «Отопление кабины» (калорифер)", "k": "brk_kal", "t": "ctl", "b": [1990, 506, 2195, 828], "a": ["brk_all"]}]}, {"id": "nv", "t": "Шкаф НВ: тумблеры", "w": 1659, "h": 1340, "spots": [{"i": "nvs1", "n": "Освещение салона 1", "k": "nv_salon", "t": "ctl", "b": [1250, 313, 1400, 487]}, {"i": "nvs2", "n": "Освещение салона 2", "k": "nv_salon", "t": "ctl", "b": [1400, 313, 1545, 487]}, {"i": "nvsk", "n": "СЭКОП", "k": "nv_sekop", "t": "ctl", "b": [390, 1047, 523, 1220]}, {"i": "nvtis", "n": "ТИС", "k": "nv_tis", "t": "ctl", "b": [573, 1047, 707, 1233]}]}, {"id": "park", "t": "Ручка стояночного тормоза", "w": 2212, "h": 1659, "spots": [{"i": "park", "n": "Стояночный тормоз (ручка)", "k": "park", "t": "ctl", "b": [880, 540, 1340, 810]}]}], "1742": []};
-const GVOV = {"1741": {"img": "cab1741", "w": 1800, "h": 1080, "zones": [{"go": "pult", "t": "Пульт", "b": [412, 344, 724, 666]}, {"go": "sekop", "t": "СЭКОП", "b": [281, 364, 502, 585]}, {"go": "sekop", "t": "ГГ", "b": [388, 288, 502, 374]}, {"go": "ctl", "t": "Контр.", "b": [623, 244, 884, 395]}, {"go": "left", "t": "Лев. блок", "b": [794, 67, 1049, 194]}, {"go": "right", "t": "Прав. блок", "b": [1049, 53, 1230, 194]}, {"go": "doors", "t": "Двери", "b": [1236, 73, 1497, 280]}, {"go": "park", "t": "Стоян. тормоз", "b": [1286, 324, 1608, 485]}, {"go": "sekopmod", "t": "↙ Блок СЭКОП: за спиной, под потолком", "b": [0, 920, 720, 1080], "in": true}]}, "1742": {"img": "cab1742", "w": 1980, "h": 880, "zones": [{"go": "L:pult", "t": "Пульт", "b": [261, 534, 663, 835]}, {"go": "L:pult", "t": "СЭКОП", "b": [10, 423, 412, 715]}, {"go": "L:pult", "t": "ГГ", "b": [673, 41, 805, 142]}, {"go": "L:ctl", "t": "Контр.", "b": [814, 423, 945, 564]}, {"go": "L:mon", "t": "Монитор", "b": [1045, 162, 1588, 393]}, {"go": "L:pult", "t": "Двери", "b": [1487, 323, 1709, 544]}, {"go": "L:strip", "t": "Приборы", "b": [1698, 403, 1940, 584]}]}};
+const GVALL = {"1741": [{"id": "sekop", "t": "СЭКОП и «Говорящий город»", "spots": [{"i": "kv", "n": "Пульт с экраном и кнопками F1–F4", "k": "sekop_kv", "t": "info", "b": [0, 540, 1420, 1250], "info": "Пульт с цифрами, кнопками F1–F4 и экраном (на 1742 в тренажёре — «СЭКОП»). На фото экран выключен."}, {"i": "gg", "n": "«Говорящий город» — пульт водителя", "k": "sekop_gg", "t": "info", "b": [1385, 480, 2125, 880], "info": "Показывает маршрут и направление. Кнопки: ◀ и ▲."}]}, {"id": "sekopmod", "t": "Системный блок СЭКОП", "w": 2212, "h": 1659, "spots": [{"i": "sblk", "n": "Системный блок СЭКОП", "k": "sekop_blk", "t": "info", "b": [647, 519, 1588, 1045], "info": "Белый блок на стойке в салоне, у кабины (на блоке подпись «7001»). Тумблер включения — на боковой стенке сверху, смотри следующий вид."}, {"i": "scon", "n": "Разъёмы блока", "k": "sekop_blk", "t": "info", "b": [790, 579, 884, 915], "info": "Подписи разъёмов: Wi-Fi, RS-232, БСК-БМ, УВОИ, БЭС, RS-485, 24 В."}]}, {"id": "sekopsw", "t": "СЭКОП: тумблер включения", "w": 1659, "h": 1240, "spots": [{"i": "sblk2", "n": "Системный блок СЭКОП", "k": "sekop_blk", "t": "info", "b": [0, 187, 1278, 997], "info": "Системный блок СЭКОП, вид сбоку."}, {"i": "sconn", "n": "Разъёмы блока", "k": null, "t": "info", "b": [0, 776, 811, 1047], "info": "Боковая панель с разъёмами."}, {"i": "ssw", "n": "Тумблер включения СЭКОП", "k": "sekop_sw", "t": "info", "b": [800, 710, 1240, 990], "info": "На боковой стенке системного блока, на верхней площадке. В тренажёре питание СЭКОП пока включается тумблером в шкафу НВ, а этот тумблер ещё не смоделирован."}]}, {"id": "pult", "t": "Основной пульт", "spots": [{"i": "lGab", "n": "Габ. огни (лампа)", "k": null, "t": "lamp", "b": [552, 364, 672, 480], "lamp": "lGab", "col": "#ff4b3e"}, {"i": "lOs1", "n": "Отопление салона 1 (лампа)", "k": null, "t": "lamp", "b": [800, 360, 920, 478], "lamp": "lOs1", "col": "#2dff75"}, {"i": "lOs2", "n": "Отопление салона 2 (лампа)", "k": null, "t": "lamp", "b": [1050, 350, 1170, 470], "lamp": "lOs2", "col": "#2dff75"}, {"i": "lOk1", "n": "Отопление кабины: обдув (лампа)", "k": null, "t": "lamp", "b": [1308, 348, 1424, 462], "lamp": "lOk1", "col": "#2dff75"}, {"i": "lOk2", "n": "Отопление кабины: полное (лампа)", "k": null, "t": "lamp", "b": [1560, 342, 1680, 458], "lamp": "lOk2", "col": "#2dff75"}, {"i": "nvc", "n": "НВЦ", "k": "nvc", "t": "ctl", "b": [250, 650, 480, 840]}, {"i": "komp", "n": "Компрессор", "k": "komp", "t": "ctl", "b": [505, 650, 725, 840]}, {"i": "rev", "n": "Реверсор", "k": "rev", "t": "rev", "b": [805, 655, 970, 815]}, {"i": "otsal", "n": "Отопление салона", "k": "otsal", "t": "ctl", "b": [1025, 645, 1210, 830]}, {"i": "otkab", "n": "Отопление кабины", "k": "otkab", "t": "ctl", "b": [1280, 640, 1460, 815]}, {"i": "zerk", "n": "Обогрев зеркал", "k": "zerk", "t": "ctl", "b": [1530, 630, 1745, 830]}, {"i": "upzerk", "n": "Управление зеркалами", "k": "upzerk", "t": "ctl", "b": [1760, 615, 1945, 850]}, {"i": "avtohod", "n": "Автономный ход", "k": "avtohod", "t": "ctl", "b": [300, 975, 540, 1180]}, {"i": "avpusk", "n": "Аварийный пуск компрессора", "k": "avpusk", "t": "ctl", "b": [570, 985, 740, 1130]}, {"i": "zpost", "n": "Задний пост", "k": "zpost", "t": "ctl", "b": [810, 965, 985, 1180]}, {"i": "dooroff", "n": "Отключение дверей", "k": "dooroff", "t": "ctl", "b": [1060, 975, 1240, 1170]}, {"i": "obest", "n": "Отключение сигнализации обесточки", "k": "obest", "t": "ctl", "b": [1295, 970, 1485, 1170]}, {"i": "gab", "n": "Габаритные огни", "k": "gab", "t": "ctl", "b": [1535, 960, 1750, 1155]}, {"i": "cabl", "n": "Освещение кабины", "k": "cabl", "t": "ctl", "b": [1755, 950, 1960, 1155]}]}, {"id": "ctl", "t": "Контроллер и кнопки рядом", "spots": [{"i": "ctrl", "n": "Контроллер", "k": "pos", "t": "live", "b": [1020, 1000, 2150, 1650]}, {"i": "alarm", "n": "Тревожная кнопка", "k": null, "t": "info", "b": [1140, 500, 1340, 720], "info": "Красная тревожная кнопка. В тренажёре пока не работает."}, {"i": "vigil", "n": "Кнопка бдительности", "k": null, "t": "info", "b": [1195, 860, 1345, 1000], "info": "Синяя «Кнопка бдительности». В тренажёре пока не работает — там педаль безопасности."}, {"i": "buz", "n": "Зуммер", "k": "buzzer", "t": "look", "b": [865, 880, 1010, 1030]}]}, {"id": "left", "t": "Левый блок и монитор", "spots": [{"i": "sbros", "n": "Сброс защиты", "k": null, "t": "info", "b": [780, 520, 945, 670], "info": "Оранжевая кнопка «Сброс защиты». В тренажёре пока не работает."}, {"i": "avdu1on", "n": "АВДУ1", "k": "avdu1on", "t": "ctl", "b": [960, 515, 1110, 665]}, {"i": "avdu2on", "n": "АВДУ2", "k": "avdu2on", "t": "ctl", "b": [1155, 500, 1320, 660]}, {"i": "vklupr", "n": "Включение управления", "k": "vklupr", "t": "ctl", "b": [1355, 500, 1530, 665]}, {"i": "avdu1off", "n": "Откл. АВДУ1", "k": "avdu1off", "t": "ctl", "b": [975, 845, 1135, 995]}, {"i": "avdu2off", "n": "Откл. АВДУ2", "k": "avdu2off", "t": "ctl", "b": [1160, 840, 1315, 985]}, {"i": "avaria", "n": "Авария", "k": null, "t": "info", "b": [1355, 835, 1540, 1000], "info": "Кнопка-лампа «Авария». В тренажёре пока не работает."}, {"i": "key", "n": "Ключ управления", "k": "key", "t": "ctl", "b": [1120, 1160, 1290, 1330]}, {"i": "mon", "n": "Монитор", "k": "mon", "t": "live", "b": [1590, 370, 2212, 1450]}]}, {"id": "right", "t": "Лампы, манометры и кнопки справа от монитора", "spots": [{"i": "lKS", "n": "Лампа КС", "k": "lamp_ks", "t": "lamp", "b": [765, 255, 850, 345], "lamp": "lKS", "col": "#ff4b3e"}, {"i": "lDAL", "n": "Лампа «Дальн. свет»", "k": "lamp_dal", "t": "lamp", "b": [865, 270, 950, 350], "lamp": "lDAL", "col": "#2dff75"}, {"i": "lUP", "n": "Лампа «УП»", "k": null, "t": "info", "b": [970, 275, 1055, 360], "info": "Лампа поворотников «УП». В тренажёре пока нет."}, {"i": "lBPN", "n": "Лампа «БПН авария»", "k": "lamp_bpn", "t": "lamp", "b": [1200, 300, 1295, 385], "lamp": "lBPN", "col": "#ff4b3e"}, {"i": "lSS", "n": "Лампа «Стоп»", "k": "stopsig", "t": "lamp", "b": [765, 410, 850, 490], "lamp": "lSS", "col": "#ff4b3e"}, {"i": "lS1", "n": "Лампа ТЦ 1", "k": "tc", "t": "lamp", "b": [860, 420, 945, 505], "lamp": "lS1", "col": "#2dff75"}, {"i": "lS2", "n": "Лампа ТЦ 2", "k": "tc", "t": "lamp", "b": [965, 430, 1050, 520], "lamp": "lS2", "col": "#2dff75"}, {"i": "lS3", "n": "Лампа ТЦ 3", "k": "tc", "t": "lamp", "b": [1070, 450, 1160, 535], "lamp": "lS3", "col": "#2dff75"}, {"i": "lS4", "n": "Лампа ТЦ 4", "k": "tc", "t": "lamp", "b": [1180, 460, 1275, 550], "lamp": "lS4", "col": "#2dff75"}, {"i": "nd", "n": "Манометр низкого давления", "k": "nd", "t": "look", "b": [1325, 300, 1625, 610]}, {"i": "vd", "n": "Манометр высокого давления", "k": "vd", "t": "look", "b": [1700, 350, 2065, 665]}, {"i": "sfary", "n": "Сигнал фарами", "k": "sfary", "t": "ctl", "b": [800, 590, 925, 710]}, {"i": "strelka", "n": "Стрелка", "k": null, "t": "info", "b": [960, 620, 1090, 790], "info": "Переключатель «Стрелка». В тренажёре пока нет."}, {"i": "mech", "n": "Механический тормоз", "k": "mech", "t": "ctl", "b": [1140, 640, 1290, 790]}, {"i": "antiyuz", "n": "Антиюз", "k": "antiyuz", "t": "ctl", "b": [1305, 670, 1510, 850]}, {"i": "rtb", "n": "Рельсовый тормоз", "k": null, "t": "info", "b": [1095, 860, 1285, 1050], "info": "Большая оранжевая кнопка «Рельс. тормоз». В тренажёре 1741 пока нет."}, {"i": "zvonok", "n": "Звонок", "k": "zvonok", "t": "ctl", "b": [1280, 900, 1480, 1100]}, {"i": "washer", "n": "Стеклоомыватель", "k": "washer", "t": "ctl", "b": [1590, 735, 1730, 850]}, {"i": "wiper", "n": "Стеклоочиститель", "k": "wiper", "t": "ctl", "b": [1545, 970, 1680, 1170]}, {"i": "fary", "n": "Фары", "k": "fary", "t": "ctl", "b": [785, 800, 920, 960]}, {"i": "povor", "n": "Поворотники", "k": "povor", "t": "ctl", "b": [950, 840, 1070, 1010]}, {"i": "mon", "n": "Монитор", "k": "mon", "t": "live", "b": [70, 190, 750, 920]}]}, {"id": "doors", "t": "Двери и информатор", "spots": [{"i": "lD1", "n": "Дверь 1 (лампа)", "k": null, "t": "lamp", "b": [335, 315, 440, 410], "lamp": "lD1", "col": "#2dff75"}, {"i": "lD2", "n": "Дверь 2 (лампа)", "k": null, "t": "lamp", "b": [355, 485, 460, 580], "lamp": "lD2", "col": "#2dff75"}, {"i": "lD3", "n": "Дверь 3 (лампа)", "k": null, "t": "lamp", "b": [375, 645, 475, 735], "lamp": "lD3", "col": "#2dff75"}, {"i": "lD4", "n": "Дверь 4 (лампа)", "k": null, "t": "lamp", "b": [395, 790, 495, 875], "lamp": "lD4", "col": "#2dff75"}, {"i": "o1", "n": "Дверь 1 — открыть", "k": "door1", "t": "door", "b": [530, 310, 675, 450], "open": true}, {"i": "o2", "n": "Дверь 2 — открыть", "k": "door2", "t": "door", "b": [545, 490, 690, 620], "open": true}, {"i": "o3", "n": "Дверь 3 — открыть", "k": "door3", "t": "door", "b": [560, 650, 705, 780], "open": true}, {"i": "o4", "n": "Дверь 4 — открыть", "k": "door4", "t": "door", "b": [575, 800, 715, 925], "open": true}, {"i": "oall", "n": "Все двери — открыть", "k": null, "t": "info", "b": [590, 935, 720, 1065], "info": "Открыть все двери. В тренажёре пока нет такой кнопки — двери открываются по одной."}, {"i": "c1", "n": "Дверь 1 — закрыть", "k": "door1", "t": "door", "b": [815, 330, 970, 475], "open": false}, {"i": "c2", "n": "Дверь 2 — закрыть", "k": "door2", "t": "door", "b": [825, 515, 970, 655], "open": false}, {"i": "c3", "n": "Дверь 3 — закрыть", "k": "door3", "t": "door", "b": [825, 680, 970, 820], "open": false}, {"i": "c4", "n": "Дверь 4 — закрыть", "k": "door4", "t": "door", "b": [830, 850, 965, 990], "open": false}, {"i": "call", "n": "Все двери — закрыть", "k": "doorsclose", "t": "ctl", "b": [835, 975, 965, 1100]}, {"i": "ipwr", "n": "Питание информатора", "k": "inf_pwr", "t": "ctl", "b": [1230, 330, 1310, 405]}, {"i": "mic", "n": "Микрофон на шнуре (схема)", "k": "mic", "t": "live", "b": [1215, 420, 1310, 520]}, {"i": "iup", "n": "Информатор «+»", "k": "inf_up", "t": "ctl", "b": [1820, 375, 1915, 465]}, {"i": "idn", "n": "Информатор «−»", "k": "inf_dn", "t": "ctl", "b": [1795, 500, 1890, 590]}, {"i": "iok", "n": "Информатор «ВЫБОР»", "k": "inf_ok", "t": "ctl", "b": [1860, 445, 1955, 540]}, {"i": "iplay", "n": "Информатор «▶»", "k": "inf_play", "t": "ctl", "b": [1740, 430, 1830, 525]}, {"i": "cam", "n": "Монитор камер", "k": null, "t": "info", "b": [1040, 600, 2090, 1310], "info": "Монитор камер (4 канала). В тренажёре пока не работает."}]}, {"id": "vv", "t": "Шкаф ВВ: автоматы", "w": 2212, "h": 1659, "spots": [{"i": "brn", "n": "Автомат Р.Н.", "k": "brk_rn", "t": "ctl", "b": [10, 472, 211, 804], "a": ["brk_all"]}, {"i": "bmk", "n": "Автомат М.К.", "k": "brk_mk", "t": "ctl", "b": [412, 476, 613, 800], "a": ["brk_all"]}, {"i": "bbpn", "n": "Автомат БПН", "k": "brk_bpn", "t": "ctl", "b": [824, 486, 1011, 814], "a": ["brk_all"]}, {"i": "bos1", "n": "Автомат «Отопление салона 1»", "k": "brk_os1", "t": "ctl", "b": [1222, 492, 1411, 820], "a": ["brk_all"]}, {"i": "bos2", "n": "Автомат «Отопление салона 2»", "k": "brk_os2", "t": "ctl", "b": [1608, 498, 1803, 824], "a": ["brk_all"]}, {"i": "bkal", "n": "Автомат «Отопление кабины» (калорифер)", "k": "brk_kal", "t": "ctl", "b": [1990, 506, 2195, 828], "a": ["brk_all"]}]}, {"id": "nv", "t": "Шкаф НВ: тумблеры", "w": 1659, "h": 1340, "spots": [{"i": "nvs1", "n": "Освещение салона 1", "k": "nv_salon", "t": "ctl", "b": [1250, 313, 1400, 487]}, {"i": "nvs2", "n": "Освещение салона 2", "k": "nv_salon", "t": "ctl", "b": [1400, 313, 1545, 487]}, {"i": "nvsk", "n": "СЭКОП", "k": "nv_sekop", "t": "ctl", "b": [390, 1047, 523, 1220]}, {"i": "nvtis", "n": "ТИС", "k": "nv_tis", "t": "ctl", "b": [573, 1047, 707, 1233]}]}, {"id": "park", "t": "Ручка стояночного тормоза", "w": 2212, "h": 1659, "spots": [{"i": "park", "n": "Стояночный тормоз (ручка)", "k": "park", "t": "ctl", "b": [880, 540, 1340, 810]}]}], "1742": []};
+const GVOV = {"1741": {"img": "cab1741", "w": 1800, "h": 1080, "zones": [{"go": "pult", "t": "Пульт", "b": [412, 344, 724, 666], "keys": ["nvc", "komp", "rev", "otsal", "otkab", "zerk", "upzerk", "avtohod", "avpusk", "zpost", "dooroff", "obest", "gab", "cabl"]}, {"go": "sekop", "t": "СЭКОП", "b": [281, 364, 502, 585], "keys": ["sekop_kv"]}, {"go": "sekop", "t": "ГГ", "b": [388, 288, 502, 374], "keys": ["sekop_gg"]}, {"go": "ctl", "t": "Контр.", "b": [623, 244, 884, 395], "keys": ["pos", "buzzer"]}, {"go": "left", "t": "Лев. блок", "b": [794, 67, 1049, 194], "keys": ["avdu1on", "avdu2on", "vklupr", "avdu1off", "avdu2off", "key", "mon", "nav_main", "nav_analog", "U_AB", "I_AB", "I_BPN", "U_KS", "I_TD", "U_PT", "SPD", "scr_avdu", "scr_ax", "scr_dir", "scr_pos", "lamp_mech"]}, {"go": "right", "t": "Прав. блок", "b": [1049, 53, 1230, 194], "keys": ["lamp_ks", "lamp_dal", "lamp_bpn", "stopsig", "tc", "nd", "vd", "sfary", "mech", "antiyuz", "zvonok", "washer", "wiper", "fary", "povor"]}, {"go": "doors", "t": "Двери", "b": [1236, 73, 1497, 280], "keys": ["door1", "door2", "door3", "door4", "doorsclose", "inf_pwr", "mic", "inf_up", "inf_dn", "inf_ok", "inf_play", "inf_display"]}, {"go": "park", "t": "Стоян. тормоз", "b": [1286, 324, 1608, 485], "keys": ["park"]}, {"go": "sekopmod", "t": "↙ Блок СЭКОП: за спиной, под потолком", "b": [0, 920, 720, 1080], "in": true, "keys": ["sekop_blk", "sekop_sw"]}]}, "1742": {"img": "cab1742", "w": 1980, "h": 880, "zones": [{"go": "L:pult", "t": "Пульт", "b": [261, 534, 663, 835], "keys": ["nvc", "komp", "otsal", "otkab", "zerk", "avmt", "blokh", "cabl", "otklks"]}, {"go": "L:pult", "t": "СЭКОП", "b": [10, 423, 412, 715], "keys": ["nv_sekop", "sekop_kv"]}, {"go": "L:pult", "t": "ГГ", "b": [673, 41, 805, 142], "keys": ["gg_up", "gg_dir", "sekop_gg"]}, {"go": "L:ctl", "t": "Контр.", "b": [814, 423, 945, 564], "keys": ["pos"]}, {"go": "L:pult", "t": "Левый блок", "b": [650, 155, 1055, 400], "keys": ["avtohod", "vklupr", "fary", "avdu1on", "avdu2on", "zpost", "rev", "vyklupr", "avdu1off", "avdu2off"]}, {"go": "L:mon", "t": "Ключ, аварийка", "b": [1055, 160, 1105, 320], "keys": ["key", "avar"]}, {"go": "L:mon", "t": "Монитор", "b": [1105, 155, 1310, 355], "keys": ["mon", "nav_main", "nav_analog", "U_AB", "I_AB", "I_BPN", "U_KS", "I_TD", "U_PT", "SPD", "scr_avdu", "scr_ax", "scr_dir", "scr_pos", "lamp_mech"]}, {"go": "L:mon", "t": "Правый блок", "b": [1310, 205, 1585, 415], "keys": ["sfary", "strelka", "mech", "antiyuz", "nolab", "faryd", "povor", "rtbtn", "zvonok", "lamp_ks", "lamp_dal", "lamp_up", "lamp_bpn", "stop"]}, {"go": "L:pult", "t": "Двери и ИСКРА", "b": [1487, 323, 1709, 544], "keys": ["door1", "door2", "door3", "door4", "doorsall", "razr", "cabopen", "cabclose", "inf_pwr", "inf_up", "inf_dn", "inf_ok", "inf_play", "mic", "inf_display"]}, {"go": "L:strip", "t": "Приборы", "b": [1698, 403, 1940, 584], "keys": ["nd", "vd"]}]}};
 let GVV = GVALL['1741'] || [];
 const GVL = [
   { id: 'L:mon', t: 'Монитор и левый блок (схема)', ic: '🖥', z: 'mon' },
@@ -4239,18 +4346,21 @@ const GVL = [
   { id: 'L:car', t: 'Внешний осмотр и салон', ic: '🚋', z: 'car' },
   { id: 'L:strip', t: 'Лампы и приборы вверху (схема)', ic: '💡', z: 'strip' },
 ];
-const GV = { on: false, want: true, dead: false, cur: 'over', lastF: null, lastSec: -1, exp: new Set(), parked: null, sig: '', fbn: -1, tg: new Set(), fk: null };
+const GV = { on: false, want: true, dead: false, cur: 'over', lastF: null, lastK: null, lastSec: -1, exp: new Set(), parked: null, sig: '', fbn: -1, tg: new Set(), fk: null };
 const GVP = { otsal: ['0', '1', '1+2'], otkab: ['0', 'обдув', 'полное'], upzerk: ['Л', '0', 'П'], povor: ['◀', '0', '▶'], fary: ['0', 'ближн.', 'дальн.'] };
-const gvKey = (s) => (s && (s.gv || s.w || (s.look && s.look.tg && s.look.tg[0]))) || null;
+const gvKey = stepKey;
 const gvView = (id) => GVV.find((v) => v.id === id) || null;
 function gvFocus() { const op = curSteps().filter((s) => !isDone(s)); return op.find((s) => s.id === run.focus) || op[0] || null; }
-function gvTargets() { const set = new Set(); for (const s of curSteps()) if (!isDone(s)) { const k = gvKey(s); if (k) set.add(k); } return set; }
-function gvSpots(k) { const out = []; if (!k) return out; for (const v of GVV) for (const sp of v.spots) if (sp.k === k || (sp.a && sp.a.includes(k))) out.push({ v, sp }); return out; }
+function gvTargets() { return new Set(stepTargets(gvFocus())); }
+const gvPhotoKey = k => ['rope_up', 'rope_down'].includes(k) ? 'rope' : k;
+function gvSpotMatches(sp, k) { k = gvPhotoKey(k); return (sp.k === k || (sp.a && sp.a.includes(k))) && (sp.t !== 'door' || sp.open !== !!S.c[sp.k]); }
+function gvSpots(k) { const out = []; if (!k) return out; for (const v of GVV) for (const sp of v.spots) if (gvSpotMatches(sp, k)) out.push({ v, sp }); return out; }
 function gvLiveFor(k) { const el = k && targetEl(k); if (!el) return null; if (el.closest('#strip') || el.id === 'bOkr') return 'strip'; return tabOf(el) || null; }
 function gvCtl(k) { const all = $$('[data-k="' + k + '"]').filter(forCar); return all.find((x) => x.matches('.js-tog,.js-rot,.js-mom,.js-set,.js-rope')) || all[0] || null; }
 function gvMap() {
   const m = {};
   for (const k of GV.tg) {
+    if (k === 'scr_pos') continue; // Показание закреплено в верхней строке.
     const sp = gvSpots(k);
     if (sp.length) { for (const id of new Set(sp.map((x) => x.v.id))) m[id] = (m[id] || 0) + 1; }
     else { const z = gvLiveFor(k); if (z) m['L:' + z] = (m['L:' + z] || 0) + 1; }
@@ -4281,9 +4391,9 @@ function gvBuildOver(st) {
   const ov = GVOV[C42() ? '1742' : '1741']; let h = '';
   if (ov) {
     h += `<div class="gv-ph gv-ovp" style="aspect-ratio:${ov.w}/${ov.h}"><img src="img/${ov.img}.jpg" alt="Кабина" draggable="false">`;
-    for (const z of ov.zones) {
+    for (const [zi, z] of ov.zones.entries()) {
       const [x1, y1, x2, y2] = z.b;
-      h += `<button type="button" class="gv-zone${z.in ? ' in' : ''}" data-gv="${esc(z.go)}" aria-label="${esc(z.t)}" style="left:${(x1 / ov.w * 100).toFixed(2)}%;top:${(y1 / ov.h * 100).toFixed(2)}%;width:${((x2 - x1) / ov.w * 100).toFixed(2)}%;height:${((y2 - y1) / ov.h * 100).toFixed(2)}%"><span>${esc(z.t)}</span><i class="dotn"></i></button>`;
+      h += `<button type="button" class="gv-zone${z.in ? ' in' : ''}" data-gv="${esc(z.go)}" data-zone="${zi}" aria-label="${esc(z.t)}" style="left:${(x1 / ov.w * 100).toFixed(2)}%;top:${(y1 / ov.h * 100).toFixed(2)}%;width:${((x2 - x1) / ov.w * 100).toFixed(2)}%;height:${((y2 - y1) / ov.h * 100).toFixed(2)}%"><span>${esc(z.t)}</span><i class="dotn"></i></button>`;
     }
     h += '</div><div class="gv-cap">Нажми на часть кабины — откроется крупный план. Жёлтая рамка — куда смотреть.</div>';
   }
@@ -4315,40 +4425,64 @@ function gvBuildLive(st, z) {
   if (!el) { box.textContent = 'Этого блока нет.'; return; }
   GV.parked = { el, parent: el.parentNode, next: el.nextSibling };
   box.appendChild(el);
+  gvFocusLive(box);
+}
+function gvFocusLive(box = $('#gvStage')) {
   requestAnimationFrame(() => {
     const t = GV.fk && targetEl(GV.fk);
     if (t && box.contains(t)) { t.scrollIntoView({ block: 'center', inline: 'nearest' }); t.classList.remove('pulse'); void t.getBoundingClientRect(); t.classList.add('pulse'); setTimeout(() => t.classList.remove('pulse'), 3400); }
   });
+}
+function gvZoneCount(z) {
+  if (!z) return 0;
+  return [...GV.tg].filter(k => k !== 'scr_pos' && z.keys.includes(gvPhotoKey(k))).length;
+}
+function gvZoneDestination(z) {
+  if (!z.go.startsWith('L:')) return z.go;
+  const k = [...GV.tg].find(k => z.keys.includes(gvPhotoKey(k))), live = k && gvLiveFor(k);
+  return live ? 'L:' + live : z.go;
 }
 function gvMarks() {
   GV.tg = gvTargets(); const f = gvFocus(); GV.fk = gvKey(f);
   const v = gvView(GV.cur);
   if (v) {
     const hit = [];
-    for (const sp of v.spots) { const h = !!sp.k && (GV.tg.has(sp.k) || (sp.a || []).some((a) => GV.tg.has(a))); if (sp.el) { sp.el.classList.toggle('hl', h); sp.el.classList.toggle('fo', h && (sp.k === GV.fk || (sp.a || []).includes(GV.fk))); } if (h) hit.push(sp); }
+    for (const sp of v.spots) { const h = !!sp.k && [...GV.tg].some(k => gvSpotMatches(sp, k)); if (sp.el) { sp.el.classList.toggle('hl', h); sp.el.classList.toggle('fo', h && gvSpotMatches(sp, GV.fk)); } if (h) hit.push(sp); }
     for (const sp of v.spots) if (sp.el) sp.el.classList.toggle('solo', hit.length === 1 && hit[0] === sp);
   }
   const m = gvMap();
-  $$('#gvStage .gv-tile, #gvStage .gv-zone').forEach((t) => { const n = m[t.dataset.gv] || 0; t.classList.toggle('hl', n > 0); t.querySelector('.dotn').textContent = n ? String(n) : ''; });
+  $$('#gvStage .gv-tile, #gvStage .gv-zone').forEach((t) => {
+    const n = t.dataset.zone === undefined ? m[t.dataset.gv] || 0 : gvZoneCount(GVOV[CAR]?.zones[+t.dataset.zone]);
+    t.classList.toggle('hl', n > 0); t.querySelector('.dotn').textContent = n ? String(n) : '';
+  });
 }
 function gvModeBtn() {
   const b = $('#gvMode'); if (!b) return;
-  const k = GV.fk, sp = gvSpots(k), z = gvLiveFor(k);
+  const k = GV.fk === 'scr_pos' && ['ctl', 'L:ctl'].includes(GV.cur) ? 'pos' : GV.fk, sp = gvSpots(k), z = gvLiveFor(k);
   if (gvView(GV.cur) && z) { b.hidden = false; b.textContent = '🎛 Схема'; b.dataset.to = 'L:' + z; }
   else if (GV.cur.startsWith('L:') && sp.length) { b.hidden = false; b.textContent = '📷 Фото'; b.dataset.to = sp[0].v.id; }
   else b.hidden = true;
 }
 function gvAuto() {
-  if (isExterior(SEC())) {
+  if (SEC().view) {
+    if (S.view !== SEC().view) { setView(SEC().view); renderCar(); }
     if (GV.cur !== 'L:car') gvShow('L:car');
     else { gvMarks(); gvModeBtn(); }
     return;
   }
   const k = gvKey(gvFocus());
   if (!k) { gvShow('over'); return; }
+  if (/^sv\d$/.test(k) && S.view !== 'salon') { setView('salon'); renderCar(); }
+  if (k === 'scr_pos' || (k === 'pos' && GV.cur === 'L:ctl')) {
+    if (GV.cur === 'over') gvShow('L:ctl');
+    else { gvMarks(); gvModeBtn(); }
+    return;
+  }
+  const live = gvLiveFor(k);
+  if (live && GV.cur === 'L:' + live) { gvMarks(); gvModeBtn(); gvFocusLive(); return; }
   const sp = gvSpots(k);
-  if (sp.length) { gvShow(sp.some((x) => x.v.id === GV.cur) ? GV.cur : sp[0].v.id); return; }
-  const z = gvLiveFor(k); gvShow(z ? 'L:' + z : 'over');
+  if (sp.length) { if (sp.some((x) => x.v.id === GV.cur)) { gvMarks(); gvModeBtn(); } else gvShow(sp[0].v.id); return; }
+  gvShow(live ? 'L:' + live : 'over');
 }
 function gvStep(d) {
   const o = GVV.map((v) => v.id).concat(GVL.map((l) => l.id)); let i = o.indexOf(GV.cur);
@@ -4413,7 +4547,7 @@ function gvList(scroll) {
       const used = new Set(); let t = hintRows(s, used), bt = '';
       if (cs.length === 1 && op.length === 1 && op[0] === s && s.chk && !run.paused) bt += '<button type="button" class="qok" data-q="ok">✓ Проверено</button>';
       if (!done && s.ff) bt += '<button type="button" class="ffb" data-gvff="1">⏩ Подождать</button>';
-      if (!done && gvKey(s)) bt += `<button type="button" class="gvwh" data-gvwh="${esc(s.id)}">👁 Показать</button>`;
+      if (!done && canLocateStep(s)) bt += `<button type="button" class="gvwh" data-gvwh="${esc(s.id)}">👁 Показать</button>`;
       if (t && /class="hr h-(gd|see|y)"/.test(t)) t += `<button type="button" class="hmore">${hshort ? 'Подробнее: где, что увидишь, зачем ▾' : 'Кратко ▴'}</button>`;
       det = `<div class="dt"><div class="stepH gvH">${t}</div><div class="gvbt">${bt}</div></div>`;
     }
@@ -4436,13 +4570,13 @@ function gvHead() {
 }
 function gvFb() { const fb = run.fb, el = $('#gvFb'); el.className = 'fb' + (fb ? ' ' + fb.type : ''); el.textContent = fb ? fb.text : ''; }
 function gvRender(force) {
-  const cs = curSteps(), f = gvFocus(), fid = f ? f.id : null;
-  const sig = [run.sec, run.i, run.fin, run.paused, run.focus, run.err, run.doneIds.size, cs.map((s) => s.id + (isDone(s) ? 1 : 0)).join(','), [...GV.exp].join(','), hshort, canBack()].join('|');
+  const cs = curSteps(), f = gvFocus(), fid = f ? f.id : null, fk = gvKey(f);
+  const sig = [run.sec, run.i, run.fin, run.paused, run.focus, run.err, run.doneIds.size, cs.map((s) => s.id + (isDone(s) ? 1 : 0)).join(','), open().map(stepTargetSignature).join(';'), [...GV.exp].join(','), hshort, canBack()].join('|');
   if (force || sig !== GV.sig) {
     GV.sig = sig;
-    const chg = run.sec !== GV.lastSec || fid !== GV.lastF;
+    const chg = run.sec !== GV.lastSec || fid !== GV.lastF || fk !== GV.lastK;
     gvList(chg); gvHead();
-    if (chg || force) { GV.lastSec = run.sec; GV.lastF = fid; gvAuto(); } else { gvMarks(); gvModeBtn(); }
+    if (chg || force) { GV.lastSec = run.sec; GV.lastF = fid; GV.lastK = fk; gvAuto(); } else { gvMarks(); gvModeBtn(); }
   }
   if (run.fbn !== GV.fbn) { GV.fbn = run.fbn; gvFb(); }
   gvUpdate();
@@ -4495,7 +4629,10 @@ function gvBind() {
   st.addEventListener('click', (e) => {
     const rv = e.target.closest('[data-rv]'); if (rv) { revTo2(+rv.dataset.rv); gvPopClose(); return; }
     if (!e.target.closest('.gv-pop')) gvPopClose();
-    const t = e.target.closest('.gv-tile, .gv-zone'); if (t) { gvShow(t.dataset.gv); return; }
+    const t = e.target.closest('.gv-tile, .gv-zone'); if (t) {
+      const z = t.dataset.zone === undefined ? null : GVOV[CAR]?.zones[+t.dataset.zone];
+      gvShow(z ? gvZoneDestination(z) : t.dataset.gv); return;
+    }
     const sp = spOf(e.target.closest('.sp')); if (sp) gvTap(sp, e);
   });
   $('#gvList').addEventListener('click', (e) => {
