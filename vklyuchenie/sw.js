@@ -1,7 +1,7 @@
 // Service worker тренажёра «Включение вагона».
 // Всё нужное кладётся в кэш при установке — дальше приложение работает без сети.
 // Когда меняешь index.html или звуки, подними VERSION — старый кэш удалится сам.
-const VERSION = 'vkl-v6';
+const VERSION = 'vkl-v7';
 const SHELL = [
   './',
   'index.html',
@@ -71,11 +71,18 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;           // чужие домены не трогаем
 
-  // Страница: сначала сеть (чтобы правки доезжали), без сети — из кэша.
-  if (req.mode === 'navigate') {
+  // Только вход в приложение обновляет HTML: открытая отдельно фотография — ресурс.
+  const appPage = url.pathname === new URL('./', location.href).pathname || url.pathname === new URL('index.html', location.href).pathname;
+  if (req.mode === 'navigate' && appPage) {
     e.respondWith(
       fetch(req)
-        .then((r) => { if (r.ok) { const c = r.clone(); caches.open(VERSION).then((x) => x.put('index.html', c)); } return r; })
+        .then(async (r) => {
+          if (r.ok && /^text\/html(?:;|$)/i.test(r.headers.get('Content-Type') || '')) {
+            const c = r.clone();
+            await caches.open(VERSION).then((x) => x.put('index.html', c)).catch(() => {});
+          }
+          return r;
+        })
         .catch(() => caches.match('index.html').then((r) => r || caches.match('./')))
     );
     return;
@@ -83,8 +90,8 @@ self.addEventListener('fetch', (e) => {
 
   // Остальное (звуки, иконки, манифест): из кэша, если нет — из сети с докладкой в кэш.
   e.respondWith(
-    caches.match(req, { ignoreSearch: true }).then((hit) => hit || fetch(req).then((r) => {
-      if (r.ok && r.status === 200) { const c = r.clone(); caches.open(VERSION).then((x) => x.put(req, c)); }
+    caches.match(req, { ignoreSearch: true }).then((hit) => hit || fetch(req).then(async (r) => {
+      if (r.ok && r.status === 200) { const c = r.clone(); await caches.open(VERSION).then((x) => x.put(req, c)).catch(() => {}); }
       return r;
     }))
   );

@@ -3147,6 +3147,7 @@ function begin() {
   closeSheet();   // окно прошлого раздела (или «о разделе» из другого режима) не должно висеть поверх нового
   run.s0 = clone(S); run.hist = [];
   Object.assign(run, { i: 0, hits: new Set(), doneIds: new Set(), err: 0, errs: [], rem: [], fin: false, t0: S.t, fb: null, paused: false, q: null, focus: null });
+  run.fbn++;
   S.ff = false;
   const sec = SEC();
   if (sec.view) setView(sec.view);
@@ -3790,7 +3791,7 @@ function setTab(t, keepScroll) {
   if (!keepScroll && mobile()) { const cab = $('#cab'), dock = $('#dock'), top = cab.getBoundingClientRect().top; if (top < dock.offsetHeight) window.scrollTo({ top: window.scrollY + top - dock.offsetHeight - 6 }); }
   render(0);
 }
-const carVisible = () => !mobile() || tab === 'car';
+const carVisible = () => GV.on ? GV.cur === 'L:car' : !mobile() || tab === 'car';
 const visible = (el) => !!el && el.getClientRects().length > 0;
 const forCar = (el) => { const o = el.closest('[data-only]'); return !o || o.dataset.only === CAR; };
 const shown = (el) => { const g = el.closest('g[display]'); return !g || g.getAttribute('display') !== 'none'; };
@@ -3940,6 +3941,16 @@ function syncSel() { $('#selSec').value = run.full ? 'all' : String(run.sec); }
 // ---------- обработчики ----------
 const held = new Map();
 function bind() {
+  const momentButton = (target) => {
+    if (!target.closest) return null;
+    const b = target.closest('.js-mom, .js-rope');
+    if (b) return b;
+    const photo = target.closest('.sp'), view = photo && gvView(GV.cur);
+    const sp = view && view.spots.find((s) => s.i === photo.dataset.sp);
+    const ctl = sp && sp.t === 'ctl' && gvCtl(sp.k);
+    return ctl && ctl.matches('.js-mom,.js-rope') ? ctl : null;
+  };
+  const release = (id) => { const k = held.get(id); if (k == null) return; held.delete(id); act(k, k === 'rope' ? 0 : false); };
   document.addEventListener('pointerdown', (e) => {
     const b = e.target.closest('.js-mom, .js-rope'); if (!b) return;
     if (e.button !== undefined && e.button > 0) return;
@@ -3947,18 +3958,24 @@ function bind() {
     const k = b.dataset.k, v = b.classList.contains('js-rope') ? 1 : true;
     if (act(k, v)) { held.set(e.pointerId, k); try { b.setPointerCapture(e.pointerId); } catch (x) {} }
   });
-  const up = (e) => { const k = held.get(e.pointerId); if (k == null) return; held.delete(e.pointerId); act(k, k === 'rope' ? 0 : false); };
+  const up = (e) => release(e.pointerId);
   document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
   document.addEventListener('keydown', (e) => {
-    const b = e.target.closest && e.target.closest('.js-mom, .js-rope');
-    if (b && (e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); act(b.dataset.k, b.classList.contains('js-rope') ? 1 : true); }
+    const b = momentButton(e.target), id = 'key:' + (e.code || e.key);
+    if ((e.key === 'Enter' || e.key === ' ') && (b || held.has(id))) {
+      e.preventDefault();
+      if (b && !e.repeat && !held.has(id)) {
+        const k = b.dataset.k, v = b.classList.contains('js-rope') ? 1 : true;
+        if (act(k, v)) held.set(id, k);
+      }
+    }
     const r = e.target.closest && e.target.closest('.js-rot');
     if (r && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); const k = r.dataset.k, n = +r.dataset.n || 2, mn = +r.dataset.min || 0; if (n === 2) act(k, e.key === 'ArrowRight'); else { const nv = clamp(S.c[k] + (e.key === 'ArrowRight' ? 1 : -1), mn, mn + 2); if (nv !== S.c[k]) act(k, nv); } }
     if (e.key === 'Escape' && !$('#sheet').hidden && !run.paused) closeSheet();
   });
   document.addEventListener('keyup', (e) => {
-    const b = e.target.closest && e.target.closest('.js-mom, .js-rope');
-    if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); act(b.dataset.k, b.classList.contains('js-rope') ? 0 : false); }
+    const id = 'key:' + (e.code || e.key);
+    if ((e.key === 'Enter' || e.key === ' ') && held.has(id)) { e.preventDefault(); release(id); }
   });
   document.addEventListener('click', (e) => {
     const t = e.target;
