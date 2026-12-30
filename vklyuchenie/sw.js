@@ -1,7 +1,7 @@
 // Service worker тренажёра «Включение вагона».
 // Всё нужное кладётся в кэш при установке — дальше приложение работает без сети.
 // При изменении ресурсов подними VERSION — старый кэш удалится после установки нового.
-const VERSION = 'vkl-v12';
+const VERSION = 'vkl-v13';
 const SHELL = [
   './',
   'index.html',
@@ -50,6 +50,9 @@ const SHELL = [
   'snd/comp_start.mp3',
   'snd/comp_loop.mp3',
   'snd/comp_stop.mp3',
+  'snd/comp1742_start.mp3',
+  'snd/comp1742_loop.mp3',
+  'snd/comp1742_stop.mp3',
   'snd/air.mp3',
   'snd/door_open.mp3',
   'snd/door_close.mp3',

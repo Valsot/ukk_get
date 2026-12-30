@@ -950,7 +950,7 @@ body.gv-on{overflow:hidden}
       <li>После проверки регулятора давления АК-11Б концевой кран закрывают обратно — иначе воздух так и будет уходить.</li>
       <li>При отключении «автоматы ВВ» и «ТП» на памятке от руки поменяны местами — тренажёр примет любой порядок.</li>
       <li>Кнопку «Авар. пуск компр.» тренажёр считает кнопкой без фиксации: компрессор работает, пока её держишь.</li>
-      <li>Звуки компрессора, воздуха, дверей и контакторов — записи с вагона ЛМ-68М. На 1741 они могут звучать иначе.</li>
+      <li>Для компрессоров используются отдельные записи с вагонов 1741 и 1742. Звуки дверей, контакторов и тормозов — предоставленные записи, общие для двух вагонов.</li>
       <li>Пульт нарисован по фото из памятки; на разных вагонах монитор и кнопки могут выглядеть по-разному. Закачка воздуха ускорена.</li>
       <li>Токоприёмник — Белова, однорычажный, как у 1742.</li>
     </ul>
@@ -1274,11 +1274,15 @@ function trans(d) {
 }
 
 // ---------- звук ----------
-const AU = { ctx: null, on: true, g: null, sg: null, noise: null, mk: null, sand: null, nb: 0, nl: 0, buf: {}, lv: {}, last: {}, cur: {}, cmp: { on: false, t: 0, last: -9e9 } };
+const AU = { ctx: null, on: true, g: null, sg: null, noise: null, mk: null, sand: null, nb: 0, nl: 0, buf: {}, lv: {}, last: {}, cur: {}, cmp: { car: null, on: false, loopAt: 0, ready: false, silent: false } };
 // Записи из депо — компрессор (пуск, работа, останов), двери, контакторы, концевой кран и отдельные тормозные записи.
 // БПН на 1741 и 1742 не гудит — его звука нет.
-const SAMPLES = ['comp_start', 'comp_loop', 'comp_stop', 'air', 'door_open', 'door_close', 'kon_on', 'kon_off', 'zatorm', 'ottorm'];
-const LOOPLEN = { comp_loop: 8.98 };            // длина петли, с (от 0,1 с записи)
+const COMPRESSORS = {
+  '1741': { start: 'comp_start', loop: 'comp_loop', stop: 'comp_stop', lead: 1.9, startVolume: 0.7, loopVolume: 0.55, stopVolume: 0.7 },
+  '1742': { start: 'comp1742_start', loop: 'comp1742_loop', stop: 'comp1742_stop', lead: 2.35, startVolume: 0.45, loopVolume: 0.35, stopVolume: 0.35 }
+};
+const SAMPLES = [...Object.values(COMPRESSORS).flatMap(p => [p.start, p.loop, p.stop]), 'air', 'door_open', 'door_close', 'kon_on', 'kon_off', 'zatorm', 'ottorm'];
+const LOOPLEN = { comp_loop: 8.98, comp1742_loop: 11.85 }; // длина петли, с (от 0,1 с записи)
 function loadSamples() {
   for (const n of SAMPLES) {
     fetch('snd/' + n + '.mp3').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
@@ -1287,29 +1291,43 @@ function loadSamples() {
 }
 // разовый звук из записи; false — записи нет (не загрузилась), тогда играет синтез.
 // gap ограничивает частоту повторов. choke глушит предыдущую запись, строка задаёт общую группу звуков.
-function sample(n, vol, gap, choke) {
+function sample(n, vol, gap, choke, rate) {
   const x = AU.on && AU.ctx, b = AU.buf[n]; if (!x || !b) return false;
   const now = x.currentTime * 1000; if (gap && now - (AU.last[n] || -9e9) < gap) return true; AU.last[n] = now;
   const key = typeof choke === 'string' ? choke : n;
   const s = x.createBufferSource(), g = x.createGain(), p = AU.cur[key];
   if (choke && p) { try { p.g.gain.setTargetAtTime(0, x.currentTime, 0.04); p.s.stop(x.currentTime + 0.25); } catch (e) {} }
-  s.buffer = b; s.playbackRate.value = 0.96 + Math.random() * 0.08; g.gain.value = vol;
+  s.buffer = b; s.playbackRate.value = rate === undefined ? 0.96 + Math.random() * 0.08 : rate; g.gain.value = vol;
   s.connect(g); g.connect(AU.sg); s.start();
   if (choke) { AU.cur[key] = { s, g }; s.onended = () => { if (AU.cur[key] && AU.cur[key].s === s) AU.cur[key] = null; }; }
   return true;
 }
-// петля из записи (компрессор, БПН): громкость плавно идёт к gain, при 0 петля затихает и останавливается
+function stopSample(key) {
+  const p = AU.cur[key]; if (!p) return;
+  delete AU.cur[key];
+  const t = AU.ctx ? AU.ctx.currentTime : 0;
+  try { p.g.gain.setTargetAtTime(0, t, 0.02); p.s.stop(t + 0.08); } catch (e) {}
+}
+function stopLoop(id) {
+  const L = AU.lv[id]; if (!L) return;
+  delete AU.lv[id];
+  const t = AU.ctx ? AU.ctx.currentTime : 0;
+  try { L.g.gain.setTargetAtTime(0, t, 0.02); L.s.stop(t + 0.08); } catch (e) {}
+}
+// Петля компрессора: громкость плавно идёт к gain; при смене записи источник создаётся заново.
 function loop(id, n, gain, tc) {
   const x = AU.ctx; let L = AU.lv[id];
-  if (!x || !AU.on || gain < 0.002 || !AU.buf[n]) {
+  if (!x) { stopLoop(id); return; }
+  if (!AU.on || gain < 0.002 || !AU.buf[n]) {
     if (L) { if (L.tg !== 0) { L.tg = 0; L.g.gain.setTargetAtTime(0, x.currentTime, 0.12); } if (!AU.on || ++L.idle > 40) { try { L.s.stop(); } catch (e) {} delete AU.lv[id]; } }
     return;
   }
+  if (L && L.name !== n) { stopLoop(id); L = null; }
   if (!L) {
     const s = x.createBufferSource(), g = x.createGain();
     s.buffer = AU.buf[n]; s.loop = true; s.loopStart = 0.1; s.loopEnd = 0.1 + LOOPLEN[n]; g.gain.value = 0;
     s.connect(g); g.connect(AU.sg); s.start(0, 0.1 + Math.random() * LOOPLEN[n] * 0.8);
-    L = AU.lv[id] = { s, g, idle: 0, tg: -1 };
+    L = AU.lv[id] = { s, g, name: n, idle: 0, tg: -1 };
   }
   L.idle = 0; if (L.tg !== gain) { L.tg = gain; L.g.gain.setTargetAtTime(gain, x.currentTime, tc || 0.12); }
 }
@@ -1377,8 +1395,46 @@ function loopNode(on, key, make) {
   if (on && x && !AU[key]) AU[key] = make(x);
   if ((!on || !x) && AU[key]) { const n = AU[key]; AU[key] = null; try { n.g.gain.setTargetAtTime(0.0001, x ? x.currentTime : 0, 0.05); setTimeout(() => n.stop(), 200); } catch (e) {} }
 }
+function stopCompressorAudio() {
+  stopSample('compressor'); stopLoop('comp'); loopNode(false, 'mk');
+}
+function resetCompressor() {
+  stopCompressorAudio();
+  Object.assign(AU.cmp, { car: null, on: false, loopAt: 0, ready: false, silent: !AU.on });
+}
+function compressor(d) {
+  const x = AU.ctx, C = AU.cmp, p = COMPRESSORS[CAR], on = !!d.mkRun;
+  if (C.car !== CAR) { resetCompressor(); C.car = CAR; }
+  if (!x || !AU.on) {
+    stopCompressorAudio(); C.on = on; C.ready = false; C.silent = !AU.on;
+    return;
+  }
+  const now = x.currentTime, ready = !!(AU.buf[p.start] && AU.buf[p.loop] && AU.buf[p.stop]);
+  // После загрузки записей или снятия mute продолжаем текущую работу без повторного пуска.
+  if (ready && !C.ready) C.loopAt = now;
+  if (C.silent) { C.on = on; C.loopAt = now; C.silent = false; }
+  if (on !== C.on) {
+    C.on = on; C.loopAt = now + p.lead;
+    if (ready) sample(on ? p.start : p.stop, on ? p.startVolume : p.stopVolume, 0, 'compressor', 1);
+  }
+  C.ready = ready;
+  if (ready) {
+    loopNode(false, 'mk');
+    loop('comp', p.loop, on && now >= C.loopAt ? p.loopVolume : 0);
+  } else {
+    loop('comp', '', 0);
+    loopNode(on, 'mk', (c) => {
+      const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+      o.type = 'sawtooth'; o.frequency.value = 47; f.type = 'lowpass'; f.frequency.value = 380; g.gain.value = 0.0001;
+      g.gain.setTargetAtTime(0.16 * p.loopVolume / 0.55, c.currentTime, 0.15);
+      o.connect(f); f.connect(g); g.connect(AU.g); o.start();
+      return { g, stop: () => o.stop() };
+    });
+  }
+}
 function sounds(d) {
-  const x = AU.on && AU.ctx; if (!x) { loopNode(false, 'mk'); loopNode(false, 'sand'); loopsOff(); return; }
+  compressor(d);
+  const x = AU.on && AU.ctx; if (!x) { loopNode(false, 'sand'); loopsOff(); return; }
   const now = S.t;
   if (d.beep && now >= AU.nb) {
     if (d.block) { tone(3100, 0.08, 'square', 0.06); AU.nb = now + 200; }
@@ -1389,18 +1445,6 @@ function sounds(d) {
     tone(2650 + Math.random() * 60, 0.09, 'triangle', 0.07); tone(1190, 0.12, 'sine', 0.05);
     AU.nl = now + 65;
   }
-  const C = AU.cmp;
-  if (AU.buf.comp_start && AU.buf.comp_loop && AU.buf.comp_stop) {
-    loopNode(false, 'mk');
-    if (d.mkRun !== C.on) { C.on = d.mkRun; C.t = now; if (now - C.last > 400) { sample(d.mkRun ? 'comp_start' : 'comp_stop', 0.7); C.last = now; } }
-    loop('comp', 'comp_loop', d.mkRun && now - C.t > 1900 ? 0.55 : 0);
-  } else loopNode(d.mkRun, 'mk', (c) => {
-    const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
-    o.type = 'sawtooth'; o.frequency.value = 47; f.type = 'lowpass'; f.frequency.value = 380; g.gain.value = 0.0001;
-    g.gain.setTargetAtTime(0.16, c.currentTime, 0.15);
-    o.connect(f); f.connect(g); g.connect(AU.g); o.start();
-    return { g, stop: () => o.stop() };
-  });
   loopNode(S.c.sand && d.pw, 'sand', (c) => {
     const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
     s.buffer = AU.noise; s.loop = true; f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 0.8; g.gain.value = 0.0001;
@@ -1411,7 +1455,7 @@ function sounds(d) {
 }
 function setSound(on) {
   AU.on = on;
-  if (!on) { loopNode(false, 'mk'); loopNode(false, 'sand'); loopsOff(); }
+  if (!on) { stopCompressorAudio(); AU.cmp.silent = true; loopNode(false, 'sand'); loopsOff(); }
   $('#bSnd').textContent = on ? '🔊 Звук' : '🔇 Без звука';
   try { localStorage.setItem('vkl_snd', on ? '1' : '0'); } catch (e) {}
 }
@@ -3227,6 +3271,7 @@ function stepForward() {
 // ⟲ — этот же раздел заново, с того состояния вагона, в котором раздел начинался
 function restartSec() {
   if (!run.s0) { start(run.sec, run.full); return; }
+  resetCompressor();
   S = clone(run.s0); moving = false; D = derive(); P = derive();
   begin();
 }
@@ -3250,6 +3295,7 @@ function begin() {
   progress(); render(0);
 }
 function start(idx, full) {
+  resetCompressor();
   run.full = full; run.sec = idx; S = fresh(); moving = false; logs.length = 0; logDirty = true;
   for (let j = 0; j < idx; j++) { const sc = SECTIONS[j]; if (sc.prep) sc.prep(); for (const st of sc.steps) if (st.auto) st.auto(); }
   if (C42() && S.tp >= 0.999) S.cap = 1;
@@ -4170,6 +4216,7 @@ function setCar(car, first) {
   try { history.replaceState(null, '', location.pathname + location.search + (C42() ? '#1742' : '')); } catch (e) {}
   document.title = `Включение вагона ${car} — тренажёр`;
   if (same) return;
+  resetCompressor();
   fillSel(); relabelCtrl(); buildCar();
   run.q = null; held.clear(); closeSheet();
   if (first) return;
