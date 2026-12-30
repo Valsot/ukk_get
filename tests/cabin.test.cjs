@@ -132,7 +132,7 @@ function emit(target, type, properties = {}) {
   return event;
 }
 
-function simulator({ mobile = true } = {}) {
+function simulator({ mobile = true, onRender = () => {} } = {}) {
   const document = makeDocument();
   const windowListeners = new Map();
   const window = {
@@ -144,7 +144,7 @@ function simulator({ mobile = true } = {}) {
   };
   const actions = [];
   const context = {
-    document, window, console, actions,
+    document, window, console, actions, onRender,
     localStorage: { getItem: () => null, setItem() {} },
     setTimeout, clearTimeout, requestAnimationFrame() {},
   };
@@ -155,7 +155,7 @@ function simulator({ mobile = true } = {}) {
     'apply = function (k, v) { actions.push([k, v]); return originalApplyForTest(k, v); };',
     'audio = function () {};',
     'snd = function () {};',
-    'render = function () {};',
+    'render = function () { onRender(document.getElementById("selSec").value); };',
     'closeSheet = function () {};',
     'gvList = function () {};',
     'gvHead = function () {};',
@@ -208,6 +208,21 @@ function photoBell() {
 }
 
 for (const car of ['1741', '1742']) {
+  test(car + ' sets the section before the first cabin render on direct entry and next', () => {
+    const values = [];
+    const { app, document } = simulator({ onRender: value => values.push(value) });
+    app.setCar(car, true);
+    document.getElementById('selSec').value = 'all';
+    app.start(1, false);
+    assert.equal(app.SEC().view, 'front');
+    assert.equal(values.at(-1), '1');
+    app.next();
+    assert.equal(app.SEC().view, 'side');
+    assert.equal(values.at(-1), '2');
+    app.start(0, true);
+    assert.equal(values.at(-1), 'all');
+  });
+
   test(car + ' opens the correct mobile wagon view throughout exterior inspection', () => {
     const { app, document } = simulator();
     app.setCar(car, true);

@@ -3181,6 +3181,7 @@ function restartSec() {
   begin();
 }
 function begin() {
+  syncSel();  // «Кабина» копирует выбранный раздел при первом render().
   closeSheet();   // окно прошлого раздела (или «о разделе» из другого режима) не должно висеть поверх нового
   run.s0 = clone(S); run.hist = [];
   Object.assign(run, { i: 0, hits: new Set(), doneIds: new Set(), err: 0, errs: [], rem: [], fin: false, t0: S.t, fb: null, paused: false, q: null, focus: null });
@@ -3227,7 +3228,6 @@ function finish() {
 function next() {
   const nx = run.sec + 1; if (nx >= SECTIONS.length) return;
   if (run.full) { run.sec = nx; begin(); } else start(nx, false);
-  syncSel();
 }
 
 // ---------- показ приборов ----------
@@ -4430,7 +4430,7 @@ function init() {
   run.mode = inspection >= 0 || m === 'free' ? 'learn' : m;
   $$('#modes button').forEach((b) => b.classList.toggle('on', b.dataset.mode === run.mode));
   if (inspection >= 0) start(inspection, false); else start(0, true);
-  syncSel(); booting = false;
+  booting = false;
   let last = performance.now();
   const frame = (now) => {
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
