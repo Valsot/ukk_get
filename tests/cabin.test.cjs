@@ -105,9 +105,9 @@ function makeDocument() {
   document.querySelector = (selector) => document.querySelectorAll(selector)[0] || null;
   document.getElementById = (id) => document.querySelector('#' + id);
   for (const id of [
-    'bOkr', 'bShow', 'secT', 'bRe', 'bBack', 'bFF', 'bSnd', 'selSec',
+    'bOkr', 'bShow', 'secT', 'bRe', 'bBack', 'bNext', 'bFF', 'bSnd', 'selSec',
     'bGv', 'gvX', 'gvPrev', 'gvNext', 'gvName', 'gvMode', 'gvBack',
-    'gvRe', 'gvAbout', 'gvSel', 'gvStage', 'gvList', 'gvFb', 'sheet', 'glpop', 'z-car',
+    'gvRe', 'gvForward', 'gvAbout', 'gvSel', 'gvStage', 'gvList', 'gvFb', 'sheet', 'sbox', 'glpop', 'z-car',
   ]) {
     const node = element();
     node.id = id;
@@ -157,6 +157,7 @@ function simulator({ mobile = true, onRender = () => {} } = {}) {
     'snd = function () {};',
     'render = function () { onRender(document.getElementById("selSec").value); };',
     'closeSheet = function () {};',
+    'sheet = function (html) { document.getElementById("sbox").innerHTML = html; };',
     'gvList = function () {};',
     'gvHead = function () {};',
     'fillSel = buildCar = function () {};',
@@ -167,6 +168,10 @@ function simulator({ mobile = true, onRender = () => {} } = {}) {
     '  get state() { return S; }, run, GV, phys, carVisible, setTab,',
     '  get tab() { return tab; }, set exterior(value) { exterior = value; },',
     '  setCar, start, next, SEC, quizPick,',
+    '  stepForward, stepBack, canForward, canBack, open, act, look, restartSec, held,',
+    '  get sections() { return SECTIONS; }, get derived() { return D; },',
+    '  resume() { run.paused = false; progress(); },',
+    '  tick(dt = 0.1) { phys(dt); D = derive(); trans(D); progress(); },',
     '  bind, gvBind, gvBuildPhoto, gvView, begin, say, gvRender',
     '};',
   ].join('\n');
@@ -354,4 +359,195 @@ test('restarting a section clears the displayed cabin feedback together with the
   assert.equal(app.run.fb, null);
   assert.equal(feedback.textContent, '');
   assert.equal(feedback.className, 'fb');
+});
+
+function enterTraining(app, car, section = 'sum') {
+  app.setCar(car, true);
+  app.start(app.sections.findIndex(s => s.id === section), true);
+  app.resume();
+}
+function advanceTo(app, id) {
+  for (let i = 0; i < 400 && !app.open().some(s => s.id === id); i++) {
+    assert.equal(app.stepForward(), true, 'reach ' + id);
+  }
+  assert.ok(app.open().some(s => s.id === id), 'found ' + id);
+  app.run.focus = id;
+}
+for (const car of ['1741', '1742']) {
+  for (const manualChecks of [false, true]) {
+    test(car + (manualChecks ? ' resumes instrument checks after skipped actions' : ' skips through every section with honest completion totals'), () => {
+      const { app, document } = simulator();
+      enterTraining(app, car);
+      let count = 0, skipped = 0, checks = 0;
+      for (let section = 0; section < app.sections.length; section++) {
+        assert.equal(app.run.sec, section);
+        while (!app.run.fin && count++ < 500) {
+          const s = app.open()[0];
+          assert.ok(s, 'unfinished section has an open step');
+          if (manualChecks && s.look && !s.auto) {
+            assert.ok(s.look.ok(app.derived), car + ' ' + s.id + ' ' + s.t);
+            app.look(s.look.tg[0]);
+            assert.ok(app.run.doneIds.has(s.id));
+            checks++;
+          } else {
+            assert.equal(app.stepForward(), true, s.id);
+            assert.ok(app.run.skipped.has(s.id));
+            skipped++;
+          }
+          app.tick();
+        }
+        assert.ok(app.run.fin, 'section terminates');
+        assert.equal(app.run.err, 0);
+        assert.equal(app.run.rem.length, 0, 'skip does not penalize manual timing');
+        if (section < app.sections.length - 1) { app.next(); app.resume(); }
+      }
+      assert.equal(app.run.res.reduce((n, r) => n + r.skipped.length, 0), skipped);
+      assert.match(document.getElementById('sbox').innerHTML, new RegExp('Пропущено пунктов ' + skipped));
+      assert.doesNotMatch(document.getElementById('sbox').innerHTML, /Всё по порядку пройдено/);
+      if (manualChecks) assert.ok(checks > 10);
+    });
+  }
+  test(car + ' skipping a selected door check closes partially tested doors and preserves other items', () => {
+    const { app } = simulator();
+    enterTraining(app, car, car === '1741' ? 'nvaux' : 'v42');
+    const id = car === '1741' ? 'c12' : 'k33';
+    advanceTo(app, id);
+    app.state.c.door1 = app.state.c.door4 = true;
+    const other = app.open().map(s => s.id).filter(k => k !== id);
+    const skipped = app.run.skipped.size;
+    app.stepForward();
+    assert.ok(app.run.skipped.has(id));
+    assert.equal(app.run.skipped.size, skipped + 1);
+    for (const k of other) assert.ok(!app.run.skipped.has(k));
+    for (let i = 1; i <= 4; i++) assert.equal(app.state.c['door' + i], false);
+    app.stepBack();
+    assert.ok(!app.run.skipped.has(id));
+    assert.ok(app.open().some(s => s.id === id));
+  });
+  test(car + ' skip settles the pantograph and pressure while back restores the wagon', () => {
+    const { app } = simulator();
+    enterTraining(app, car, car === '1741' ? 'vvaux' : 'v42');
+    advanceTo(app, car === '1741' ? 'b1' : 'k9');
+    const before = JSON.stringify(app.state);
+    app.state.c.rope = 1; app.state.tpLower = true; app.held.set(7, 'rope');
+    app.stepForward();
+    assert.equal(app.state.tp, 1);
+    assert.equal(app.state.c.rope, 0);
+    assert.equal(app.state.tpLower, false);
+    assert.equal(app.held.size, 0);
+    app.tick();
+    assert.equal(app.state.tp, 1);
+    app.stepBack();
+    assert.equal(JSON.stringify(app.state), before);
+    app.stepForward();
+    advanceTo(app, car === '1741' ? 'b11' : 'k15b');
+    app.stepForward();
+    assert.equal(app.state.vd, 6);
+    assert.equal(app.state.nd, 3);
+    assert.equal(app.state.ak, true);
+    assert.equal(app.state.akStart, true);
+    assert.ok(app.derived.mkRun);
+  });
+  for (const control of ['rope', 'antiyuz']) {
+    test(car + ' back releases historical ' + control + ' after a manual hold, release and skip', () => {
+      const { app } = simulator();
+      const rope = control === 'rope';
+      const section = rope ? (car === '1741' ? 'vvaux' : 'v42') : (car === '1741' ? 'upr' : 'c42');
+      const id = rope ? (car === '1741' ? 'b1' : 'k9') : (car === '1741' ? 'dt4a' : 'u5');
+      enterTraining(app, car, section);
+      advanceTo(app, id);
+      if (!app.state.c.key) assert.equal(app.act('pedal', true), true);
+      assert.equal(app.act(control, rope ? 1 : true), true);
+      app.held.set(7, control);
+      for (let i = 0; i < 30 && !app.run.doneIds.has(id); i++) app.tick();
+      assert.ok(app.run.doneIds.has(id), 'manual hold completes its step');
+      assert.ok(app.run.hist.at(-1).S.c[control], 'history was captured while held');
+      assert.equal(app.act(control, rope ? 0 : false), true);
+      app.held.clear();
+      const controls = JSON.stringify(app.state.c), done = [...app.run.doneIds], skipped = [...app.run.skipped];
+      const historyLength = app.run.hist.length;
+      assert.equal(app.stepForward(), true);
+      // Another finger may still hold a control when Back is tapped.
+      assert.equal(app.act('zvonok', true), true);
+      app.held.set(8, 'zvonok');
+      app.stepBack();
+      assert.equal(app.held.size, 0);
+      assert.equal(JSON.stringify(app.state.c), controls, 'stable controls, including the safety pedal, are preserved');
+      assert.deepEqual([...app.run.doneIds], done);
+      assert.deepEqual([...app.run.skipped], skipped);
+      assert.equal(app.run.hist.length, historyLength, 'release does not create progress');
+      assert.equal(app.run.err, 0);
+      if (rope) {
+        app.state.tpLower = true;
+        app.phys(1); app.phys(1);
+        assert.equal(app.state.tp, 0, 'lowered pantograph does not rise from a restored stale hold');
+      }
+    });
+  }
+  test(car + ' skip is reversible and unavailable outside active training', () => {
+    const { app } = simulator();
+    enterTraining(app, car, 'lob');
+    const first = app.open()[0].id;
+    app.stepForward(); app.stepBack();
+    assert.equal(app.run.skipped.size, 0);
+    assert.equal(app.open()[0].id, first);
+    app.stepForward(); app.restartSec(); app.resume();
+    assert.equal(app.run.skipped.size, 0);
+    for (const mode of ['exam', 'free']) {
+      app.run.mode = mode;
+      const before = JSON.stringify(app.state);
+      assert.equal(app.canForward(), false);
+      assert.equal(app.stepForward(), false);
+      assert.equal(JSON.stringify(app.state), before);
+      assert.equal(app.run.skipped.size, 0);
+    }
+    app.run.mode = 'learn'; app.run.paused = true;
+    assert.equal(app.stepForward(), false);
+    app.resume();
+    while (!app.run.fin) assert.equal(app.stepForward(), true);
+    assert.equal(app.stepForward(), false);
+    assert.ok(app.canBack());
+  });
+}
+test('back cancels a historical microphone hold without completing its check', () => {
+  const { app } = simulator();
+  enterTraining(app, '1741', 'nvaux');
+  advanceTo(app, 'c19'); app.stepForward();
+  app.act('mic', true); app.tick(1.3); app.act('mic', false);
+  app.act('mic', true); app.tick(1.6);
+  assert.equal(app.state.mic.st, 3);
+  app.act('sfary', true); app.act('sfary', false);
+  assert.equal(app.run.hist.at(-1).S.mic.st, 3);
+  assert.ok(!app.run.hist.at(-1).S.fl.micOk);
+  const done = [...app.run.doneIds];
+  app.run.focus = 'c2'; app.stepForward(); app.stepBack();
+  assert.equal(app.state.c.mic, false);
+  assert.equal(app.state.mic.st, 2);
+  assert.ok(!app.state.fl.micOk);
+  assert.deepEqual([...app.run.doneIds], done);
+  app.tick(2);
+  assert.ok(!app.run.doneIds.has('c20'), 'restoring a held microphone does not count as a new release');
+  assert.ok(!app.state.fl.micOk);
+});
+test('1742 AVDU stay enabled on the next physics frame after a skipped raise or direct entry', () => {
+  for (const direct of [false, true]) {
+    const { app } = simulator();
+    enterTraining(app, '1742', direct ? 'vyezd' : 'pusk42');
+    if (!direct) { advanceTo(app, 'u16a'); app.stepForward(); app.run.focus = 'u16b'; app.stepForward(); }
+    app.tick();
+    assert.equal(app.state.avdu[0], true);
+    assert.equal(app.state.avdu[1], true);
+    assert.ok(app.state.cap >= 0.6);
+  }
+});
+test('both forward buttons trigger a single skip through their actual click handlers', () => {
+  for (const id of ['bNext', 'gvForward']) {
+    const { app, document } = simulator();
+    enterTraining(app, '1741', 'lob');
+    app.bind(); app.gvBind();
+    const first = app.open()[0].id;
+    emit(document.getElementById(id), 'click');
+    assert.ok(app.run.skipped.has(first));
+    assert.equal(app.run.skipped.size, 1);
+  }
 });

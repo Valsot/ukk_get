@@ -198,8 +198,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .infs.on{color:#7dff9e;text-shadow:0 0 6px rgba(125,255,158,.45)}
 .infb{display:flex;gap:6px;align-items:center}
 .infb .pb{width:36px;height:36px;font-size:11px}
-.mic{display:flex;flex-direction:column;align-items:center;gap:3px}
-.mic .pb{width:46px;height:46px}
+/* Подпись микрофона меняется во время удержания. Место под неё зарезервировано. */
+.mic{display:flex;flex:0 0 100px;width:100px;flex-direction:column;align-items:center;gap:3px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.mic .pb{width:46px;height:46px;touch-action:none}
+.mic .pb.pressed,.mic .pb.on{transform:none}
+.sp[data-sp="mic"]{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 
 /* ---------- контроллер ---------- */
 .ctlw{display:grid;grid-template-columns:minmax(124px,150px) 1fr;gap:10px;align-items:start}
@@ -471,6 +474,21 @@ body.gv-on{overflow:hidden}
 .st .tx em{font-style:normal;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;background:var(--warnbg);color:var(--warn);margin-left:4px}
 .st.done{opacity:.62}
 .st.done .mk{background:var(--okbg);color:var(--ok)}
+.st.skipped .mk{background:var(--chip);color:var(--muted)}
+.st.skipped small{font-size:12px;color:var(--muted)}
+@media (max-width:599px){
+  .crow{flex-wrap:wrap}
+  .crow .secT{flex-basis:100%}
+  .crow .prog{margin-right:auto}
+  .gv-top{display:grid;grid-template-columns:auto minmax(0,1fr) repeat(3,auto)}
+  #gvX{grid-area:1/1}
+  #gvSel{grid-area:1/2/2/-1}
+  #gvAbout{grid-area:2/1}
+  #gvE{grid-area:2/2}
+  #gvBack{grid-area:2/3}
+  #gvForward{grid-area:2/4}
+  #gvRe{grid-area:2/5}
+}
 .st.open{background:var(--card);border-color:var(--line)}
 .st.open .mk{background:var(--ink);color:var(--bg)}
 .st.opt .tx{font-style:italic}
@@ -523,7 +541,7 @@ body.gv-on{overflow:hidden}
 
 <div class="dock pad" id="dock">
   <div class="card" id="card">
-    <div class="crow"><button type="button" class="secT" id="secT" aria-label="О разделе"></button><span class="prog" id="prog"></span><span class="errc" id="errc" title="Ошибки">0</span><button class="minib" id="bBack" aria-label="Шаг назад" title="Вернуться на шаг назад">↶ Назад</button><button class="minib" id="bShow" aria-label="Показать, где это">Где?</button><button class="minib" id="bRe" aria-label="Начать раздел заново">⟲</button></div>
+    <div class="crow"><button type="button" class="secT" id="secT" aria-label="О разделе"></button><span class="prog" id="prog"></span><span class="errc" id="errc" title="Ошибки">0</span><button class="minib" id="bBack" aria-label="Шаг назад" title="Вернуться на шаг назад">↶ Назад</button><button type="button" class="minib" id="bNext" aria-label="Дальше — пропустить текущий пункт" title="Пропустить текущий пункт и подготовить вагон к следующему" hidden>Дальше →</button><button class="minib" id="bShow" aria-label="Показать, где это">Где?</button><button class="minib" id="bRe" aria-label="Начать раздел заново">⟲</button></div>
     <div class="stepT" id="stepT"></div>
     <div class="stepH" id="stepH"></div>
     <div class="chk" id="chk"></div>
@@ -909,6 +927,7 @@ body.gv-on{overflow:hidden}
       <li>Подсказка мешает на телефоне — нажми «Кратко ▴» под ней: останется только «Как». «Подробнее» вернёт всё.</li>
       <li>Нажми на лампу или прибор — тренажёр скажет, что он сейчас показывает.</li>
       <li>Звуки воздуха разные: вагон затормозился — короткое низкое «пш» со стуком, растормозился — долгое «пшшшш».</li>
+      <li>В «Обучении» кнопка <b>Дальше →</b> пропускает текущий пункт и устанавливает нужное состояние вагона. В списке с произвольным порядком пропускается выбранный пункт. Пропуски отмечаются отдельно. Для перехода к целому разделу выбери его в верхнем меню.</li>
       <li><b>↶ Назад</b> (в «Обучении») — вернуться на шаг назад: вагон станет таким, каким был перед последним сделанным шагом. Можно хоть до начала раздела. <b>⟲</b> — этот же раздел заново, с того места, где он начался.</li>
       <li>Сумка, внешний осмотр, кабина, салон и выезд «2 звонка — 3 рывка» у 1741 и 1742 одинаковые. Различаются только включение и проверка цепей — у каждого вагона по своей памятке.</li>
       <li>В разделе «Вагон» выбери «Осмотр» и нажми на изображение, чтобы увеличить его. Виды вагонов 1741 и 1742 воссозданы по фотографиям, токоприёмник Белова — по фото и снимкам модели ТПБ00. Размеры деталей показаны приблизительно. Кнопки «Опущен» и «Поднят» меняют только рисунок. Движение токоприёмника, работу дверей и огней смотри на «Схеме».</li>
@@ -965,6 +984,7 @@ body.gv-on{overflow:hidden}
     <button type="button" class="gv-b" id="gvAbout" aria-label="О разделе" hidden>ⓘ</button>
     <span class="gv-e" id="gvE"></span>
     <button type="button" class="gv-b" id="gvBack" aria-label="Шаг назад" title="Вернуться на шаг назад">↶</button>
+    <button type="button" class="gv-b" id="gvForward" aria-label="Дальше — пропустить текущий пункт" title="Пропустить текущий пункт и подготовить вагон к следующему" hidden>Дальше →</button>
     <button type="button" class="gv-b" id="gvRe" aria-label="Раздел заново" title="Этот раздел заново">⟲</button>
   </div>
   <div class="gv-main">
@@ -1224,7 +1244,7 @@ function trans(d) {
   if (!P) { P = d; return; }
   const c42 = C42();
   if (d.shoes !== P.shoes) { log(c42 ? (d.shoes ? 'Сработал рельсовый тормоз (РТ)' : 'Рельсовый тормоз отключился') : d.shoes ? 'Башмаки упали' : 'Башмаки поднялись'); snd(d.shoes ? 'thud' : 'clack'); }
-  if (d.air !== P.air && d.pw && P.pw && S.vd > 1.5) { snd(d.air ? 'airIn' : 'airOut'); S.airT = S.t; log(d.air ? 'Пш! — затормозился: воздух вошёл в тормозные цилиндры' + (c42 ? '' : ', лампы ТЦ горят') : 'Пшшшш — растормозился: воздух вышел из тормозных цилиндров' + (c42 ? '' : ', лампы ТЦ погасли')); }
+  if (d.air !== P.air && d.pw && P.pw && S.vd > 1.5) { snd(d.air ? 'airIn' : 'brakeOut'); S.airT = S.t; log(d.air ? 'Пш! — затормозился: воздух вошёл в тормозные цилиндры' + (c42 ? '' : ', лампы ТЦ горят') : 'Пшшшш — растормозился: воздух вышел из тормозных цилиндров' + (c42 ? '' : ', лампы ТЦ погасли')); }
   if (d.mkRun !== P.mkRun) {
     const ak = C42() ? 'регулятор давления' : 'АК-11Б';
     if (d.mkRun && !S.c.avpusk && S.c.komp && P.pw && S.vd > 1) { log('ВД ' + fx(S.vd) + ' — ' + ak + ' включил МК'); if (S.c.cock === 'half') { S.akStart = true; S.ff = false; } }
@@ -1255,9 +1275,9 @@ function trans(d) {
 
 // ---------- звук ----------
 const AU = { ctx: null, on: true, g: null, sg: null, noise: null, mk: null, sand: null, nb: 0, nl: 0, buf: {}, lv: {}, last: {}, cur: {}, cmp: { on: false, t: 0, last: -9e9 } };
-// Записи из депо — те же, что в тренажёре ЛМ-68М: компрессор (пуск, работа, останов), воздух, двери, контакторы.
+// Записи из депо — компрессор (пуск, работа, останов), двери, контакторы, концевой кран и отдельные тормозные записи.
 // БПН на 1741 и 1742 не гудит — его звука нет.
-const SAMPLES = ['comp_start', 'comp_loop', 'comp_stop', 'air', 'door_open', 'door_close', 'kon_on', 'kon_off'];
+const SAMPLES = ['comp_start', 'comp_loop', 'comp_stop', 'air', 'door_open', 'door_close', 'kon_on', 'kon_off', 'zatorm', 'ottorm'];
 const LOOPLEN = { comp_loop: 8.98 };            // длина петли, с (от 0,1 с записи)
 function loadSamples() {
   for (const n of SAMPLES) {
@@ -1266,15 +1286,16 @@ function loadSamples() {
   }
 }
 // разовый звук из записи; false — записи нет (не загрузилась), тогда играет синтез.
-// gap — не чаще раза в gap мс; choke — новый звук глушит недоигранный прежний (воздух: клапан переключился снова)
+// gap ограничивает частоту повторов. choke глушит предыдущую запись, строка задаёт общую группу звуков.
 function sample(n, vol, gap, choke) {
   const x = AU.on && AU.ctx, b = AU.buf[n]; if (!x || !b) return false;
   const now = x.currentTime * 1000; if (gap && now - (AU.last[n] || -9e9) < gap) return true; AU.last[n] = now;
-  const s = x.createBufferSource(), g = x.createGain(), p = AU.cur[n];
+  const key = typeof choke === 'string' ? choke : n;
+  const s = x.createBufferSource(), g = x.createGain(), p = AU.cur[key];
   if (choke && p) { try { p.g.gain.setTargetAtTime(0, x.currentTime, 0.04); p.s.stop(x.currentTime + 0.25); } catch (e) {} }
   s.buffer = b; s.playbackRate.value = 0.96 + Math.random() * 0.08; g.gain.value = vol;
   s.connect(g); g.connect(AU.sg); s.start();
-  if (choke) { AU.cur[n] = { s, g }; s.onended = () => { if (AU.cur[n] && AU.cur[n].s === s) AU.cur[n] = null; }; }
+  if (choke) { AU.cur[key] = { s, g }; s.onended = () => { if (AU.cur[key] && AU.cur[key].s === s) AU.cur[key] = null; }; }
   return true;
 }
 // петля из записи (компрессор, БПН): громкость плавно идёт к gain, при 0 петля затихает и останавливается
@@ -1324,10 +1345,10 @@ function hiss(dur, f, q, vol, at) {
   s.connect(fl); fl.connect(g); g.connect(AU.g); s.start(t); s.stop(t + dur + 0.05);
 }
 // событие → [запись, громкость, не чаще чем раз в N мс, глушить прежний]
-const REC = { airOut: ['air', 0.85, 150, true], doorOpen: ['door_open', 0.8, 250], doorClose: ['door_close', 0.8, 250],
+const REC = { airOut: ['air', 0.85, 150, true], airIn: ['zatorm', 0.85, 150, 'brake'], brakeOut: ['ottorm', 0.85, 150, 'brake'],
+  doorOpen: ['door_open', 0.8, 250], doorClose: ['door_close', 0.8, 250],
   konOn: ['kon_on', 0.75, 60], konOff: ['kon_off', 0.75, 60], wire: ['kon_on', 0.5, 300] };
-// воздух вошёл в тормозные цилиндры (вагон затормозился): короткое низкое «пш» и глухой стук колодок.
-// Растормозился — долгое «пшшшш» (запись целиком). Звуки разные, чтобы не путать (замечание мастера).
+// Если запись затормаживания ещё не загрузилась, используем прежний звук наполнения цилиндров.
 function airIn() {
   const x = AU.ctx, b = AU.buf.air, t = x.currentTime;
   tone(68, 0.24, 'sine', 0.4); hiss(0.09, 320, 1, 0.22);
@@ -1338,13 +1359,14 @@ function airIn() {
 }
 function snd(n) {
   const x = AU.on && AU.ctx; if (!x) return;
-  if (n === 'airIn') { airIn(); return; }
   const r = REC[n]; if (r && sample(r[0], r[1], r[2], r[3])) return;
+  if (n === 'airIn') { airIn(); return; }
+  if (n === 'brakeOut' && sample('air', 0.85, 150, 'brake')) return;
   const t = x.currentTime;
   if (n === 'click') tone(2000, 0.025, 'square', 0.04);
   else if (n === 'thud') { tone(62, 0.28, 'sine', 0.5); hiss(0.14, 260, 1, 0.3); }
   else if (n === 'clack' || n === 'konOn' || n === 'konOff') { tone(150, 0.07, 'square', 0.1); hiss(0.05, 1800, 2, 0.1); }
-  else if (n === 'airOut') hiss(1.3, 3600, 0.6, 0.32);
+  else if (n === 'airOut' || n === 'brakeOut') hiss(1.3, 3600, 0.6, 0.32);
   else if (n === 'err') { tone(230, 0.15, 'sawtooth', 0.1); tone(175, 0.2, 'sawtooth', 0.09, t + 0.12); }
   else if (n === 'ding') { tone(1568, 0.6, 'sine', 0.18); tone(2093, 0.45, 'sine', 0.08); }
   else if (n === 'doorOpen' || n === 'doorClose') { hiss(0.6, 700, 1.2, 0.16); tone(95, 0.5, 'sawtooth', 0.04); }
@@ -1395,12 +1417,14 @@ function setSound(on) {
 }
 
 // ---------- разделы и шаги памятки ----------
-const ev = (k, v) => (e) => e.k === k && (v === undefined || e.v === v);
+// Ожидаемое действие также задаёт состояние после пропуска шага в обучении.
+const withAction = (k, v, test) => Object.assign(test, { action: { k, v } });
+const ev = (k, v) => withAction(k, v, (e) => e.k === k && (v === undefined || e.v === v));
 const isDoor = (e) => /^door\d$/.test(e.k);
 const lower = (e) => (e.k === 'tpdown' && e.v === true) || (e.k === 'rope' && e.v === -1);
-const toward = (t) => (e) => e.k === 'pos' && Math.abs(e.v - t) < Math.abs(S.c.pos - t);
-const posIs = (v) => (e) => e.k === 'pos' && e.v === v;
-const revTo = (v) => (e) => (e.k === 'rev' && e.v === v ? (D.reg ? true : 'Реверсор не включится: нажми педаль безопасности и поверни ключ управления.') : false);
+const toward = (t) => withAction('pos', t, (e) => e.k === 'pos' && Math.abs(e.v - t) < Math.abs(S.c.pos - t));
+const posIs = (v) => ev('pos', v);
+const revTo = (v) => withAction('rev', v, (e) => (e.k === 'rev' && e.v === v ? (D.reg ? true : 'Реверсор не включится: нажми педаль безопасности и поверни ключ управления.') : false));
 const offOk = (k, v) => (k in ROT3 ? Math.abs(v - ROT3[k]) < Math.abs(S.c[k] - ROT3[k]) : v === false);
 const LIGHTS = ['zerk', 'cabl', 'gab', 'avar', 'sfary', 'fary', 'povor', 'zvonok', 'wiper', 'washer', 'vent', 'upzerk', 'nv_salon', 'nv_sekop', 'nv_tis', 'inf_up', 'inf_dn', 'inf_ok', 'mic', 'inf_pwr'];
 const PULT_OFF = { komp: false, otsal: 0, otkab: 0, zerk: false, avtohod: false, zpost: false, dooroff: false, obest: false, gab: false, cabl: false, fary: 0, povor: 1, avar: false, wiper: false, vent: false };
@@ -1415,7 +1439,7 @@ const SECTIONS_1741 = [
   secSum(), secLob(), secPrav(), secTel(), secZad(), secLev(), secKab(),
   { id: 'vkl', no: '4.1', title: 'Включение вагона и проверка АБ', short: '4.1 Включение, проверка АБ', steps: [
     { id: 'a1', t: 'ВКЛ рубильник АБ', h: 'Шкаф ВВ, рукоятка вверх. Контакты замыкаются, АБ (24 В) подключается к вагону — начинается загрузка монитора.', w: 'ab', exp: ev('ab', true), done: () => S.c.ab, auto() { S.c.ab = true; S.mon = 'main'; }, res: 'АБ подключена — монитор загружается' },
-    { id: 'a2', wait: true, t: 'Дождаться загрузки монитора', h: 'Загружен — на экране главная страница: спидометр и четыре прибора.', w: 'mon', done: () => S.mon !== 'off' && S.mon !== 'boot', res: 'Монитор загрузился' },
+    { id: 'a2', wait: true, t: 'Дождаться загрузки монитора', h: 'Загружен — на экране главная страница: спидометр и четыре прибора.', w: 'mon', done: () => S.mon !== 'off' && S.mon !== 'boot', auto() { S.mon = 'main'; S.bootT = S.t - CARS[CAR].boot; }, res: 'Монитор загрузился' },
     { id: 'a3', t: 'Монитор: «Диагностика» → «Аналоговые сигналы»', h: 'Здесь проверяют работу АБ: «Напряжение АБ», «Ток АБ», «Ток БПН».', w: 'nav_analog', done: () => S.mon === 'analog', auto() { S.mon = 'analog'; S.fl.monMain = false; }, res: 'Открыты аналоговые сигналы' },
     { id: 'a4', t: 'Вольтметр «Напряжение АБ» — не меньше 22 В', h: 'Нажми на прибор. АБ даёт 24 В, на вольтметре меньше — напряжение «теряется в пути». «Ток АБ» больше 0 — ток берут мелкие приборы, «Ток БПН» = 0.', w: 'U_AB', look: { tg: ['U_AB'], ok: (d) => d.uAB >= 22 && !S.c.nvc, say: 'норма, не меньше 22 В', not: 'нужно не меньше 22 В' } },
     { id: 'a5', t: 'ВКЛ тумблер «НВЦ» на пульте — вправо', h: 'Цепь управления ещё не включена, поэтому башмаки падают и система пищит — АБ разряжается. Башмаки — самые мощные потребители, так АБ и проверяют под нагрузкой.', w: 'nvc', exp: ev('nvc', true), done: () => S.c.nvc, auto() { S.c.nvc = true; S.loadT = S.t - 6000; }, res: 'Башмаки упали, система пищит — АБ под нагрузкой' },
@@ -1435,7 +1459,7 @@ const SECTIONS_1741 = [
     { id: 'b8', t: 'ВКЛ тумблер «Компрессор» — вправо', h: 'Пошла закачка. Стрелки НД и ВД пошли вверх — значит, редукционный клапан работает: он распределяет воздух в резервуары НД и ВД.', w: 'komp', exp: ev('komp', true), done: () => S.c.komp, auto() { S.c.komp = true; } },
     { id: 'b9', ff: true, t: 'Регулятор давления, 1: на 8 кгс/см² компрессор отключается сам', w: 'vd', look: { tg: ['vd'], ok: () => !!S.fl.ak8, say: 'на 8 компрессор отключился сам — верно', not: 'компрессор ещё качает — жди 8' }, auto() { S.vd = 8; S.nd = 3; S.ak = false; S.mkSim = 232; S.fl.ak8 = true; }, res: 'На 8 АК-11Б отключил МК' },
     { id: 'b10', t: 'Приоткрыть концевой кран — давление падает', w: 'cock', exp: ev('cock', 'half'), done: () => S.c.cock === 'half' || S.akStart },
-    { id: 'b11', ff: true, t: 'Регулятор давления, 2: на 6 кгс/см² компрессор включается сам', w: 'vd', look: { tg: ['vd'], ok: () => S.akStart, say: 'на 6 компрессор включился сам — регулятор работает', not: 'компрессор ещё стоит — жди 6' }, auto() { S.akStart = true; }, res: 'На 6 АК-11Б включил МК — регулятор работает' },
+    { id: 'b11', ff: true, t: 'Регулятор давления, 2: на 6 кгс/см² компрессор включается сам', w: 'vd', look: { tg: ['vd'], ok: () => S.akStart, say: 'на 6 компрессор включился сам — регулятор работает', not: 'компрессор ещё стоит — жди 6' }, auto() { S.vd = 6; S.nd = 3; S.ak = true; S.akStart = true; }, res: 'На 6 АК-11Б включил МК — регулятор работает' },
     { id: 'b12', badge: 'по смыслу', t: 'Закрыть концевой кран', h: 'Регулятор работает — кран закрываем, МК докачает до 8 и отключится.', w: 'cock', exp: ev('cock', 'closed'), done: () => S.c.cock === 'closed', auto() { S.c.cock = 'closed'; S.vd = 8; S.nd = 3; S.ak = false; } },
     { id: 'b13', g: 'hb', t: 'ВКЛ автомат «Отопл. 1» (шкаф ВВ)', w: 'brk_os1', exp: ev('brk_os1', true), done: () => S.c.brk_os1, auto() { S.c.brk_os1 = true; } },
     { id: 'b14', g: 'hb', t: 'ВКЛ автомат «Отопл. 2»', w: 'brk_os2', exp: ev('brk_os2', true), done: () => S.c.brk_os2, auto() { S.c.brk_os2 = true; } },
@@ -1457,7 +1481,7 @@ const SECTIONS_1741 = [
     { id: 'c9', g: 'nv', t: 'Звонок', w: 'zvonok', done: () => !!S.fl.zvonok, auto() { S.fl.zvonok = true; } },
     { id: 'c10', g: 'nv', t: 'Стеклоочиститель', w: 'wiper', done: () => !!S.fl.wiper, auto() { S.fl.wiper = true; } },
     { id: 'c11', g: 'nv', t: 'Стеклоомыватель', w: 'washer', done: () => !!S.fl.washer, auto() { S.fl.washer = true; } },
-    { id: 'c12', g: 'nv', t: 'Двери и их сигнальные лампы — открыть и закрыть', w: 'door1', done: () => S.fl.o1 && S.fl.o2 && S.fl.o3 && S.fl.o4 && !(S.c.door1 || S.c.door2 || S.c.door3 || S.c.door4), auto() { S.fl.o1 = S.fl.o2 = S.fl.o3 = S.fl.o4 = true; } },
+    { id: 'c12', g: 'nv', t: 'Двери и их сигнальные лампы — открыть и закрыть', w: 'door1', done: () => S.fl.o1 && S.fl.o2 && S.fl.o3 && S.fl.o4 && !(S.c.door1 || S.c.door2 || S.c.door3 || S.c.door4), auto() { S.fl.o1 = S.fl.o2 = S.fl.o3 = S.fl.o4 = true; S.c.door1 = S.c.door2 = S.c.door3 = S.c.door4 = false; } },
     { id: 'c15', g: 'nv', t: 'Монитор — на главную страницу', w: 'nav_main', done: () => S.mon === 'main' && !!S.fl.monMain, auto() { S.mon = 'main'; S.fl.monMain = true; } },
     { id: 'c16', g: 'nv', t: 'СЭКОП — валидаторы (шкаф ВВ)', w: 'nv_sekop', done: () => !!S.fl.nv_sekop, auto() { S.c.nv_sekop = true; S.fl.nv_sekop = true; } },
     { id: 'c17', g: 'nv', t: 'Освещение салона (шкаф ВВ)', w: 'nv_salon', done: () => !!S.fl.nv_salon, auto() { S.c.nv_salon = true; S.fl.nv_salon = true; } },
@@ -1478,13 +1502,13 @@ const SECTIONS_1741 = [
     { id: 'd10', t: 'Реверсор — «0»', w: 'rev', exp: revTo(0) },
     { id: 'd11', t: 'Реверсор — «вперёд»', w: 'rev', exp: revTo(1), auto() { S.c.rev = 1; } },
     T(1), MP(-1, 'dt1', 'Т1', true), T(2), MP(-2, 'dt2', 'Т2'), T(3), MP(-3, 'dt3', 'Т3'), T(4), MP(-4, 'dt4', 'Т4'),
-    { id: 'dt4a', t: 'На Т4 — кнопка «Антиюз»: лампы ТЦ гаснут', w: 'antiyuz', exp: (e) => e.k === 'antiyuz' && e.v === true && S.c.pos === -4 },
+    { id: 'dt4a', t: 'На Т4 — кнопка «Антиюз»: лампы ТЦ гаснут', w: 'antiyuz', exp: withAction('antiyuz', true, (e) => e.k === 'antiyuz' && e.v === true && S.c.pos === -4) },
     T(5), MP(-5, 'dt5', 'Т5'), T(6), MP(-6, 'dt6', 'Т6'), T(7), MP(-7, 'dt7', 'Т7'),
     { id: 'dt8', t: 'Т7+ — сами падают башмаки, звенит звонок', w: 'pos', exp: posIs(-8) }, MP(-8, 'dt8', 'Т7+'),
     { id: 'd0', t: 'Контроллер — на «0»', w: 'pos', exp: toward(0), done: () => S.c.pos === 0 },
     { id: 'd0d', t: 'Закрыть двери, если открыты', w: 'doorsclose', done: () => !(S.c.door1 || S.c.door2 || S.c.door3 || S.c.door4), auto() { S.c.door1 = S.c.door2 = S.c.door3 = S.c.door4 = false; } },
     X(1), MP(1, 'dx1', 'Х1', true), X(2), MP(2, 'dx2', 'Х2'), X(3), MP(3, 'dx3', 'Х3'), X(4), MP(4, 'dx4', 'Х4'),
-    { id: 'dx4a', t: 'На Х4 — кнопка «Мех. тормоз»: лампы ТЦ загораются, пшшш', w: 'mech', exp: (e) => e.k === 'mech' && e.v === true && S.c.pos === 4 },
+    { id: 'dx4a', t: 'На Х4 — кнопка «Мех. тормоз»: лампы ТЦ загораются, пшшш', w: 'mech', exp: withAction('mech', true, (e) => e.k === 'mech' && e.v === true && S.c.pos === 4) },
     X(5), MP(5, 'dx5', 'Х5'), X(6), MP(6, 'dx6', 'Х6'), X(7), MP(7, 'dx7', 'Х7'),
     { id: 'dr0', t: 'Вернуть контроллер на «0»', w: 'pos', exp: toward(0), done: () => S.c.pos === 0 },
     { id: 'dr1', t: '…→ «Т1»', w: 'pos', exp: posIs(-1) },
@@ -1945,7 +1969,7 @@ const SECTIONS_1742 = [
     outro: 'П. 3 «Кнопка „Диагностика“» — только у вагонов с ЭПРО, у Чергоса её нет.',
     steps: [
       { id: 'k1', no: 1, t: 'Включить разъединитель АБ', h: 'Шкаф ВВ, рукоятка вверх. Загорается «БПН авария», монитор начинает загрузку.', w: 'ab', exp: ev('ab', true), done: () => S.c.ab, auto() { S.c.ab = true; S.mon = 'main'; }, res: 'АБ подключена: горит «БПН авария», монитор загружается' },
-      { id: 'k2', no: 2, wait: true, t: 'Дождаться загрузки главного монитора', h: 'Пингвины, потом синий экран «ЧЕРГОС», потом главный экран.', w: 'mon', done: () => S.mon !== 'off' && S.mon !== 'boot', res: 'Монитор загрузился' },
+      { id: 'k2', no: 2, wait: true, t: 'Дождаться загрузки главного монитора', h: 'Пингвины, потом синий экран «ЧЕРГОС», потом главный экран.', w: 'mon', done: () => S.mon !== 'off' && S.mon !== 'boot', auto() { S.mon = 'main'; S.bootT = S.t - CARS[CAR].boot; }, res: 'Монитор загрузился' },
       { id: 'k4', no: 4, t: 'Напряжение на клеммах АБ — не меньше 22 В', h: 'Нажми на маленький прибор с батарейкой под спидометром — напряжение бортовой сети. (П. 3 «Диагностика» — только у ЭПРО.)', w: 'U_AB', look: { tg: ['U_AB'], ok: (d) => d.uAB >= 22 && !S.c.nvc, say: 'норма, не меньше 22 В', not: 'нужно не меньше 22 В' } },
       { id: 'k5', no: 5, t: 'Включить НВЦ', h: 'Сразу срабатывает рельсовый тормоз (РТ) и звенит наружный звонок — РТ нагружает АБ.', w: 'nvc', exp: ev('nvc', true), done: () => S.c.nvc, auto() { S.c.nvc = true; S.loadT = S.t - 6000; }, res: 'Сработал РТ, звенит наружный звонок — АБ под нагрузкой' },
       { id: 'k6a', no: 6, g: 'load', t: 'Под нагрузкой: напряжение — не меньше 18 В', gh: 'Прибор с батарейкой и строка «Ток АКБ, А» внизу слева. У Чергоса разряд — с минусом: около −120 А.', w: 'U_AB', look: { tg: ['U_AB'], ok: (d) => d.shoes && d.uAB >= 18, say: 'норма, не меньше 18 В', not: 'под нагрузкой нужно не меньше 18 В' } },
@@ -1965,7 +1989,7 @@ const SECTIONS_1742 = [
       { id: 'k14', no: 14, ff: true, t: 'Компрессор качает — по манометрам', h: 'Манометры «Давление: низкое · высокое» — справа, в тренажёре они ещё и в строке ламп. По типовой при 6 гаснет лампа «Давление < 6» — на пульте 1742 её не видно. Время ускорено.', w: 'vd', done: () => S.vd >= 6.05, auto() { S.vd = 6.2; S.nd = 3; }, res: 'ВД выше 6 — компрессор качает' },
       { id: 'k15o', no: 15, ff: true, t: 'Регулятор давления, 1: на 8 кгс/см² компрессор отключается сам', w: 'vd', look: { tg: ['vd'], ok: () => !!S.fl.ak8, say: 'на 8 компрессор отключился сам — верно', not: 'компрессор ещё качает — жди 8' }, auto() { S.vd = 8; S.nd = 3; S.ak = false; S.mkSim = 232; S.fl.ak8 = true; }, res: 'На 8 регулятор отключил МК' },
       { id: 'k15a', no: 15, t: 'Приоткрыть концевой кран — давление падает', w: 'cock', exp: ev('cock', 'half'), done: () => S.c.cock === 'half' || S.akStart },
-      { id: 'k15b', no: 15, ff: true, t: 'Регулятор давления, 2: на 6 кгс/см² компрессор включается сам', w: 'vd', look: { tg: ['vd'], ok: () => S.akStart, say: 'на 6 компрессор включился сам — регулятор работает', not: 'компрессор ещё стоит — жди 6' }, auto() { S.akStart = true; }, res: 'МК включился сам — регулятор работает' },
+      { id: 'k15b', no: 15, ff: true, t: 'Регулятор давления, 2: на 6 кгс/см² компрессор включается сам', w: 'vd', look: { tg: ['vd'], ok: () => S.akStart, say: 'на 6 компрессор включился сам — регулятор работает', not: 'компрессор ещё стоит — жди 6' }, auto() { S.vd = 6; S.nd = 3; S.ak = true; S.akStart = true; }, res: 'МК включился сам — регулятор работает' },
       { id: 'k15c', no: 15, badge: 'по смыслу', t: 'Закрыть концевой кран', h: 'Регулятор работает — кран закрываем, МК докачает до 8.', w: 'cock', exp: ev('cock', 'closed'), done: () => S.c.cock === 'closed', auto() { S.c.cock = 'closed'; S.vd = 8; S.nd = 3; S.ak = false; } },
       NVS('k16', 16, 'Проверка отопления салона — 1-я и 2-я группа', ['otsal'], () => !!S.fl.salHeat && !!S.fl.salHeat2, () => { S.c.otsal = 2; S.fl.salHeat = S.fl.salHeat2 = true; }, 'Переключатель «Отопление салона» — у окна слева, лампы над ним. Работает от 550 В — нужны ТП у провода и автомат «Отопление салона1».'),
       NVS('k17', 17, 'Проверка обогрева зеркал', ['zerk'], () => !!S.fl.zerk, () => { S.fl.zerk = true; }),
@@ -1985,7 +2009,7 @@ const SECTIONS_1742 = [
         '«ИСКРА-02»: ▲ ▼ — маршрут, «ВЫБОР» — подтвердить, маршрут появится на указателях. ▶ — объявить остановку.'),
       NVS('k32', 32, 'Работа трансляции: зажать микрофон и сказать', ['mic'], () => !!S.fl.micOk, () => { S.fl.micOk = true; S.mic.st = 4; }, 'Микрофон на шнуре у «ИСКРА-02»: нажать, дождаться «микрофон готов», зажать и говорить.'),
       NVS('k33', 33, 'Работа дверей и их сигнализации — открыть и закрыть все 4', ['door1', 'door2', 'door3', 'door4', 'doorsall', 'doorsclose', 'razr', 'cabopen', 'cabclose'],
-        () => S.fl.o1 && S.fl.o2 && S.fl.o3 && S.fl.o4 && !(S.c.door1 || S.c.door2 || S.c.door3 || S.c.door4), () => { S.fl.o1 = S.fl.o2 = S.fl.o3 = S.fl.o4 = true; }),
+        () => S.fl.o1 && S.fl.o2 && S.fl.o3 && S.fl.o4 && !(S.c.door1 || S.c.door2 || S.c.door3 || S.c.door4), () => { S.fl.o1 = S.fl.o2 = S.fl.o3 = S.fl.o4 = true; S.c.door1 = S.c.door2 = S.c.door3 = S.c.door4 = false; }),
       NVS('k34', 34, 'Работа стеклоочистителя — тихо и быстро', ['wiper'], () => S.fl.wip1 && S.fl.wip2, () => { S.fl.wip1 = S.fl.wip2 = true; }),
       NVS('k35', 35, 'Работа стеклоомывателя', ['washer'], () => !!S.fl.washer, () => { S.fl.washer = true; }),
       NVS('k36', 36, 'Джойстик «Положение зеркал»: левое и правое — вверх, вниз, влево, вправо', ['jz_u', 'jz_d', 'jz_l', 'jz_r', 'jzsel'], () => jzAll(),
@@ -2007,11 +2031,11 @@ const SECTIONS_1742 = [
       { id: 'u3d', no: 3, t: 'Реверсор — «0»', w: 'rev', exp: revTo(0) },
       { id: 'u3e', no: 3, t: 'Реверсор — «вперёд»', w: 'rev', exp: revTo(1), auto() { S.c.rev = 1; } },
       TC(1), MP(-1, 'ut1', 'Т1', true), TC(2), MP(-2, 'ut2', 'Т2'), TC(3), MP(-3, 'ut3', 'Т3'), TC(4), MP(-4, 'ut4', 'Т4'), TC(5), MP(-5, 'ut5', 'Т5'), TC(6), MP(-6, 'ut6', 'Т6'), TC(7), MP(-7, 'ut7', 'Т7'),
-      { id: 'u5', no: 5, t: 'Кнопка «Оттормаживание при юзе» — вагон оттормаживается', h: 'На пульте 1742, похоже, это зелёная «Растормаживание» рядом с «Мехтормоз». Нажми, пока контроллер на тормозной позиции: «Стоп» гаснет.', w: 'antiyuz', exp: (e) => e.k === 'antiyuz' && e.v === true && S.c.pos < 0 && S.c.pos > -8 },
+      { id: 'u5', no: 5, t: 'Кнопка «Оттормаживание при юзе» — вагон оттормаживается', h: 'На пульте 1742, похоже, это зелёная «Растормаживание» рядом с «Мехтормоз». Нажми, пока контроллер на тормозной позиции: «Стоп» гаснет.', w: 'antiyuz', exp: withAction('antiyuz', true, (e) => e.k === 'antiyuz' && e.v === true && S.c.pos < 0 && S.c.pos > -8) },
       { id: 'u6', no: 6, t: 'Контроллер на «Т8» — срабатывает рельсовый тормоз', w: 'pos', exp: posIs(-8), res: 'На Т8 сработал РТ' }, MP(-8, 'u6', 'Т8'),
       { id: 'u7z', no: 7, t: 'Контроллер — на «0»', h: 'Дальше — ходовые позиции.', w: 'pos', exp: toward(0), done: () => S.c.pos === 0 },
       XC(1), MP(1, 'ux1', 'Х1', true), XC(2), MP(2, 'ux2', 'Х2'), XC(3), MP(3, 'ux3', 'Х3'), XC(4), MP(4, 'ux4', 'Х4'), XC(5), MP(5, 'ux5', 'Х5'), XC(6), MP(6, 'ux6', 'Х6'), XC(7), MP(7, 'ux7', 'Х7'),
-      { id: 'u8', no: 8, t: 'Кнопка «Мех. тормоз» — вагон затормаживается', h: 'Красная «Мехтормоз» на основном пульте. Нажми, пока контроллер на ходовой позиции: загорается «Стоп».', w: 'mech', exp: (e) => e.k === 'mech' && e.v === true && S.c.pos > 0 },
+      { id: 'u8', no: 8, t: 'Кнопка «Мех. тормоз» — вагон затормаживается', h: 'Красная «Мехтормоз» на основном пульте. Нажми, пока контроллер на ходовой позиции: загорается «Стоп».', w: 'mech', exp: withAction('mech', true, (e) => e.k === 'mech' && e.v === true && S.c.pos > 0) },
       { id: 'u9', no: 9, t: 'Контроллер на «0»', w: 'pos', exp: toward(0), done: () => S.c.pos === 0, auto() { S.c.pos = 0; } },
       { id: 'u10', no: 10, t: 'Рельсовый тормоз от кнопки на пульте', w: 'rtbtn', exp: ev('rtbtn', true), done: () => !!S.fl.rtBtn, auto() { S.fl.rtBtn = true; }, res: 'Сработал РТ — пока держишь кнопку' },
       { id: 'u12', no: 12, t: 'РТ от педали безопасности: отпустить педаль', h: 'Управление отключается — срабатывает РТ, звенит звонок.', w: 'pedal', exp: ev('pedal', false), res: 'РТ сработал от педали, звенит звонок' },
@@ -3047,7 +3071,7 @@ applyTxt(SECTIONS_1741, TXTC); applyTxt(SECTIONS_1742, TXTC); applyTxt(SECTIONS_
 let SECTIONS = SECTIONS_1741;
 
 // ---------- ход тренировки ----------
-const run = { mode: 'learn', full: true, sec: 0, i: 0, hits: new Set(), doneIds: new Set(), err: 0, errs: [], rem: [], t0: 0, fin: false, res: [], fb: null, fbn: 0, paused: false, hist: [], s0: null };
+const run = { mode: 'learn', full: true, sec: 0, i: 0, hits: new Set(), doneIds: new Set(), skipped: new Set(), err: 0, errs: [], rem: [], t0: 0, fin: false, res: [], fb: null, fbn: 0, paused: false, hist: [], s0: null };
 const clone = (o) => (typeof structuredClone === 'function' ? structuredClone(o) : JSON.parse(JSON.stringify(o)));
 const SEC = () => SECTIONS[run.sec];
 const isExterior = (sec) => !!sec.view && sec.view !== 'salon';
@@ -3082,7 +3106,7 @@ function curSteps() {
   const out = []; for (let j = run.i; j < st.length && st[j].g === g; j++) out.push(st[j]);
   return out;
 }
-const rawDone = (s) => (s.done ? !!s.done(D) : run.hits.has(s.id));
+const rawDone = (s) => run.skipped.has(s.id) || (s.done ? !!s.done(D) : run.hits.has(s.id));
 const isDone = (s) => run.doneIds.has(s.id);
 const open = () => curSteps().filter((s) => !isDone(s));
 
@@ -3155,7 +3179,7 @@ function progress() {
 }
 // ↶ Назад (только «Обучение»): после каждого сделанного шага запоминаем вагон целиком; назад — вагон как был перед последним шагом
 function pushHist() {
-  run.hist.push({ S: clone(S), i: run.i, hits: [...run.hits], done: [...run.doneIds] });
+  run.hist.push({ S: clone(S), i: run.i, hits: [...run.hits], done: [...run.doneIds], skipped: [...run.skipped] });
   if (run.hist.length > 300) run.hist.splice(1, 1);   // начало раздела не выкидываем
 }
 const canBack = () => run.mode === 'learn' && run.hist.length > 1;
@@ -3164,7 +3188,11 @@ function stepBack() {
   audio();
   run.hist.pop();
   const h = run.hist[run.hist.length - 1];
-  S = clone(h.S); run.i = h.i; run.hits = new Set(h.hits); run.doneIds = new Set(h.done);
+  S = clone(h.S); run.i = h.i; run.hits = new Set(h.hits); run.doneIds = new Set(h.done); run.skipped = new Set(h.skipped);
+  // Снимок мог сохраниться до отпускания кнопки. Возврат не повторяет физическое удержание или проверку микрофона.
+  held.clear(); S.c.rope = 0;
+  for (const k of MOM) S.c[k] = false;
+  if (S.mic.st === 3) { S.mic.st = 2; S.mic.dn = 0; }
   Object.assign(run, { fin: false, paused: false, q: null, focus: null });
   run.res[run.sec] = undefined;
   closeSheet(); moving = S.speed > 0.4; setView(S.view);
@@ -3173,6 +3201,28 @@ function stepBack() {
   const s = open()[0];
   say('info', '↶ Шаг назад. Сейчас: ' + (s ? stepLine(s) : '—'));
   render(0);
+}
+// Дальше пропускает один выбранный пункт. progress сохраняет обычные правила групп и историю.
+const canForward = () => run.mode === 'learn' && !run.fin && !run.paused && open().length > 0;
+function stepForward() {
+  if (!canForward()) return false;
+  const pending = open(), s = pending.find((x) => x.id === run.focus) || pending[0], e = s.exp && s.exp.action;
+  audio();
+  for (const k of MOM) if (S.c[k]) apply(k, false);
+  held.clear(); S.c.rope = 0; S.ff = false;
+  if (e && e.v !== undefined) apply(e.k, e.v);
+  if (s.auto) s.auto();
+  if (e && MOM.includes(e.k) && e.v === true) apply(e.k, false);
+  if (s.w === 'rope' || s.w === 'tpdown') {
+    S.c.rope = 0; S.tpLower = false;
+    if (C42() && S.tp >= 0.999) S.cap = 1;
+  }
+  run.skipped.add(s.id); run.hits.add(s.id); run.q = null; run.focus = null;
+  D = derive(); trans(D); progress();
+  log('↷ Пропущен шаг ' + stepLine(s));
+  say('info', '↷ Пропущено ' + stepLine(s) + '. Можно вернуться кнопкой «Назад».');
+  render(0);
+  return true;
 }
 // ⟲ — этот же раздел заново, с того состояния вагона, в котором раздел начинался
 function restartSec() {
@@ -3184,7 +3234,7 @@ function begin() {
   syncSel();  // «Кабина» копирует выбранный раздел при первом render().
   closeSheet();   // окно прошлого раздела (или «о разделе» из другого режима) не должно висеть поверх нового
   run.s0 = clone(S); run.hist = [];
-  Object.assign(run, { i: 0, hits: new Set(), doneIds: new Set(), err: 0, errs: [], rem: [], fin: false, t0: S.t, fb: null, paused: false, q: null, focus: null });
+  Object.assign(run, { i: 0, hits: new Set(), doneIds: new Set(), skipped: new Set(), err: 0, errs: [], rem: [], fin: false, t0: S.t, fb: null, paused: false, q: null, focus: null });
   run.fbn++;
   S.ff = false;
   const sec = SEC();
@@ -3202,6 +3252,7 @@ function begin() {
 function start(idx, full) {
   run.full = full; run.sec = idx; S = fresh(); moving = false; logs.length = 0; logDirty = true;
   for (let j = 0; j < idx; j++) { const sc = SECTIONS[j]; if (sc.prep) sc.prep(); for (const st of sc.steps) if (st.auto) st.auto(); }
+  if (C42() && S.tp >= 0.999) S.cap = 1;
   D = derive(); P = derive();
   run.res = [];
   begin();
@@ -3209,15 +3260,17 @@ function start(idx, full) {
 function finish() {
   run.fin = true;
   const sec = SEC(), t = (S.t - run.t0) / 1000, last = run.sec === SECTIONS.length - 1;
-  run.res[run.sec] = { err: run.err, t, errs: run.errs.slice(), rem: run.rem.slice() };
+  run.res[run.sec] = { err: run.err, t, errs: run.errs.slice(), rem: run.rem.slice(), skipped: [...run.skipped] };
   const uniq = [...new Set(run.errs)].slice(0, 10), rem = [...new Set(run.rem)];
-  let h = `<h3>${run.err ? 'Раздел пройден' : 'Раздел пройден без ошибок ✓'}</h3><p><b>${secNo(run.sec)} ${sec.title}</b><br>Ошибок: ${run.err} · время ${mmss(t)}</p>`;
+  let h = `<h3>${run.skipped.size ? 'Раздел завершён с пропусками' : run.err ? 'Раздел пройден' : 'Раздел пройден без ошибок ✓'}</h3><p><b>${secNo(run.sec)} ${sec.title}</b><br>Ошибок: ${run.err} · время ${mmss(t)}</p>`;
+  if (run.skipped.size) h += '<p>Пропущено пунктов ' + run.skipped.size + '. Их можно повторить через «Назад» или начать раздел заново.</p>';
   if (uniq.length) h += '<ul>' + uniq.map((x) => '<li>' + x + '</li>').join('') + '</ul>';
   if (rem.length) h += '<p>Замечания:</p><ul>' + rem.map((x) => '<li>' + x + '</li>').join('') + '</ul>';
   if (sec.outro) h += `<p>${sec.outro}</p>`;
   if (run.full && last) {
     const all = run.res.filter(Boolean), te = all.reduce((a, r) => a + r.err, 0), tt = all.reduce((a, r) => a + r.t, 0);
-    h += `<p><b>Всё по порядку пройдено.</b> Ошибок всего: ${te} · время ${mmss(tt)}</p><div class="row2"><button data-sh="restart">Сначала</button>${run.mode === 'learn' ? '<button class="alt" data-sh="exam">Теперь экзамен</button>' : ''}${canBack() ? '<button class="alt" data-sh="back">↶ Шаг назад</button>' : ''}</div>`;
+    const skipped = all.reduce((n, r) => n + (r.skipped || []).length, 0);
+    h += `<p><b>${skipped ? 'Все разделы завершены. Пропущено пунктов ' + skipped + '.' : 'Всё по порядку пройдено.'}</b> Ошибок всего: ${te} · время ${mmss(tt)}</p><div class="row2"><button data-sh="restart">Сначала</button>${run.mode === 'learn' ? '<button class="alt" data-sh="exam">Теперь экзамен</button>' : ''}${canBack() ? '<button class="alt" data-sh="back">↶ Шаг назад</button>' : ''}</div>`;
   } else {
     const nx = SECTIONS[run.sec + 1];
     h += '<div class="row2">' + (nx ? `<button data-sh="next">Дальше: ${nx.short.replace(/^[\d.]+\s*/, '')}</button>` : '') + (canBack() ? '<button class="alt" data-sh="back">↶ Шаг назад</button>' : '') + '<button class="alt" data-sh="again">Ещё раз</button></div>';
@@ -3904,10 +3957,11 @@ function renderCard() {
   const qs = cs.length === 1 && op.length === 1 && op[0].chk && !run.paused ? op[0] : null;   // пункт проверки по списку
   EL.bShow.hidden = run.mode !== 'learn' || run.fin || (qs && !qs.w); EL.bRe.hidden = free;
   EL.bBack.hidden = run.mode !== 'learn'; EL.bBack.disabled = !canBack() || run.paused;
+  EL.bNext.hidden = run.mode !== 'learn'; EL.bNext.disabled = !canForward();
   let t = '', h = '';
   const used = new Set(), G = (x) => glossify(esc(x), used), badge = (s) => (s.badge ? ` <span class="badge">${s.badge}</span>` : '');
   if (free) { t = 'Ничего не проверяется — включай что хочешь и смотри, что происходит.'; h = '<p>Журнал событий — внизу страницы.</p>'; }
-  else if (run.fin) t = 'Раздел пройден.';
+  else if (run.fin) t = run.skipped.size ? 'Раздел завершён с пропусками.' : 'Раздел пройден.';
   else if (run.mode === 'exam' && qs) { t = `${qs.no || 'Пункт ' + (run.i + 1)}. Что дальше по памятке?`; h = sec.h ? `<p>${G(sec.h)}</p>` : ''; }
   else if (run.mode === 'exam') { t = cs.length > 1 ? `Сделай всё по списку раздела: готово ${cs.filter(isDone).length} из ${cs.filter((s) => !s.opt).length}` : `Шаг ${run.i + 1}. Что дальше по памятке?`; h = cs.length > 1 && (cs[0].gh || sec.h) ? `<p>${G(cs[0].gh || sec.h)}</p>` : ''; }
   else if (cs.length > 1) {
@@ -3923,7 +3977,7 @@ function renderCard() {
     const need = cs.filter((s) => !s.opt), got = need.filter(isDone).length;
     if (cs.length > 4) { const b = document.createElement('button'); b.className = 'd'; b.disabled = true; b.textContent = `✓ готово ${got} из ${need.length}`; EL.chk.appendChild(b); }
     const fid = (op.find((s) => s.id === run.focus) || op[0] || {}).id;
-    for (const s of cs) { if (cs.length > 4 && isDone(s)) continue; const b = document.createElement('button'); b.className = (isDone(s) ? 'd' : '') + (s.opt ? ' o' : '') + (s.id === fid ? ' f' : ''); b.textContent = (isDone(s) ? '✓ ' : '○ ') + s.t; b.dataset.w = s.w; b.dataset.id = s.id; EL.chk.appendChild(b); }
+    for (const s of cs) { if (cs.length > 4 && isDone(s)) continue; const b = document.createElement('button'); b.className = (isDone(s) ? 'd' : '') + (s.opt ? ' o' : '') + (s.id === fid ? ' f' : ''); b.textContent = (run.skipped.has(s.id) ? '↷ Пропущено · ' : isDone(s) ? '✓ ' : '○ ') + s.t; b.dataset.w = s.w; b.dataset.id = s.id; EL.chk.appendChild(b); }
   }
   EL.chk.hidden = !EL.chk.children.length;
   EL.quiz.innerHTML = '';
@@ -3980,7 +4034,7 @@ function render(dt) {
     const [a, b] = infLines(d);
     if (EL.infA.textContent !== a) EL.infA.textContent = a; if (EL.infB.textContent !== b) EL.infB.textContent = b;
     EL.infS.classList.toggle('on', d.nv && S.inf.on);
-    EL.tMic.textContent = micLab();
+    setT(EL.tMic, micLab());
   }
   if (C42()) renderMonC(dt); else renderMon(dt);
   renderCar(); renderCard(); renderLog();
@@ -4007,6 +4061,10 @@ function syncSel() { $('#selSec').value = run.full ? 'all' : String(run.sec); }
 // ---------- обработчики ----------
 const held = new Map();
 function bind() {
+  // Долгое нажатие микрофона принадлежит кнопке, включая область её подписи.
+  for (const type of ['contextmenu', 'selectstart']) document.addEventListener(type, (e) => {
+    if (e.target.closest?.('.mic, .sp[data-sp="mic"]')) e.preventDefault();
+  });
   const momentButton = (target) => {
     if (!target.closest) return null;
     const b = target.closest('.js-mom, .js-rope');
@@ -4089,6 +4147,7 @@ function bind() {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') glossClose(); });
   $('#bRe').addEventListener('click', () => restartSec());
   $('#bBack').addEventListener('click', () => stepBack());
+  $('#bNext').addEventListener('click', stepForward);
   $('#bFF').addEventListener('click', () => { S.ff = true; });
   $('#bSnd').addEventListener('click', () => { setSound(!AU.on); if (AU.on) audio(); });
   $('#selSec').addEventListener('change', (e) => { const v = e.target.value; if (run.mode === 'free') setMode('learn'); if (v === 'all') start(0, true); else start(+v, false); });
@@ -4300,7 +4359,7 @@ function gvList(scroll) {
   let h = '';
   steps.forEach((s, i) => {
     const done = isDone(s), isOpen = !done && cs.includes(s), fo = s.id === fid && !run.fin;
-    const mk = done ? '✓' : isOpen ? '●' : String(i + 1);
+    const skipped = run.skipped.has(s.id), mk = skipped ? '↷' : done ? '✓' : isOpen ? '●' : String(i + 1);
     const show = !run.fin && (fo || GV.exp.has(s.id));
     let det = '';
     if (show) {
@@ -4311,9 +4370,9 @@ function gvList(scroll) {
       if (t && /class="hr h-(gd|see|y)"/.test(t)) t += `<button type="button" class="hmore">${hshort ? 'Подробнее: где, что увидишь, зачем ▾' : 'Кратко ▴'}</button>`;
       det = `<div class="dt"><div class="stepH gvH">${t}</div><div class="gvbt">${bt}</div></div>`;
     }
-    h += `<li class="st ${done ? 'done' : isOpen ? 'open' : 'todo'}${fo ? ' fo' : ''}${s.opt ? ' opt' : ''}" data-sid="${esc(s.id)}"><div class="sr"><span class="mk">${mk}</span><span class="tx">${esc(s.t)}${s.badge ? ' <em>' + esc(s.badge) + '</em>' : ''}</span></div>${det}</li>`;
+    h += `<li class="st ${done ? 'done' : isOpen ? 'open' : 'todo'}${fo ? ' fo' : ''}${s.opt ? ' opt' : ''}${skipped ? ' skipped' : ''}" data-sid="${esc(s.id)}"><div class="sr"><span class="mk">${mk}</span><span class="tx">${skipped ? '<small>Пропущено · </small>' : ''}${esc(s.t)}${s.badge ? ' <em>' + esc(s.badge) + '</em>' : ''}</span></div>${det}</li>`;
   });
-  if (run.fin) h += '<li class="gvend">Раздел пройден. Дальше — в окне итогов.</li>';
+  if (run.fin) h += '<li class="gvend">' + (run.skipped.size ? 'Раздел завершён с пропусками.' : 'Раздел пройден.') + ' Дальше — в окне итогов.</li>';
   L.innerHTML = h;
   if (scroll) { const it = L.querySelector('.st.fo') || L.querySelector('.st.open'); if (it) L.scrollTop = Math.max(0, it.offsetTop - 8); }
 }
@@ -4325,6 +4384,7 @@ function gvHead() {
   $('#gvE').textContent = (run.fin ? 'готово' : Math.min(run.i + 1, n) + '/' + n) + ' · ✗ ' + run.err;
   $('#gvE').classList.toggle('has', run.err > 0);
   $('#gvBack').disabled = !canBack() || run.paused;
+  $('#gvForward').hidden = run.mode !== 'learn'; $('#gvForward').disabled = !canForward();
   $('#gvAbout').hidden = !(run.mode === 'learn' && sec.about);
 }
 function gvFb() { const fb = run.fb, el = $('#gvFb'); el.className = 'fb' + (fb ? ' ' + fb.type : ''); el.textContent = fb ? fb.text : ''; }
@@ -4372,6 +4432,7 @@ function gvBind() {
   $('#gvName').addEventListener('click', () => gvShow('over'));
   $('#gvMode').addEventListener('click', (e) => { const to = e.currentTarget.dataset.to; if (to) gvShow(to); });
   $('#gvBack').addEventListener('click', () => stepBack());
+  $('#gvForward').addEventListener('click', stepForward);
   $('#gvRe').addEventListener('click', () => restartSec());
   $('#gvAbout').addEventListener('click', () => $('#secT').click());
   $('#gvSel').addEventListener('change', (e) => { const s = $('#selSec'); s.value = e.target.value; s.dispatchEvent(new Event('change')); });
@@ -4410,7 +4471,7 @@ function init() {
   CAR = CARS[car] ? car : '1741'; S = fresh();
   buildMon(); buildMonC(); buildNV42(); buildCtrl(); setCar(CAR, true);
   EL.mND = miniGauge($('#mND')); EL.mVD = miniGauge($('#mVD'));
-  for (const id of ['secT', 'prog', 'errc', 'bBack', 'bShow', 'bRe', 'stepT', 'stepH', 'chk', 'quiz', 'bFF', 'fb', 'lKS', 'lBPN', 'lDAL', 'lBZ', 'lGab', 'lOs1', 'lOs2', 'lOk1', 'lOk2', 'lD1', 'lD2', 'lD3', 'lD4', 'tND', 'tVD', 'tMK', 'tKey', 'tPed', 'tTP', 'bTP', 'ropeP', 'infS', 'tMic']) EL[id] = document.getElementById(id);
+  for (const id of ['secT', 'prog', 'errc', 'bBack', 'bNext', 'bShow', 'bRe', 'stepT', 'stepH', 'chk', 'quiz', 'bFF', 'fb', 'lKS', 'lBPN', 'lDAL', 'lBZ', 'lGab', 'lOs1', 'lOs2', 'lOk1', 'lOk2', 'lD1', 'lD2', 'lD3', 'lD4', 'tND', 'tVD', 'tMK', 'tKey', 'tPed', 'tTP', 'bTP', 'ropeP', 'infS', 'tMic']) EL[id] = document.getElementById(id);
   EL.lS = ['lS1', 'lS2', 'lS3', 'lS4'].map((x) => document.getElementById(x)); EL.lSS = document.getElementById('lSS'); EL.lSS2 = document.getElementById('lSS2');
   EL.rot = $$('.js-rot'); EL.tog = $$('.js-tog'); EL.mom = $$('.pb.js-mom, .pedal.js-mom'); EL.rev = $$('.rev button'); EL.cock = $$('.cock .seg button');
   EL.cockH = $('#cockH'); EL.snd = $$('#snd span[data-s]'); EL.ctrlRows = $$('#ctrl .pos'); EL.avar = $$('[data-k="avar"]');
