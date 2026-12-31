@@ -105,6 +105,42 @@ for (const car of ['1741', '1742']) {
     assert.equal(exUp.getAttribute('aria-pressed'), 'true');
   });
 
+  test(car + ' keeps the second walk live in learning and exams without changing the first inspection', () => {
+    const { app, exMode, exReal, exOpen, exDialog, exPlate } = viewer();
+    const walk = { id: 'walk2', view: 'front', liveExterior: true };
+    for (const mode of ['learn', 'exam']) {
+      app.update(car, 'front', mode, front, first, 0);
+      assert.equal(app.showing, true, 'the first inspection still shows the detailed image');
+      assert.equal(exMode.hidden, false);
+      exOpen.click();
+      assert.equal(exDialog.open, true);
+
+      app.update(car, 'front', mode, walk, { id: 'walk_front' }, 0);
+      assert.equal(app.showing, false, 'the second walk exposes the working schematic');
+      assert.equal(exMode.hidden, true);
+      assert.equal(exDialog.open, false, 'an earlier enlarged static image is closed');
+      exReal.click();
+      exOpen.click();
+      assert.equal(app.showing, false, 'the image button cannot hide the live lights');
+      assert.equal(exDialog.open, false, 'the static image cannot be opened over the walk');
+
+      app.update(car, 'left', mode, walk, { id: 'walk_left' }, 0);
+      assert.equal(app.showing, false, 'changing sides preserves live observation');
+      app.update(car, 'front', mode, front, first, 0);
+      assert.equal(app.showing, true, 'returning to the first inspection restores its image');
+      assert.match(exPlate.firstElementChild.src, new RegExp(car + '-ends\\.webp$'));
+    }
+
+    app.update(car, 'front', 'free', walk, first, 0);
+    assert.equal(exMode.hidden, false, 'free practice retains the image selector');
+    exReal.click();
+    assert.equal(app.showing, true, 'free practice can choose the static reference');
+
+    app.update(car, 'front', 'learn', { id: 'sil' }, first, 0);
+    assert.equal(app.showing, false, 'the existing live power-circuit section is unchanged');
+    assert.equal(exMode.hidden, true);
+  });
+
   test(car + ' keeps the original TPB00 parts aligned in both illustrated poses', () => {
     const { app, exPlate } = viewer();
     const [mountX, mountY, length] = car === '1741' ? [414, 339, 576.45] : [404, 325, 569.20];

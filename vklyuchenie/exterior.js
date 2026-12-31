@@ -156,7 +156,8 @@
       close();
       const view = views[side];
       const inspection = trainingMode !== 'free' && !!views[section.view];
-      const forcedLive = !view || position === 'moving' || (trainingMode !== 'free' && section.id === 'sil');
+      const forcedLive = !view || position === 'moving' ||
+        (trainingMode !== 'free' && (section.id === 'sil' || section.liveExterior === true));
       const byDefault = inspection || (trainingMode === 'learn' && ['sum', 'kab'].includes(section.id));
       const show = !forcedLive && (preference ?? byDefault);
       el('exNumber').textContent = car;

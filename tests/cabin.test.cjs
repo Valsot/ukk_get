@@ -152,10 +152,11 @@ function makeDocument() {
   for (const id of [
     'bOkr', 'bShow', 'secT', 'bRe', 'bBack', 'bNext', 'bFF', 'bSnd', 'selSec',
     'bGv', 'gvX', 'gvPrev', 'gvNext', 'gvName', 'gvMode', 'gvBack',
-    'gvRe', 'gvForward', 'gvAbout', 'gvSel', 'gvStage', 'gvList', 'gvFb', 'sheet', 'sbox', 'glpop', 'z-car',
+    'gvRe', 'gvForward', 'gvAbout', 'gvSel', 'gvStage', 'gvList', 'gvFb', 'sheet', 'sbox', 'glpop', 'z-car', 'walkObserve',
   ]) {
-    const node = element();
+    const node = element(id === 'walkObserve' ? 'button' : 'div');
     node.id = id;
+    if (id === 'walkObserve') node.dataset.look = 'walk_observe';
     document.body.appendChild(node);
   }
   return document;
@@ -233,15 +234,15 @@ function simulator({ mobile = true, onRender = () => {} } = {}) {
   return { app: context.app, document, window, actions };
 }
 
-function lightExterior(app) {
-  Object.assign(app.state.c, { ab: true, nvc: true, fary: 1, gab: true });
-}
-
-function inspectExterior(app) {
-  for (const view of ['front', 'side', 'rear']) {
-    app.state.view = view;
-    app.phys(0.1);
-  }
+function enterLiveWalk(app, car = '1741', step = 'w2_front') {
+  enterTraining(app, car, 'walk2');
+  const viewer = { showing: false, reset() {} };
+  app.exterior = viewer;
+  app.GV.on = true;
+  app.GV.cur = 'L:car';
+  advanceTo(app, step);
+  app.tick();
+  return viewer;
 }
 
 function photoBell() {
@@ -310,52 +311,223 @@ for (const car of ['1741', '1742']) {
     assert.equal(app.GV.cur, 'over');
   });
 
-  test(car + ' requires the live view to count the lights inspection', () => {
+  test(car + ' keeps the classic course and inserts a second walk before traction power', () => {
     const { app } = simulator();
     app.setCar(car, true);
-    app.start(0, true);
-    lightExterior(app);
-    app.GV.on = true;
-    app.GV.cur = 'L:car';
-    const viewer = { showing: true };
-    app.exterior = viewer;
-    inspectExterior(app);
-    assert.deepEqual(Object.keys(app.state.seen), []);
+    const classic = ['sum', 'lob', 'prav', 'tel', 'zad', 'lev', 'kab',
+      ...(car === '1741' ? ['vkl', 'vvaux', 'nvaux', 'upr', 'sal', 'sil'] : ['v42', 'c42', 'sal', 'pusk42']),
+      'vyezd', 'otkl'];
+    const ids = Array.from(app.sections, section => section.id);
+    assert.deepEqual(ids.filter(id => id !== 'walk2'), classic, 'all old sections retain their order');
+    const walk = ids.indexOf('walk2');
+    assert.equal(walk, ids.indexOf(car === '1741' ? 'upr' : 'c42') + 1);
+    assert.equal(ids[walk + 1], 'sal');
+    assert.ok(walk < ids.indexOf(car === '1741' ? 'sil' : 'pusk42'));
+    assert.equal(app.sections[walk].liveExterior, true);
+    assert.equal(app.sections[walk].no, '5а.');
+    assert.ok(!app.sections.some(section => section.steps.some(step => step.id === 'f13')),
+      'the old late walk is not duplicated after traction power');
+
+    app.start(walk, false); app.resume();
+    assert.equal(app.state.sand, true, 'direct entry includes the preceding sand-pedal check');
+    assert.equal(app.state.tp, 0);
+    assert.equal(app.state.c.brk_rn, false);
+    assert.equal(app.derived.powerOK, false);
+    assert.equal(app.state.c.pos, 0);
+    assert.equal(app.state.c.rev, 0);
+    assert.equal(app.state.c.key, false);
+  });
+
+  test(car + ' preserves actual sand on the full-course transition instead of inventing deposits', () => {
+    for (const deposited of [false, true]) {
+      const { app } = simulator();
+      enterTraining(app, car, car === '1741' ? 'upr' : 'c42');
+      for (let guard = 0; !app.run.fin && guard < 300; guard++) {
+        assert.equal(app.stepForward(), true);
+        app.tick();
+      }
+      assert.equal(app.run.fin, true);
+      app.state.sand = deposited;
+      app.next(); app.resume();
+      assert.equal(app.SEC().id, 'walk2');
+      assert.equal(app.state.sand, deposited, 'entering the walk does not run previous auto actions');
+      assert.equal(app.derived.powerOK, false);
+    }
+  });
+
+  test(car + ' needs explicit observation of sand from both sides in the second walk', () => {
+    const { app } = simulator();
+    enterLiveWalk(app, car, 'w2_sand_right');
+    assert.equal(app.state.view, 'side');
+    // Evidence from an earlier visit is not a second-walk observation.
+    app.state.seen = { front: true, side: true, rear: true, left: true };
+    app.tick();
+    assert.ok(!app.run.doneIds.has('w2_sand_right'));
+    app.quizPick('ok');
+    assert.ok(!app.run.doneIds.has('w2_sand_right'), 'generic checklist confirmation cannot pass a live observation');
+
+    app.state.sand = false; app.tick(); app.look('walk_observe');
+    assert.ok(!app.run.doneIds.has('w2_sand_right'), 'no visible deposit means no passed sand check');
+    app.state.sand = true;
+    app.state.view = 'front'; app.tick(); app.look('walk_observe');
+    assert.ok(!app.run.doneIds.has('w2_sand_right'), 'the required side must be visible');
+    app.state.view = 'side'; app.tick(); app.look('walk_observe');
+    assert.ok(app.run.doneIds.has('w2_sand_right'));
+    assert.ok(!app.run.skipped.has('w2_sand_right'));
+    assert.ok(app.open().some(step => step.id === 'w2_sand_left'));
+    assert.equal(app.state.view, 'left', 'the next observation opens the left side');
+    assert.ok(!app.run.doneIds.has('w2_sand_left'));
+    assert.equal(app.state.sand, true, 'the deposits persist after releasing the pedal and changing view');
+    app.tick(); app.look('walk_observe');
+    assert.ok(app.run.doneIds.has('w2_sand_left'));
+  });
+
+  test(car + ' confirms each live light view separately, including high beams and the left side', () => {
+    const { app } = simulator();
+    enterLiveWalk(app, car);
+    for (const [id, view] of [
+      ['w2_front', 'front'], ['w2_high', 'front'], ['w2_right', 'side'], ['w2_rear', 'rear'], ['w2_left', 'left'],
+    ]) {
+      advanceTo(app, id);
+      assert.equal(app.state.view, view, id + ' opens its actual view');
+      app.tick();
+      assert.ok(!app.run.doneIds.has(id), 'looking at the view alone does not confirm ' + id);
+      if (id === 'w2_high') {
+        app.look('walk_observe');
+        assert.ok(!app.run.doneIds.has(id), 'the low beam cannot satisfy a high-beam observation');
+        assert.equal(app.act(car === '1741' ? 'fary' : 'faryd', car === '1741' ? 2 : true), true);
+        app.tick();
+      }
+      app.look('walk_observe');
+      assert.ok(app.run.doneIds.has(id), id + ' is confirmed');
+      assert.ok(!app.run.skipped.has(id), 'explicit observation remains distinct from skipping');
+    }
+  });
+
+  test(car + ' does not accept a live light check with power or the headlights off', () => {
+    const { app } = simulator();
+    enterLiveWalk(app, car);
+    for (const key of ['nvc', 'fary', ...(car === '1742' ? ['a_fary'] : [])]) {
+      const previous = app.state.c[key];
+      app.state.c[key] = false; app.tick();
+      app.look('walk_observe');
+      assert.ok(!app.run.doneIds.has('w2_front'), key + ' disables the visible headlights');
+      app.state.c[key] = previous; app.tick();
+    }
+    app.look('walk_observe');
+    assert.ok(app.run.doneIds.has('w2_front'));
+  });
+
+  test(car + ' requires the live wagon instead of reference pictures or a hidden schematic', () => {
+    const { app } = simulator();
+    const viewer = enterLiveWalk(app, car);
+    viewer.showing = true;
+    app.look('walk_observe');
+    assert.ok(!app.run.doneIds.has('w2_front'), 'a reference image cannot demonstrate working lights');
     viewer.showing = false;
-    inspectExterior(app);
-    for (const view of ['front', 'side', 'rear']) assert.equal(app.state.seen[view], true);
+    app.GV.cur = 'right';
+    app.look('walk_observe');
+    assert.ok(!app.run.doneIds.has('w2_front'), 'the wagon behind a cabin photograph is not visible');
+    app.setTab('mon', true);
+    app.GV.cur = 'L:car';
+    app.look('walk_observe');
+    assert.ok(app.run.doneIds.has('w2_front'), 'the cabin live wagon is sufficient even with another schematic tab');
+  });
+
+  test(car + ' keeps rear reference items distinct and requires the actual rear walk view', () => {
+    const { app } = simulator();
+    const viewer = enterLiveWalk(app, car, 'w2_stop');
+    for (const id of ['w2_stop', 'w2_reverse', 'w2_fog']) {
+      advanceTo(app, id);
+      const step = app.open().find(candidate => candidate.id === id);
+      assert.equal(step.walkTheory, true, id + ' is a reference item, not a simulated functional check');
+      assert.equal(step.look, undefined);
+      assert.equal(app.state.view, 'rear');
+      app.state.view = 'front'; app.tick(); app.quizPick('ok');
+      assert.ok(!app.run.doneIds.has(id), 'a front view cannot confirm the rear item');
+      app.state.view = 'rear'; app.tick();
+      viewer.showing = true; app.quizPick('ok');
+      assert.ok(!app.run.doneIds.has(id), 'a static reference image does not satisfy the walk context');
+      viewer.showing = false;
+      app.state.tp = 1; app.tick(); app.quizPick('ok');
+      assert.ok(!app.run.doneIds.has(id), 'the second walk still requires the pre-power state');
+      app.state.tp = 0; app.tick();
+      app.look('walk_observe');
+      assert.ok(!app.run.doneIds.has(id), 'live-observation control cannot claim a theoretical lamp test');
+      app.quizPick('ok');
+      assert.ok(app.run.doneIds.has(id));
+      assert.ok(!app.run.skipped.has(id));
+    }
+  });
+
+  test(car + ' restores second-walk observations with Back and clears them on restart', () => {
+    const { app } = simulator();
+    enterLiveWalk(app, car, 'w2_sand_right');
+    app.look('walk_observe');
+    assert.ok(app.run.doneIds.has('w2_sand_right'));
+    app.stepBack();
+    assert.ok(app.open().some(step => step.id === 'w2_sand_right'));
+    assert.equal(app.state.view, 'side');
+    assert.ok(!app.run.hits.has('w2_sand_right'));
+    assert.equal(app.state.sand, true);
+    app.stepForward();
+    assert.ok(app.run.skipped.has('w2_sand_right'));
+    app.stepBack();
+    assert.ok(!app.run.skipped.has('w2_sand_right'));
+    app.restartSec(); app.resume();
+    assert.equal(app.state.sand, true, 'restart returns to the real starting state of this walk');
+    assert.equal([...app.run.doneIds].filter(id => id.startsWith('w2_sand')).length, 0);
+    assert.equal(app.run.skipped.size, 0);
+    app.start(0, true); app.resume();
+    assert.equal(app.state.sand, false, 'a new acceptance starts with no historical deposits');
+  });
+
+  test(car + ' observation button uses the real click handler exactly once', () => {
+    const { app, document } = simulator();
+    enterLiveWalk(app, car, 'w2_sand_right');
+    assert.match(html, /id="walkObserve"/);
+    app.bind();
+    emit(document.getElementById('walkObserve'), 'click');
+    assert.ok(app.run.doneIds.has('w2_sand_right'));
+    assert.ok(!app.run.doneIds.has('w2_sand_left'), 'one click cannot confirm the next observation');
+    assert.ok(!app.run.skipped.has('w2_sand_right'));
   });
 }
 
-test('mobile cabin exterior views satisfy the inspection even when the schematic tab is monitor', () => {
-  const { app } = simulator({ mobile: true });
-  lightExterior(app);
-  app.GV.on = true;
-  app.GV.cur = 'L:car';
-  inspectExterior(app);
-  for (const view of ['front', 'side', 'rear']) {
-    assert.equal(app.state.seen[view], true, view + ' must be counted while visible in the cabin');
-  }
+test('1742 waits for ИСКРА to finish rebooting before confirming the exterior route display', () => {
+  const { app } = simulator();
+  enterLiveWalk(app, '1742');
+  assert.equal(app.act('inf_pwr', false), true);
+  app.look('walk_observe');
+  assert.ok(!app.run.doneIds.has('w2_front'), 'a powered-off informator cannot pass the front light check');
+  assert.equal(app.act('inf_pwr', true), true);
+  app.look('walk_observe');
+  assert.ok(!app.run.doneIds.has('w2_front'), 'power-on alone does not mean the display has loaded');
+  app.tick(2); app.look('walk_observe');
+  assert.ok(!app.run.doneIds.has('w2_front'), 'the observation is still unavailable during boot');
+  app.tick(0.9); app.look('walk_observe');
+  assert.ok(app.run.doneIds.has('w2_front'), 'the observation is accepted after the 2.8-second boot interval');
+  assert.ok(!app.run.skipped.has('w2_front'));
 });
 
-test('a wagon hidden behind a cabin photograph is not counted as inspected on desktop', () => {
+test('a live wagon hidden behind a cabin photograph is not observed on desktop', () => {
   const { app } = simulator({ mobile: false });
-  lightExterior(app);
-  app.GV.on = true;
+  enterLiveWalk(app);
   app.GV.cur = 'right';
-  inspectExterior(app);
-  assert.deepEqual(Object.keys(app.state.seen), []);
+  app.look('walk_observe');
+  assert.ok(!app.run.doneIds.has('w2_front'));
 });
 
-test('mobile schematic inspection still requires the wagon tab outside cabin mode', () => {
+test('mobile second-walk observation requires the wagon tab outside cabin mode', () => {
   const { app } = simulator({ mobile: true });
-  lightExterior(app);
+  enterLiveWalk(app);
   app.GV.on = false;
-  inspectExterior(app);
-  assert.deepEqual(Object.keys(app.state.seen), []);
+  app.setTab('mon', true);
+  app.look('walk_observe');
+  assert.ok(!app.run.doneIds.has('w2_front'));
   app.setTab('car', true);
-  inspectExterior(app);
-  for (const view of ['front', 'side', 'rear']) assert.equal(app.state.seen[view], true);
+  app.look('walk_observe');
+  assert.ok(app.run.doneIds.has('w2_front'));
 });
 
 for (const keyboard of [{ key: 'Enter', code: 'Enter' }, { key: ' ', code: 'Space' }]) {
@@ -436,6 +608,10 @@ for (const car of ['1741', '1742']) {
           const s = app.open()[0];
           assert.ok(s, 'unfinished section has an open step');
           if (manualChecks && s.look && !s.auto) {
+            if (s.id === 'w2_high') {
+              assert.equal(app.act(car === '1741' ? 'fary' : 'faryd', car === '1741' ? 2 : true), true);
+              app.tick();
+            }
             assert.ok(s.look.ok(app.derived), car + ' ' + s.id + ' ' + s.t);
             app.look(s.look.tg[0]);
             assert.ok(app.run.doneIds.has(s.id));
@@ -961,7 +1137,7 @@ for (const car of ['1741', '1742']) {
     const known = new Set([...Object.keys(app.state.c), ...Object.keys(app.lookv()), ...declaredControls,
       'mon', 'nav_main', 'nav_analog', 'view', 'okrik', 'pos', 'rev', 'cock',
       'rope_up', 'rope_down', 'inf_display', 'sekop_blk', 'sekop_kv', 'sekop_gg',
-      'sv1', 'sv2', 'sv3', 'sv4']);
+      'sv1', 'sv2', 'sv3', 'sv4', 'walk_observe']);
     let checked = 0, guard = 0;
     for (let section = 0; section < app.sections.length; section++) {
       while (!app.run.fin && guard++ < 700) {

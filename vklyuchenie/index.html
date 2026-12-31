@@ -258,6 +258,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 #car{display:block;width:100%;height:auto;max-height:54vh}
 #exMode[hidden],#exScene:not([hidden]) ~ #car,#exScene:not([hidden]) ~ #carN{display:none}
 .carn{font-size:12.5px;color:var(--muted);margin:4px 2px 0}
+.walk-panel{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.walk-panel p{margin:0 0 10px;font-size:13px;line-height:1.45}
+.walk-panel button{width:100%;min-height:44px}
 
 /* состояния */
 .next{outline:2px dashed var(--ink);outline-offset:3px;border-radius:10px}
@@ -925,6 +928,10 @@ body.gv-on{overflow:hidden}
       </div>
       <svg id="car" viewBox="0 0 360 270" role="img" aria-label="Вагон"></svg>
       <p class="carn" id="carN"></p>
+      <div id="walkPanel" class="walk-panel" hidden>
+        <p id="walkStatus"></p>
+        <button type="button" id="walkObserve" data-look="walk_observe">Подтвердить осмотр</button>
+      </div>
     </div>
   </section>
 </main>
@@ -1210,7 +1217,7 @@ function apply(k, v) {
     case 'inf_ok': if (v && infReady()) { if (RT_INF()[S.inf.idx] === VPARK) { S.inf.ok = true; S.fl.vpark = true; log('ИСКРА-02: спецрейс «В парк» — на лобовом указателе «В ПАРК»'); } else if (S.inf.idx > 0) { S.inf.ok = true; S.fl.inf = true; log('«ИСКРА-02»: маршрут ' + ROUTES[S.inf.idx]); } else note('Сначала выбери маршрут кнопками «+» и «−».'); } break;
     case 'mic': micPress(v); break;
     case 'sv1': case 'sv2': case 'sv3': case 'sv4': if (v) { if (c.ab && c.nvc) { S.sv[+k[2] - 1] = true; snd('ding'); log((C42() ? 'Звонок водителю' : 'Сигнал водителю') + ' — дверь ' + k[2]); } else note('Нет питания НВЦ.'); } break;
-    case 'sand': if (v && c.ab && c.nvc) S.sand = true; break;
+    case 'sand': if (v && derive().pw) S.sand = true; break;
     case 'pos': if (v > 0 && old <= 0) S.jerkT = S.t; if (v <= 0 && old > 0) S.jerkEnd = S.t; break;
     case 'cock': if (v === 'open' && old !== 'open' && S.vd > 1) { snd('airOut'); S.airT = S.t; log('Пшшш — воздух выходит через концевой кран'); } break;
   }
@@ -1255,7 +1262,7 @@ function phys(dt) {
   if (d.heat.k1) S.fl.kabSel = true;
   if (d.heat.k2) S.fl.kalHeat = true;
   if (C42()) { if (d.heat.k1) S.fl.kal1Heat = true; if (d.heat.k2) S.fl.kal2Heat = true; if (d.fan) S.fl.fan = true; }
-  if (d.pw && c.fary > 0 && c.gab && carVisible() && S.view !== 'salon') S.seen[S.view] = true;
+  // Наружный осмотр подтверждают явно. Показанный ракурс сам по себе не является проверкой.
 }
 
 // ---------- переходы: журнал и звуки ----------
@@ -1599,7 +1606,7 @@ const SECTIONS_1741 = [
     { id: 'e10b', t: 'ОТКЛ ключ управления', w: 'key', exp: ev('key', false), done: () => !S.c.key, auto() { S.c.key = false; } },
     { id: 'e10c', t: 'Отпустить педаль', w: 'pedal', exp: ev('pedal', false), done: () => !S.c.pedal, auto() { S.c.pedal = false; } },
   ] },
-  secSal(),
+  secWalk('1741'), secSal(),
   { id: 'sil', no: '7.', title: 'Подготовка к пуску: ВКЛ ВВ силовой цепи', short: '7. Силовая цепь',
     allow: (e) => LIGHTS.includes(e.k) || ['sv1', 'sv2', 'sv3', 'sv4'].includes(e.k) || (e.k === 'pedal' && e.v === true) || (e.k === 'key' && e.v === true && S.c.pedal) || e.k === 'vklupr',
     steps: [
@@ -1614,9 +1621,6 @@ const SECTIONS_1741 = [
       { id: 'f9', g: 'sv', t: '«Сигнал водителю» над дверью 2', w: 'sv2', done: () => S.sv[1], auto() { S.sv[1] = true; } },
       { id: 'f10', g: 'sv', t: '«Сигнал водителю» над дверью 3', w: 'sv3', done: () => S.sv[2], auto() { S.sv[2] = true; } },
       { id: 'f10b', g: 'sv', t: '«Сигнал водителю» над дверью 4', w: 'sv4', done: () => S.sv[3], auto() { S.sv[3] = true; } },
-      { id: 'f11', g: 'lt', t: 'ВКЛ фары', w: 'fary', done: () => S.c.fary > 0, auto() { S.c.fary = 1; } },
-      { id: 'f12', g: 'lt', t: 'ВКЛ габаритные огни', w: 'gab', done: () => S.c.gab, auto() { S.c.gab = true; } },
-      { id: 'f13', t: 'Обойти вагон: спереди, сбоку, сзади — всё должно гореть', h: 'Вагон → «Спереди», «Справа», «Сзади». Заодно посмотри на кучки песка у колёс.', w: 'view', done: () => S.seen.front && S.seen.side && S.seen.rear, auto() { S.seen = { front: true, side: true, rear: true }; }, res: 'Вагон осмотрен — всё горит' },
       { id: 'f14', t: 'Окрик: «Вагон № 1741 трогается с места»', w: 'okrik', exp: ev('okrik', 'go'), res: 'Окрик подан' },
       { id: 'f15', t: 'Блокировка хода: ВКЛ стояночный тормоз', w: 'park', exp: ev('park', true), done: () => S.c.park, auto() { S.c.park = true; } },
       { id: 'f16', t: 'ВКЛ реверсор — «вперёд»', h: 'Реверсор работает, когда нажата педаль безопасности и повёрнут ключ управления.', w: 'rev', exp: revTo(1), done: () => S.c.rev === 1, auto() { S.c.pedal = true; S.c.key = true; S.c.rev = 1; } },
@@ -1833,6 +1837,90 @@ function secKab() {
       QC('kb20', 20, 'Потолочный люк'),
       QC('kb23', 23, 'Главный монитор', '', { gv: 'mon' }),
     ] };
+}
+// Повторный обход — после проверки управления, до включения силовой цепи.
+// Состояние вагона приходит из предыдущих разделов; сам обход не создаёт песок
+// и не подаёт питание на силовую цепь. Подтверждения живут в run.hits, отдельно
+// от исходного состояния приборов и от первого, холодного осмотра.
+function exteriorTisOn(d) {
+  return d.nv && (C42() ? A42('tis') && S.inf.on : S.c.nv_tis);
+}
+function exteriorTisReady(d) {
+  return exteriorTisOn(d) && (!C42() || infReady());
+}
+function walkReady(view, d) {
+  return SEC().id === 'walk2' && carVisible() && S.view === view &&
+    d.pw && S.speed < 0.1 && S.c.park && S.tp <= 0.001 && !S.c.brk_rn &&
+    !S.c.avtohod && S.c.pos === 0 && S.c.rev === 0 && !S.c.key;
+}
+function secWalk(car) {
+  const c42 = car === '1742', gab = c42 ? 'a_gab' : 'gab';
+  const observe = (id, t, view, ok, not, extra = {}) => Object.assign({
+    id, t, view, w: 'walk_observe',
+    h: 'Посмотри на работающую схему во вкладке «Вагон» и нажми «Подтвердить осмотр». Открытие ракурса само по себе проверку не засчитывает.',
+    look: { tg: ['walk_observe'], ok: (d) => walkReady(view, d) && ok(d),
+      say: 'осмотр подтверждён', not: 'Нужны соответствующий живой ракурс и состояние перед включением силовой цепи. ' + not },
+  }, extra);
+  const theory = (id, t, h) => QC(id, '', t, h, {
+    view: 'rear', w: 'view', walkTheory: true, badge: 'памятка',
+    confirmLabel: 'Пункт памятки разобран',
+    see: 'Это отдельный пункт памятки. Его подтверждение не означает, что тренажёр проверил работу фонаря.',
+    res: 'Разобран пункт памятки: ' + t,
+  });
+  return { id: 'walk2', no: '5а.', title: 'Второй обход: песок и светотехника', short: '5а. Второй обход', view: 'front', liveExterior: true,
+    h: 'После проверки цепей управления, до включения силовой цепи: осмотри песок на рельсах и внешние световые приборы.',
+    about: 'Первый обход остаётся на прежнем месте по инструкции. Второй выполняется после проверки цепей управления, до включения силовой цепи.\nПроверь результат подачи песка и работу светотехники со всех четырёх сторон. Здесь показана живая схема: подробные фотографии не отражают текущее состояние огней.\nСтоп-сигналы, фонари заднего хода и противотуманный оставлены отдельными пунктами памятки до уточнения порядка их включения при обходе. Подтверждение памятки не засчитывается как наблюдение работающего фонаря.',
+    allow: (e) => ['gab', 'a_gab', 'fary', 'faryd', 'avar', 'povor', 'nv_tis', 'a_tis', 'a_fary', 'a_povor', 'inf_pwr'].includes(e.k),
+    steps: [
+      { id: 'w2_gab', g: 'w2prep', t: 'Включить габаритные и маркерные огни', w: gab,
+        h: c42 ? 'НВ автомат «Габариты» в шкафу.' : 'Тумблер «Габаритные огни» на пульте.',
+        done: (d) => d.gabL, auto() { S.c[gab] = true; } },
+      { id: 'w2_fary', g: 'w2prep', t: 'Включить фары — ближний свет', w: 'fary',
+        targets: () => c42 && !A42('fary') ? ['a_fary'] : c42 && S.c.fary && S.c.faryd ? ['faryd'] : ['fary'],
+        done: (d) => d.faryL && !d.dalL,
+        auto() { S.c.fary = c42 ? true : 1; if (c42) { S.c.a_fary = true; S.c.faryd = false; } } },
+      { id: 'w2_avar', g: 'w2prep', t: 'Включить аварийную сигнализацию для осмотра указателей', w: 'avar',
+        targets: () => c42 && !A42('povor') ? ['a_povor'] : ['avar'],
+        done: (d) => S.c.avar && d.blinkL && d.blinkR,
+        auto() { S.c.avar = true; if (c42) S.c.a_povor = true; } },
+      { id: 'w2_tis', g: 'w2prep', t: 'Включить маршрутные указатели', w: c42 ? 'a_tis' : 'nv_tis',
+        targets: () => c42 ? !A42('tis') ? ['a_tis'] : !S.inf.on ? ['inf_pwr'] : !infReady() ? ['inf_display'] : ['walk_observe'] : ['nv_tis'],
+        h: 'Настройка маршрута уже выполнена раньше; здесь проверяется наружная индикация.',
+        done: exteriorTisReady,
+        auto() { if (c42) { S.c.a_tis = true; S.c.inf_pwr = true; S.inf.on = true; } else S.c.nv_tis = true; } },
+      observe('w2_sand_right', 'Справа: песок появился на рельсе у колёс', 'side', () => S.sand,
+        'На рельсе должен остаться песок после проверки песочницы.', { h: 'Осмотри кучки песка на рельсе у колёс с правой стороны. Повторно нажимать педаль для зачёта осмотра не нужно.' }),
+      observe('w2_sand_left', 'Слева: песок появился на рельсе у колёс', 'left', () => S.sand,
+        'Проверь результат подачи песка и с левой стороны.'),
+      observe('w2_front', 'Спереди: ближний свет, габариты, указатели поворота и маршрутный указатель', 'front',
+        (d) => d.faryL && !d.dalL && d.gabL && d.blinkL && d.blinkR && exteriorTisReady(d),
+        'Должны работать ближний свет, габариты, аварийка и маршрутный указатель.'),
+      observe('w2_high', 'Спереди: проверить дальний свет', 'front', (d) => d.faryL && d.dalL,
+        'Включи дальний свет и проверь фары снаружи.', {
+          h: c42 ? 'Переключи «Фары» на дальний свет кнопкой переключения света, затем вернись к виду спереди.' : 'Переведи «Фары» во второе положение, затем проверь вид спереди.',
+          targets: () => !D?.dalL ? [c42 ? 'faryd' : 'fary'] : ['walk_observe'],
+        }),
+      { id: 'w2_low', t: 'Вернуть ближний свет', w: c42 ? 'faryd' : 'fary', view: 'front',
+        done: (d) => d.faryL && !d.dalL,
+        auto() { S.c.fary = c42 ? true : 1; if (c42) S.c.faryd = false; } },
+      observe('w2_right', 'Справа: маркерные огни, повторители поворота и маршрутный указатель', 'side',
+        (d) => d.gabL && d.blinkR && exteriorTisReady(d), 'Должны работать маркеры, правые повторители и маршрутный указатель.'),
+      observe('w2_rear', 'Сзади: габариты, указатели поворота и маршрутный указатель', 'rear',
+        (d) => d.gabL && d.blinkL && d.blinkR && exteriorTisReady(d), 'Должны работать задние габариты, аварийка и маршрутный указатель.'),
+      theory('w2_stop', 'Стоп-сигналы — отдельная проверка работы',
+        'Стоп-сигналы проверяют при соответствующей команде торможения. Сейчас контроллер стоит на «0»: погашенные стоп-сигналы не подтверждают их исправность. Порядок включения для второго обхода ещё уточняется.'),
+      theory('w2_reverse', 'Фонари заднего хода — отдельная проверка работы',
+        'Фонари заднего хода проверяют при соответствующем режиме. После проверки управления реверсор стоит на «0», ключ выключен. Порядок включения для второго обхода ещё уточняется.'),
+      theory('w2_fog', 'Противотуманный фонарь — отдельная проверка работы',
+        'Проверь противотуманный фонарь отдельно от габаритов. Его самостоятельное управление пока не моделируется: оно будет привязано к подтверждённому органу на конкретном вагоне.'),
+      observe('w2_left', 'Слева: маркерные огни и повторители поворота', 'left',
+        (d) => d.gabL && d.blinkL, 'Должны работать маркеры и левые повторители.'),
+      { id: 'w2_avar_off', t: 'Выключить аварийку, указатели поворота вернуть на «0»', w: 'avar',
+        targets: () => [S.c.avar ? 'avar' : null, S.c.povor !== 1 ? 'povor' : null].filter(Boolean),
+        done: () => !S.c.avar && S.c.povor === 1,
+        auto() { S.c.avar = false; S.c.povor = 1; } },
+    ],
+  };
 }
 function secSal() {
   return { id: 'sal', no: '6.', title: 'Осмотр салона', short: '6. Осмотр салона', view: 'salon',
@@ -2118,7 +2206,7 @@ const SECTIONS_1742 = [
       { id: 'u23', no: 23, t: 'Реверсор на «0»', w: 'rev', exp: revTo(0), done: () => S.c.rev === 0, auto() { S.c.rev = 0; } },
       { id: 'u24', no: 24, t: 'Повернуть ключ против часовой стрелки и забрать', w: 'key', exp: ev('key', false), done: () => !S.c.key, auto() { S.c.key = false; } },
     ] },
-  secSal(),
+  secWalk('1742'), secSal(),
   { id: 'pusk42', no: '7.', title: 'Подготовка вагона к пуску', short: '7. Подготовка к пуску', allow: allowP42,
     outro: '✎ От руки в памятке: «1а. Вкл. РН» и «1б. Провер. Звонок вод.».',
     steps: [
@@ -2814,7 +2902,7 @@ const TXT41 = {
       about: 'Проверяем управление: педаль безопасности, ключ, реверсор, все позиции контроллера, кнопки «Антиюз» и «Мех. тормоз», песочницу. Перед проверкой педали безопасности — автономный ход.\nСначала выключаем всё высоковольтное и опускаем токоприёмник. Без 550 В вагон не поедет, даже если поставить контроллер на ход, — так проверять безопасно.',
     },
     sil: {
-      about: 'Включаем силовую цепь — ту, что питает тяговые двигатели от 550 В.\nПоднимаем токоприёмник, включаем РН и проверяем, что напряжение пришло. Потом — сигналы водителю из салона, фары и габариты, обходим вагон.\nВ конце проверяем блокировку хода: с открытой дверью вагон не должен трогаться.',
+      about: 'Второй обход с проверкой песка и светотехники выполнен до этого раздела.\nВключаем силовую цепь — ту, что питает тяговые двигатели от 550 В. Поднимаем токоприёмник, включаем РН и проверяем, что напряжение пришло. Затем проверяем сигналы водителю из салона.\nВ конце проверяем блокировку хода: с открытой дверью вагон не должен трогаться.',
     },
     otkl: {
       about: 'Вагон вернулся в депо. Отключаем всё: управление, высоковольтное, токоприёмник, низковольтное, аккумулятор. В конце выпускаем воздух.',
@@ -2924,7 +3012,7 @@ const TXT41 = {
   dp1: { t: 'Отпусти педаль безопасности', h: 'Нажми на педаль ещё раз — она отпустится.', see: 'Падают башмаки, управление отключается, звенит звонок.', y: 'Так проверяют защиту: водитель отпустил педаль — например, потерял сознание, — и вагон тормозит сам.', res: 'Башмаки упали, управление отключилось, звенит' },
   dp2: { t: 'Снова нажми педаль', h: 'Нажми педаль безопасности.', y: 'Управление включается только при нажатой педали.' },
   dp3: { t: 'Нажми «Вкл. упр.»', h: 'Нажми белую кнопку «ВКЛ» под надписью «Вкл. упр.».', see: 'Башмаки поднимаются, звонок замолкает.', y: 'После срабатывания педали управление само не включается — только этой кнопкой.', res: 'Управление включено, башмаки поднялись' },
-  ds: { t: 'Педаль песочницы: нажми и отпусти', h: 'Нажми «Педаль песочницы», подержи секунду и отпусти.', see: 'Слышно, как сыплется песок. Потом, обходя вагон, увидишь кучки песка у колёс.', y: 'Песок не даёт колёсам буксовать и идти юзом, когда рельсы скользкие — например, листья или гололёд.', res: 'Песок сыплется' },
+  ds: { t: 'Педаль песочницы: нажми и отпусти', h: 'Нажми «Педаль песочницы», подержи секунду и отпусти.', see: 'Слышно, как сыплется песок. Во втором обходе, до включения силовой цепи, проверь, что он появился на рельсах.', y: 'Песок не даёт колёсам буксовать и идти юзом, когда рельсы скользкие — например, листья или гололёд.', res: 'Песок сыплется' },
   e10a: { t: 'Реверсор — на «0»', gh: 'Проверка цепей закончена — выключаем управление.', h: 'Нажми «0» на реверсоре.' },
   e10b: { t: 'Выключи ключ управления', h: 'Нажми на ключ — он повернётся обратно.' },
   e10c: { t: 'Отпусти педаль безопасности', h: 'Нажми на педаль — она отпустится.' },
@@ -2943,9 +3031,6 @@ const TXT41 = {
   f9: { t: '«Сигнал водителю» над дверью 2', h: 'Нажми красную кнопку над дверью 2.', see: 'В кабине звучит сигнал.' },
   f10: { t: '«Сигнал водителю» над дверью 3', h: 'Нажми красную кнопку над дверью 3.', see: 'В кабине звучит сигнал.' },
   f10b: { t: '«Сигнал водителю» над дверью 4', h: 'Нажми красную кнопку над дверью 4.', see: 'В кабине звучит сигнал.' },
-  f11: { t: 'Включи фары', gh: 'Включи фары и габариты: дальше обойдёшь вагон и посмотришь, что всё горит.', h: 'Включи «Фары» — ближний свет.' },
-  f12: { t: 'Включи габаритные огни', h: 'Переведи «Габаритные огни» вправо.' },
-  f13: { t: 'Обойди вагон: спереди, сбоку, сзади', h: 'Вкладка «Вагон»: нажми по очереди «Спереди», «Справа», «Сзади».', see: 'Спереди горят фары и белые габариты, сзади — красные. Заодно посмотри на кучки песка у колёс.', y: 'С неисправными внешними огнями в темноте выезжать нельзя.', res: 'Вагон осмотрен — всё горит' },
   f14: { t: 'Окрик: «Вагон № 1741 трогается с места»', h: 'Нажми «📢 Окрик» и выбери эту фразу.', y: 'Перед движением предупреждают всех, кто рядом с вагоном.', res: 'Окрик подан' },
   f15: { t: 'Блокировка хода: включи стояночный тормоз', h: 'Нажми «СТ».', y: 'Сейчас проверим блокировку хода. Стояночный тормоз держит вагон, пока пробуем тронуться с открытой дверью.' },
   f16: { t: 'Реверсор — «вперёд»', h: 'Нажми педаль безопасности, поверни ключ. Если управление отключено — нажми «Вкл. упр.». Затем переведи реверсор вперёд.', y: 'Реверсор работает, только когда нажата педаль безопасности и повёрнут ключ.' },
@@ -3086,7 +3171,7 @@ const TXT42 = {
   u12: { t: 'РТ от педали безопасности: отпусти педаль', h: 'Нажми на педаль — она отпустится.', see: 'Управление отключается, срабатывает РТ, звенит звонок.', y: 'Водитель отпустил педаль — вагон тормозит сам. Защита на случай, если водителю стало плохо.', res: 'РТ сработал от педали, звенит звонок' },
   u13a: { t: 'Снова нажми педаль', h: 'Нажми педаль безопасности.', y: 'Управление включается только при нажатой педали.' },
   u13: { t: 'Нажми «Включение управления»', h: 'Нажми зелёную «ВКЛ управл.».', see: 'Управление включено, РТ отключился.', y: 'После срабатывания педали управление само не включается — только этой кнопкой.', res: 'Управление включено, РТ отключился' },
-  u14: { t: 'Педаль песочницы', h: 'Нажми педаль, подержи секунду и отпусти — проверяют по звуку.', see: 'Слышно, как сыплется песок.', y: 'Песок не даёт колёсам буксовать и идти юзом на скользких рельсах.', res: 'Песок сыплется' },
+  u14: { t: 'Педаль песочницы', h: 'Нажми педаль, подержи секунду и отпусти — проверяют по звуку.', see: 'Слышно, как сыплется песок. Во втором обходе, до включения силовой цепи, проверь, что он появился на рельсах.', y: 'Песок не даёт колёсам буксовать и идти юзом на скользких рельсах.', res: 'Песок сыплется' },
   u15a: { t: 'Стояночный тормоз: тормозной кран — «расторможено»', h: 'Поверни «Тормозной кран» в «расторможено».', see: 'На мониторе тормоза ①–④ гаснут.', y: 'Проверяешь, что стояночный тормоз отпускается…' },
   u15b: { t: 'Тормозной кран — «заторможено»', h: 'Поверни кран обратно.', see: 'На мониторе тормоза ①–④ снова красные.', y: '…и снова зажимается. Так и оставь: на проверке автономного хода вагон должен стоять.' },
   u16a: { t: 'Включи АВДУ-1', gh: 'Проверка АВДУ — п. 16 цепей управления, но у Чергоса её делают только при поднятом токоприёмнике: АВДУ держатся от конденсаторов на крыше. Опустил ТП — конденсаторы разрядятся, и АВДУ отключатся сами, а с холодного старта и вовсе не включатся. Поэтому проверка — здесь, после подъёма ТП и РН. Включи оба зелёными «ВКЛ АВДУ1» и «ВКЛ АВДУ2» — на мониторе гаснет надпись «АВДУ».', h: 'Нажми зелёную «ВКЛ АВДУ1».', y: 'АВДУ подают 550 В на тяговые двигатели — по одному на тележку.' },
@@ -3209,7 +3294,10 @@ function quizPick(id) {
   const s = open()[0];
   if (!s || !s.chk || run.fin || run.paused || run.mode === 'free') return;
   audio();
-  if (id === 'ok' || id === s.id) { run.hits.add(s.id); run.q = null; progress(); render(0); return; }
+  if (id === 'ok' || id === s.id) {
+    if (s.walkTheory && !walkReady(s.view, D)) { say('warn', 'Открой задний вид вагона во втором обходе. Силовая цепь ещё не должна быть включена.'); render(0); return; }
+    run.hits.add(s.id); run.q = null; progress(); render(0); return;
+  }
   const o = SEC().steps.find((x) => x.id === id);
   run.err++; run.errs.push('Не по порядку: «' + (o ? o.t : id) + '»');
   if (run.q) run.q.bad.push(id);
@@ -3280,7 +3368,7 @@ function look(tg) {
   if (run.paused) return;
   if (tg === 'scr_pos') { const p = monitorPosition(); if (!p.available) { say('info', p.reason); return; } }
   audio();
-  const LV = lookv(), d = D, txt = LV[tg] ? LV[tg](d) : tg;
+  const LV = lookv(), d = D, txt = tg === 'walk_observe' ? (open()[0]?.t || 'Наружный осмотр') : LV[tg] ? LV[tg](d) : tg;
   if (run.mode !== 'free' && !run.fin) {
     for (const s of open()) {
       if (s.look && s.look.tg.includes(tg)) {
@@ -3313,7 +3401,8 @@ function progress() {
     for (const s of cs) if (!isDone(s) && rawDone(s)) { run.doneIds.add(s.id); if (s.ff) S.ff = false; say('ok', '✓ ' + (s.res || s.t) + (s.chk && run.mode === 'exam' && (s.see || s.h) ? ' — ' + (s.see || s.h) : '')); }
     if (cs.every((s) => s.opt || isDone(s))) run.i += cs.length; else break;
   }
-  if (run.doneIds.size !== n0 && SEC().view && S.view !== SEC().view) setView(SEC().view);
+  const nextView = open()[0]?.view || SEC().view;
+  if (run.doneIds.size !== n0 && nextView && S.view !== nextView) setView(nextView);
   if (run.mode === 'learn' && (!run.hist.length || run.doneIds.size !== n0)) pushHist();
   if (run.i >= SEC().steps.length && !run.fin) finish();
 }
@@ -3982,7 +4071,7 @@ function renderCar() {
   exterior?.update(CAR, v, run.mode, sec, run.fin ? null : sec.steps[run.i], S.tp);
   const show = (g, on) => g.setAttribute('display', on ? 'inline' : 'none');
   show(CV.F, v === 'front'); show(CV.R, v === 'rear'); show(CV.S, v === 'side'); show(CV.Lf, v === 'left'); show(CV.L, v === 'salon');
-  const tisOn = c42 ? d.nv && S.inf.on : d.nv && c.nv_tis, route = S.inf.ok ? RT_INF()[S.inf.idx] : '';
+  const tisOn = exteriorTisOn(d), route = S.inf.ok ? RT_INF()[S.inf.idx] : '';
   const muLit = c42 && d.pw && A42('tis');
   const tisTxt = tisOn ? route || '—' : '';
   for (const [o, rear] of [[CV.f, false], [CV.r, true]]) {
@@ -3999,8 +4088,10 @@ function renderCar() {
     o.turn[1].setAttribute('fill', (rear ? d.blinkR : d.blinkL) && bl ? PAL.amber : PAL.amberOff);
     o.glass.setAttribute('fill', d.cabL && !rear ? PAL.glassLit : PAL.glass);
     o.sand.forEach((x) => x.setAttribute('display', S.sand ? 'inline' : 'none'));
-    if (o.fog) o.fog.setAttribute('fill', c42 && d.gabL ? '#ff4a3d' : '#7d3934');
-    if (o.rev) { const r = d.reg && c.rev === -1; o.rev.forEach((x) => x.setAttribute('fill', r ? '#fffdf0' : '#9a9f9c')); }
+    // У противотуманного пока нет подтверждённого отдельного управления.
+    // Не имитируем его работу включением габаритов.
+    if (o.fog) o.fog.setAttribute('fill', '#7d3934');
+    if (o.rev) { const r = d.reg && c.rev === -1 && (!c42 || A42('zadh')); o.rev.forEach((x) => x.setAttribute('fill', r ? '#fffdf0' : '#9a9f9c')); }
   }
   for (const [o, right] of [[CV.s, true], [CV.lf, false]]) {
     setPantoSide(o.pan, S.tp);
@@ -4025,9 +4116,17 @@ function renderCar() {
   const hint = c42
     ? { front: 'Спереди: фары, габариты, маршрутный указатель, токоприёмник.', side: 'Справа: дверь 1 — передняя, дверь 4 — задняя двустворчатая. Дверей 2 и 3 на фото нет — там наклейки QR и «У».', rear: 'Сзади: габариты, стоп-сигналы, противотуманный фонарь, маршрутный указатель.', left: 'Слева: дверь кабины — у 1742 в кабину входят с улицы.', salon: 'Салон: у дверей — кнопки «Звонок водителю». Валидаторы СЭКОП.' }[v]
     : { front: 'Спереди: фары, габариты, указатель маршрута (ТИС), токоприёмник.', side: 'Справа: дверь 1 — передняя (через неё входят и в кабину), дверь 4 — задняя двустворчатая. Дверей 2 и 3 на фото нет — там наклейки QR и «У».', rear: 'Сзади: красные габариты и стоп-сигналы, указатель маршрута.', left: 'Слева дверей нет: в кабину 1741 входят через салон.', salon: 'Салон: над каждой дверью — кнопка «Сигнал водителю». Валидаторы СЭКОП.' }[v];
-  const seen = ['front', 'side', 'rear'].filter((x) => S.seen[x]).length;
-  const t = hint + (SEC().id === 'sil' && run.mode !== 'free' ? ` Осмотрено с фарами и габаритами: ${seen} из 3.` : '');
+  const walk = sec.id === 'walk2' && run.mode !== 'free', step = !run.fin && !run.paused ? open()[0] : null;
+  const observations = walk ? sec.steps.filter(x => x.look?.tg.includes('walk_observe')) : [];
+  const confirmed = observations.filter(x => run.hits.has(x.id) && !run.skipped.has(x.id)).length;
+  const t = hint + (walk ? ` Второй обход: подтверждено наблюдений ${confirmed} из ${observations.length}.` : '');
   if (CV.hint !== t) { CV.hint = t; $('#carN').textContent = t; }
+  const panel = $('#walkPanel'), confirm = $('#walkObserve'), status = $('#walkStatus');
+  if (panel && confirm && status) {
+    panel.hidden = !walk || !step?.look?.tg.includes('walk_observe');
+    confirm.disabled = run.paused || run.fin;
+    status.textContent = run.mode === 'learn' ? (step?.t || '') : 'Осмотри нужный участок вагона и подтверди наблюдение.';
+  }
 }
 
 // ---------- журнал ----------
@@ -4065,6 +4164,7 @@ function targetEl(w) {
   if (w === 'mon') return $(C42() ? '#monC' : '#mon');
   if (w === 'scr_pos') return $(GV.on ? '#gvPos' : '#stripPos');
   if (w === 'view') return $('#views');
+  if (w === 'walk_observe') return $('#walkObserve');
   if (w === 'rope') return targetEl(open().some(s => stepTargets(s).includes('rope_down')) ? 'rope_down' : 'rope_up');
   if (w === 'rope_up') return pick('.js-rope');
   if (w === 'rope_down') return pick('.js-set[data-k="rope"][data-v="-1"]');
@@ -4083,6 +4183,11 @@ function showWhere(w) {
   const steps = open(), s = steps.find(s => s.id === run.focus) || steps[0]; w = w || stepKey(s); const el = targetEl(w);
   if (!el) { const photo = gvSpots(w)[0]; if (photo) { gvOpen(); gvShow(photo.v.id); } return; }
   const fixed = el.id === 'stripPos' || el.id === 'gvPos';
+  if (SEC().id === 'walk2' && (w === 'view' || w === 'walk_observe')) {
+    setView(s?.view || SEC().view);
+    if (GV.on) gvShow('L:car'); else if (mobile()) setTab('car', true);
+    renderCar();
+  }
   if (w && /^sv\d$/.test(w) && S.view !== 'salon') { setView('salon'); act('view', 'salon'); }
   const tb = tabOf(el); if (tb && mobile() && tb !== tab) setTab(tb, true);
   requestAnimationFrame(() => {
@@ -4133,7 +4238,7 @@ function renderCard() {
   EL.chk.hidden = !EL.chk.children.length;
   EL.quiz.innerHTML = '';
   if (qs && run.mode === 'learn') {
-    const b = document.createElement('button'); b.className = 'qok'; b.dataset.q = 'ok'; b.textContent = '✓ Проверено'; EL.quiz.appendChild(b);
+    const b = document.createElement('button'); b.className = 'qok'; b.dataset.q = 'ok'; b.textContent = qs.confirmLabel || '✓ Проверено'; EL.quiz.appendChild(b);
   } else if (qs && run.mode === 'exam') {
     if (!run.q || run.q.id !== qs.id) run.q = { id: qs.id, opts: quizOpts(qs), bad: [] };
     for (const id of run.q.opts) {
@@ -4464,13 +4569,14 @@ function gvModeBtn() {
   else b.hidden = true;
 }
 function gvAuto() {
-  if (SEC().view) {
-    if (S.view !== SEC().view) { setView(SEC().view); renderCar(); }
+  const focus = gvFocus(), k = gvKey(focus);
+  if (SEC().view && (!SEC().liveExterior || !focus || k === 'walk_observe' || k === 'view')) {
+    const view = focus?.view || SEC().view;
+    if (S.view !== view) { setView(view); renderCar(); }
     if (GV.cur !== 'L:car') gvShow('L:car');
     else { gvMarks(); gvModeBtn(); }
     return;
   }
-  const k = gvKey(gvFocus());
   if (!k) { gvShow('over'); return; }
   if (/^sv\d$/.test(k) && S.view !== 'salon') { setView('salon'); renderCar(); }
   if (k === 'scr_pos' || (k === 'pos' && GV.cur === 'L:ctl')) {
@@ -4545,7 +4651,7 @@ function gvList(scroll) {
     let det = '';
     if (show) {
       const used = new Set(); let t = hintRows(s, used), bt = '';
-      if (cs.length === 1 && op.length === 1 && op[0] === s && s.chk && !run.paused) bt += '<button type="button" class="qok" data-q="ok">✓ Проверено</button>';
+      if (cs.length === 1 && op.length === 1 && op[0] === s && s.chk && !run.paused) bt += '<button type="button" class="qok" data-q="ok">' + esc(s.confirmLabel || '✓ Проверено') + '</button>';
       if (!done && s.ff) bt += '<button type="button" class="ffb" data-gvff="1">⏩ Подождать</button>';
       if (!done && canLocateStep(s)) bt += `<button type="button" class="gvwh" data-gvwh="${esc(s.id)}">👁 Показать</button>`;
       if (t && /class="hr h-(gd|see|y)"/.test(t)) t += `<button type="button" class="hmore">${hshort ? 'Подробнее: где, что увидишь, зачем ▾' : 'Кратко ▴'}</button>`;
