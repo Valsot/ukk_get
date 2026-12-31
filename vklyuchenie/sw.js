@@ -1,7 +1,7 @@
 // Service worker тренажёра «Включение вагона».
 // Всё нужное кладётся в кэш при установке — дальше приложение работает без сети.
 // При изменении ресурсов подними VERSION — старый кэш удалится после установки нового.
-const VERSION = 'vkl-v14';
+const VERSION = 'vkl-v15';
 const SHELL = [
   './',
   'index.html',
@@ -39,6 +39,8 @@ const SHELL = [
   'img/t_sekopmod.jpg',
   'img/sekopsw.jpg',
   'img/t_sekopsw.jpg',
+  'img/sekopmod1742.jpg',
+  'img/t_sekopmod1742.jpg',
   'img/exterior/1741-ends.webp',
   'img/exterior/1741-sides.webp',
   'img/exterior/1742-ends.webp',

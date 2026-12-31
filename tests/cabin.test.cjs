@@ -1145,13 +1145,61 @@ for (const car of ['1741', '1742']) {
   });
 }
 
-test('location availability distinguishes the photographed 1741 СЭКОП block from the unrepresented 1742 block', () => {
-  for (const car of ['1741', '1742']) {
-    const { app } = simulator();
-    enterTraining(app, car, 'kab');
-    app.GV.on = true; app.gvSync();
-    const step = app.sections.find(section => section.id === 'kab').steps.find(step => step.id === 'kb13');
-    assert.equal(app.canLocateStep(step), car === '1741');
+for (const car of ['1741', '1742']) {
+  test(car + ' locates and highlights its own СЭКОП block photo without turning an inspection into a power action', () => {
+    const { app, document, actions } = simulator();
+    enterTraining(app, car, 'kab'); advanceTo(app, 'kb13');
+    app.GV.on = true; app.gvSync(); app.bind(); app.gvBind();
+    const step = app.open().find(step => step.id === 'kb13');
+    const photoId = car === '1741' ? 'sekopmod' : 'sekopmod1742';
+    const otherPhotoId = car === '1741' ? 'sekopmod1742' : 'sekopmod';
+    assert.equal(app.canLocateStep(step), true);
+    assert.equal(app.gvView(otherPhotoId), null, 'the other wagon photo is not part of this cabin');
+
+    app.gvShow('over');
+    emit(document.getElementById('bShow'), 'click');
+    assert.equal(app.GV.cur, photoId, 'the actual Show button locates the photographed block');
+    app.gvShow('over'); app.gvRender(true);
+    assert.equal(app.GV.cur, photoId, 'automatic step navigation uses the same wagon-specific photo');
+    const photo = app.gvView(photoId);
+    assert.equal(document.getElementById('gvStage').querySelector('img').src, 'img/' + photoId + '.jpg');
+    app.markCabin();
+    const block = photo.spots.find(spot => spot.k === 'sekop_blk');
+    assert.ok(block.el.classList.contains('hl'));
+    assert.ok(block.el.classList.contains('fo'));
+    assert.deepEqual(Array.from(app.GV.tg), ['sekop_blk']);
+
+    const controlsBefore = JSON.stringify(app.state.c), actionCount = actions.length;
+    for (const spot of photo.spots) {
+      assert.equal(spot.t, 'info', 'the photographed block and switch are inspection references');
+      emit(spot.el, 'pointerdown'); emit(spot.el, 'pointerup'); emit(spot.el, 'click');
+    }
+    assert.ok(!app.run.doneIds.has('kb13'), 'opening the photo or its description is not a checklist confirmation');
+    app.quizPick('ok');
+    assert.ok(app.run.doneIds.has('kb13'));
+    assert.equal(app.open()[0].id, 'kb14');
+    assert.equal(JSON.stringify(app.state.c), controlsBefore, 'inspection leaves every control, including СЭКОП power, unchanged');
+    assert.equal(actions.length, actionCount, 'neither the photo nor theoretical confirmation applies a control action');
+    assert.equal(app.run.err, 0);
+  });
+}
+
+test('switching wagons removes the previous СЭКОП photograph and routes the inspection to the current wagon', () => {
+  const { app, document } = simulator();
+  enterTraining(app, '1741', 'kab'); advanceTo(app, 'kb13');
+  app.GV.on = true; app.gvSync(); app.gvRender(true);
+  assert.equal(app.GV.cur, 'sekopmod');
+  let previousPhoto = document.getElementById('gvStage').querySelector('img');
+  for (const [car, photoId, otherPhotoId] of [['1742', 'sekopmod1742', 'sekopmod'], ['1741', 'sekopmod', 'sekopmod1742']]) {
+    app.setCar(car); app.resume(); app.gvSync(); app.gvRender(false);
+    assert.equal(app.gvView(otherPhotoId), null);
+    assert.equal(app.GV.cur, 'over', 'switching wagons returns to the new course instead of retaining the old photo');
+    assert.equal(previousPhoto.isConnected, false, 'the previous photo DOM has been removed');
+    app.start(app.sections.findIndex(section => section.id === 'kab'), true); app.resume();
+    advanceTo(app, 'kb13'); app.gvRender(false);
+    assert.equal(app.GV.cur, photoId);
+    assert.equal(document.getElementById('gvStage').querySelector('img').src, 'img/' + photoId + '.jpg');
+    previousPhoto = document.getElementById('gvStage').querySelector('img');
   }
 });
 
