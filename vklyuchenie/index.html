@@ -4104,10 +4104,10 @@ function renderCar() {
   const o = CV.s;
   o.tis.textContent = tisTxt;
   o.tisBg.setAttribute('fill', muLit ? '#2a2412' : '#121416');
-  const open = { front: false, rearF: false, rearR: false };
-  for (const k in LEAF_OF) if (c[k]) for (const x of LEAF_OF[k]) open[x] = true;
+  const openLeaves = { front: false, rearF: false, rearR: false };
+  for (const k in LEAF_OF) if (c[k]) for (const x of LEAF_OF[k]) openLeaves[x] = true;
   const fold = (L, on) => L.g.setAttribute('transform', on ? `translate(${L.px} 0) scale(0.14 1) translate(${-L.px} 0)` : '');
-  for (const k in o.leaves) fold(o.leaves[k], open[k]);
+  for (const k in o.leaves) fold(o.leaves[k], openLeaves[k]);
   if (CV.lf.cab) fold(CV.lf.cab, c42 && c.cabdoor);
   const l = CV.l;
   l.lights.forEach((x) => x.setAttribute('fill', d.salonL ? '#fff6cc' : '#8c8578'));

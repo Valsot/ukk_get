@@ -144,6 +144,7 @@ function makeDocument() {
   }
   const document = element('document');
   document.createElement = element;
+  document.createElementNS = (_namespace, tag) => element(tag);
   document.body = element('body');
   document.appendChild(document.body);
   document.querySelectorAll = (selector) => nodes.filter((n) => n.isConnected && n.matches(selector));
@@ -152,9 +153,10 @@ function makeDocument() {
   for (const id of [
     'bOkr', 'bShow', 'secT', 'bRe', 'bBack', 'bNext', 'bFF', 'bSnd', 'selSec',
     'bGv', 'gvX', 'gvPrev', 'gvNext', 'gvName', 'gvMode', 'gvBack',
-    'gvRe', 'gvForward', 'gvAbout', 'gvSel', 'gvStage', 'gvList', 'gvFb', 'sheet', 'sbox', 'glpop', 'z-car', 'walkObserve',
+    'gvRe', 'gvForward', 'gvAbout', 'gvSel', 'gvStage', 'gvList', 'gvFb', 'sheet', 'sbox', 'glpop', 'z-car',
+    'car', 'carN', 'walkPanel', 'walkStatus', 'walkObserve',
   ]) {
-    const node = element(id === 'walkObserve' ? 'button' : 'div');
+    const node = element(id === 'walkObserve' ? 'button' : id === 'car' ? 'svg' : 'div');
     node.id = id;
     if (id === 'walkObserve') node.dataset.look = 'walk_observe';
     document.body.appendChild(node);
@@ -178,7 +180,7 @@ function emit(target, type, properties = {}) {
   return event;
 }
 
-function simulator({ mobile = true, onRender = () => {} } = {}) {
+function simulator({ mobile = true, onRender = () => {}, wagonGraphics = false } = {}) {
   const document = makeDocument();
   const windowListeners = new Map();
   const window = {
@@ -190,7 +192,7 @@ function simulator({ mobile = true, onRender = () => {} } = {}) {
   };
   const actions = [];
   const context = {
-    document, window, console, actions, onRender,
+    document, window, console, actions, onRender, wagonGraphics,
     localStorage: { getItem: () => null, setItem() {} },
     setTimeout, clearTimeout, requestAnimationFrame() {},
   };
@@ -201,12 +203,13 @@ function simulator({ mobile = true, onRender = () => {} } = {}) {
     'apply = function (k, v) { actions.push([k, v]); return originalApplyForTest(k, v); };',
     'audio = function () {};',
     'snd = function () {};',
-    'render = function () { onRender(document.getElementById("selSec").value); };',
+    'render = function () { if (wagonGraphics) { if (!CV.F) buildCar(); renderCar(); } onRender(document.getElementById("selSec").value); };',
     'closeSheet = function () {};',
     'sheet = function (html) { document.getElementById("sbox").innerHTML = html; };',
     'gvList = function () {};',
     'gvHead = function () {};',
-    'fillSel = buildCar = renderCar = function () {};',
+    'fillSel = function () {};',
+    'if (!wagonGraphics) buildCar = renderCar = function () {};',
     'const markCabinForTest = gvMarks;',
     'gvMarks = function () {};',
     'gvModeBtn = function () {};',
@@ -216,7 +219,7 @@ function simulator({ mobile = true, onRender = () => {} } = {}) {
     '  get tab() { return tab; }, set exterior(value) { exterior = value; },',
     '  setCar, start, next, SEC, quizPick,',
     '  stepForward, stepBack, canForward, canBack, open, act, look, restartSec, held,',
-    '  get sections() { return SECTIONS; }, get derived() { return D; },',
+    '  get sections() { return SECTIONS; }, get derived() { return D; }, get wagon() { return CV; },',
     '  resume() { run.paused = false; progress(); },',
     '  tick(dt = 0.1) { phys(dt); D = derive(); trans(D); progress(); },',
     '  bind, gvBind, gvBuildPhoto, gvView, begin, say, gvRender,',
@@ -236,7 +239,7 @@ function simulator({ mobile = true, onRender = () => {} } = {}) {
 
 function enterLiveWalk(app, car = '1741', step = 'w2_front') {
   enterTraining(app, car, 'walk2');
-  const viewer = { showing: false, reset() {} };
+  const viewer = { showing: false, reset() {}, update() {} };
   app.exterior = viewer;
   app.GV.on = true;
   app.GV.cur = 'L:car';
@@ -265,6 +268,33 @@ function photoBell() {
 }
 
 for (const car of ['1741', '1742']) {
+  test(car + ' renders the real SVG wagon at startup and through second-walk observations', () => {
+    const { app, document } = simulator({ wagonGraphics: true });
+    app.setCar(car, true);
+    app.start(0, true); app.resume();
+    assert.equal(document.getElementById('car').children.length, 5, 'buildCar creates all five actual wagon views');
+    assert.equal(app.wagon.F.getAttribute('display'), 'inline');
+    assert.equal(app.wagon.S.getAttribute('display'), 'none');
+    assert.match(document.getElementById('carN').textContent, /Спереди:/,
+      'renderCar reaches the hint and observation-panel code even outside the second walk');
+    assert.equal(document.getElementById('walkPanel').hidden, true);
+    for (const sand of app.wagon.s.sand) assert.equal(sand.getAttribute('display'), 'none');
+
+    enterLiveWalk(app, car, 'w2_sand_right');
+    assert.equal(app.wagon.S.getAttribute('display'), 'inline');
+    assert.equal(app.wagon.F.getAttribute('display'), 'none');
+    for (const sand of app.wagon.s.sand) assert.equal(sand.getAttribute('display'), 'inline');
+    assert.equal(document.getElementById('walkPanel').hidden, false);
+    assert.match(document.getElementById('walkStatus').textContent, /Справа: песок/);
+    assert.match(document.getElementById('carN').textContent, /подтверждено наблюдений 0 из 7/);
+    app.look('walk_observe');
+    assert.equal(app.wagon.Lf.getAttribute('display'), 'inline');
+    assert.equal(app.wagon.S.getAttribute('display'), 'none');
+    assert.match(document.getElementById('walkStatus').textContent, /Слева: песок/);
+    assert.match(document.getElementById('carN').textContent, /подтверждено наблюдений 1 из 7/);
+    assert.equal(document.getElementById('walkObserve').disabled, false);
+  });
+
   test(car + ' sets the section before the first cabin render on direct entry and next', () => {
     const values = [];
     const { app, document } = simulator({ onRender: value => values.push(value) });
